@@ -237,6 +237,20 @@ class XmlWriter(abc.ABC):
         self.in_tail = True
 
     def end_tag(self, qname: str):
+
+        for prefix in self.pending_prefixes.pop():
+            self.handler.endPrefixMapping(prefix)
+        if self.ns_context:
+            self.ns_map = self.ns_context[-1]
+        self.in_tail = False
+        self.ns_context.pop()
+
+        if self.tail:
+            self.handler.characters(self.tail)
+        self.handler.endElementNS(split_qname(qname), "")
+
+        self.tail = None
+        self.flush_start(True)
         """End tag notification receiver.
 
         The receiver will flush if pending the start of the element, end
@@ -246,20 +260,6 @@ class XmlWriter(abc.ABC):
         Args:
             qname: The qualified name of the element
         """
-        self.flush_start(True)
-        self.handler.endElementNS(split_qname(qname), "")
-
-        if self.tail:
-            self.handler.characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
-        if self.ns_context:
-            self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.handler.endPrefixMapping(prefix)
 
     def flush_start(self, is_nil: bool = True):
         """Flush start notification receiver.
