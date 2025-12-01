@@ -152,16 +152,6 @@ class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
 
         """
         attrs: List[Attr] = []
-        for extension in target.extensions:
-            base = self.container.find(extension.type.qname)
-
-            assert base is not None
-
-            for attr in base.attrs:
-                attr.parent = base.qname
-                attrs.append(attr)
-
-            attrs.extend(self.base_attrs(base))
 
         return attrs
 
