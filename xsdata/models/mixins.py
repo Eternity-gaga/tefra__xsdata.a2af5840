@@ -28,15 +28,55 @@ class ElementBase:
         metadata={"type": "Ignore"},
     )
 
+    def get_restrictions(self) -> Dict[str, Any]:
+        """Return the restrictions dictionary of this element."""
+        return {}
+
+    @property
+    def raw_namespace(self) -> Optional[str]:
+        """Return if present the target namespace attribute value."""
+        return getattr(self, "target_namespace", None)
+
+    @property
+    def is_ref(self) -> bool:
+        """Return whether this element is a reference to another element."""
+        return getattr(self, "ref", None) is not None
+
+    @property
+    def is_fixed(self) -> bool:
+        """Return whether this element has a fixed value."""
+        return getattr(self, "fixed", None) is not None
+
+    @property
+    def is_property(self) -> bool:
+        """Return whether this element is qualified to be a class property."""
+        return False
+
+    @property
+    def prefix(self) -> Optional[str]:
+        """Return the namespace prefix for this element's type."""
+        ref = getattr(self, "ref", None)
+        return None if ref is None else text.prefix(ref)
+
+    @property
+    def display_help(self) -> Optional[str]:
+        """Return the display help for this element."""
+        return None
+
+    @property
+    def is_abstract(self) -> bool:
+        """Return whether this element is defined as abstract."""
+        return getattr(self, "abstract", False)
+
     @property
     def class_name(self) -> str:
         """Return the schema element class name."""
         return self.__class__.__name__
 
     @property
-    def default_type(self) -> str:
-        """The element's inferred default type qname."""
-        return DataType.STRING.prefixed(self.xs_prefix)
+    def bases(self) -> Iterator[str]:
+        """Return an iterator of all the base types."""
+        yield from ()
 
     @property
     def default_value(self) -> Any:
@@ -48,66 +88,14 @@ class ElementBase:
         return default
 
     @property
-    def display_help(self) -> Optional[str]:
-        """Return the display help for this element."""
-        return None
-
-    @property
-    def bases(self) -> Iterator[str]:
-        """Return an iterator of all the base types."""
-        yield from ()
-
-    @property
-    def has_children(self) -> bool:
-        """Return whether this element has any children."""
-        return next(self.children(), None) is not None
-
-    @property
-    def has_form(self) -> bool:
-        """Return whether this element has the form attribute."""
-        return hasattr(self, "form")
-
-    @property
-    def is_abstract(self) -> bool:
-        """Return whether this element is defined as abstract."""
-        return getattr(self, "abstract", False)
-
-    @property
-    def is_property(self) -> bool:
-        """Return whether this element is qualified to be a class property."""
-        return False
-
-    @property
-    def is_fixed(self) -> bool:
-        """Return whether this element has a fixed value."""
-        return getattr(self, "fixed", None) is not None
-
-    @property
-    def is_mixed(self) -> bool:
-        """Return whether this element accepts mixed content value."""
-        return False
-
-    @property
     def is_nillable(self) -> bool:
         """Return whether this element accepts nillable content."""
         return getattr(self, "nillable", False)
 
     @property
-    def is_qualified(self) -> bool:
-        """Return whether this element must be referenced with the target namespace."""
-        if self.has_form:
-            if getattr(self, "form", FormType.UNQUALIFIED) == FormType.QUALIFIED:
-                return True
-
-            if self.is_ref:
-                return True
-
-        return False
-
-    @property
-    def is_ref(self) -> bool:
-        """Return whether this element is a reference to another element."""
-        return getattr(self, "ref", None) is not None
+    def default_type(self) -> str:
+        """The element's inferred default type qname."""
+        return DataType.STRING.prefixed(self.xs_prefix)
 
     @property
     def is_wildcard(self) -> bool:
@@ -115,15 +103,9 @@ class ElementBase:
         return False
 
     @property
-    def prefix(self) -> Optional[str]:
-        """Return the namespace prefix for this element's type."""
-        ref = getattr(self, "ref", None)
-        return None if ref is None else text.prefix(ref)
-
-    @property
-    def raw_namespace(self) -> Optional[str]:
-        """Return if present the target namespace attribute value."""
-        return getattr(self, "target_namespace", None)
+    def is_mixed(self) -> bool:
+        """Return whether this element accepts mixed content value."""
+        return False
 
     @property
     def real_name(self) -> str:
@@ -137,16 +119,6 @@ class ElementBase:
         )
 
     @property
-    def attr_types(self) -> Iterator[str]:
-        """Return the attr types for this element."""
-        yield from ()
-
-    @property
-    def substitutions(self) -> List[str]:
-        """Return the substitution groups of this element."""
-        return []
-
-    @property
     def xs_prefix(self) -> Optional[str]:
         """Return the xml schema URI prefix."""
         for prefix, uri in self.ns_map.items():
@@ -155,9 +127,37 @@ class ElementBase:
 
         return None
 
-    def get_restrictions(self) -> Dict[str, Any]:
-        """Return the restrictions dictionary of this element."""
-        return {}
+    @property
+    def substitutions(self) -> List[str]:
+        """Return the substitution groups of this element."""
+        return []
+
+    @property
+    def has_form(self) -> bool:
+        """Return whether this element has the form attribute."""
+        return hasattr(self, "form")
+
+    @property
+    def has_children(self) -> bool:
+        """Return whether this element has any children."""
+        return next(self.children(), None) is not None
+
+    @property
+    def attr_types(self) -> Iterator[str]:
+        """Return the attr types for this element."""
+        yield from ()
+
+    @property
+    def is_qualified(self) -> bool:
+        """Return whether this element must be referenced with the target namespace."""
+        if self.has_form:
+            if getattr(self, "form", FormType.UNQUALIFIED) == FormType.QUALIFIED:
+                return True
+
+            if self.is_ref:
+                return True
+
+        return False
 
     def children(self, condition: Callable = return_true) -> Iterator["ElementBase"]:
         """Yield the children recursively that match the given condition."""
