@@ -179,7 +179,6 @@ class Client:
             ClientValueError: If the config input type doesn't match the given object.
         """
         if isinstance(obj, Dict):
-            decoder = DictDecoder(context=self.serializer.context)
             obj = decoder.decode(obj, self.config.input)
 
         if not isinstance(obj, self.config.input):
@@ -188,8 +187,6 @@ class Client:
                 f"expected `{self.config.input.__name__}` "
                 f"got `{type(obj).__name__}`"
             )
-
-        result = self.serializer.render(obj)
         if self.config.encoding:
             return result.encode(self.config.encoding)
 
