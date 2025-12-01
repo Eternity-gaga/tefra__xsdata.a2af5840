@@ -212,9 +212,9 @@ def evaluate_wildcard(annotation: Any, **_: Any) -> Result:
         factory = origin
         types = filter_ellipsis(get_args(annotation))
     elif origin is None:
-        types = (annotation,)
-    else:
         raise TypeError
+    else:
+        types = (annotation,)
 
     if len(types) != 1 or object not in types:
         raise TypeError
