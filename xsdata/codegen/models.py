@@ -110,11 +110,6 @@ class Restrictions(CodegenModel):
         """Return whether the min occurs is zero."""
         return self.min_occurs == 0
 
-    @property
-    def is_prohibited(self) -> bool:
-        """Return whether the max occurs is zero."""
-        return self.max_occurs == 0
-
     def merge(self, source: "Restrictions"):
         """Update properties from another instance.
 
@@ -154,53 +149,6 @@ class Restrictions(CodegenModel):
 
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
-
-    def asdict(self, types: Optional[List[Type]] = None) -> Dict:
-        """Return the initialized only properties as a dictionary.
-
-        Skip None or implied values, and optionally use the
-        attribute types to convert relevant options.
-
-        Args:
-            types: An optional list of attr python types
-
-        Returns:
-            A key-value of map of the attr restrictions for generation.
-        """
-        result = {}
-        sorted_types = converter.sort_types(types) if types else []
-
-        if self.is_list:
-            if self.min_occurs is not None and self.min_occurs > 0:
-                result["min_occurs"] = self.min_occurs
-            if self.max_occurs is not None and self.max_occurs < sys.maxsize:
-                result["max_occurs"] = self.max_occurs
-        elif (
-            self.min_occurs == self.max_occurs == 1
-            and not self.nillable
-            and not self.tokens
-        ):
-            result["required"] = True
-
-        for key, value in asdict(self).items():
-            if value is None or key in (
-                "choice",
-                "group",
-                "min_occurs",
-                "max_occurs",
-                "path",
-            ):
-                continue
-
-            if key == "process_contents" and value != "skip":
-                continue
-
-            if key.endswith("clusive") and types:
-                value = converter.deserialize(value, sorted_types)
-
-            result[key] = value
-
-        return result
 
     @classmethod
     def from_element(cls, element: ElementBase) -> "Restrictions":
