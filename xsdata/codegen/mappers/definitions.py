@@ -303,13 +303,13 @@ class DefinitionsMapper:
             inner = cls.build_inner_class(target, class_name)
 
             if style == "rpc" and class_name == "Body":
+                attrs = cls.map_binding_message_parts(
+                    definitions, message, ext, inner.ns_map
+                )
+            else:
                 namespace = ext.attributes.get("namespace")
                 attrs = cls.map_port_type_message(
                     operation, port_type_message, namespace
-                )
-            else:
-                attrs = cls.map_binding_message_parts(
-                    definitions, message, ext, inner.ns_map
                 )
 
             inner.attrs.extend(attrs)
