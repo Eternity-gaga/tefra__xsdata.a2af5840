@@ -70,10 +70,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
             ref = stack.pop()
             path.add(ref)
 
-            for tp in self.reference_types[ref]:
-                if not tp.circular and tp.reference not in path:
-                    stack.append(tp.reference)
-
         return stop in path
 
     def build_reference_types(self):
