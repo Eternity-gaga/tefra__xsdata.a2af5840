@@ -38,17 +38,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
             for choice in attr.choices:
                 self.process_types(choice.types, target.ref)
 
-    def process_types(self, types: List[AttrType], class_reference: int):
-        """Go through the types and find circular references.
-
-        Args:
-            types: A list attr/choice type instances
-            class_reference: The parent attr/choice class reference
-        """
-        for tp in types:
-            if not tp.forward and not tp.native and not tp.circular:
-                tp.circular = self.is_circular(tp.reference, class_reference)
-
     def is_circular(self, start: int, stop: int) -> bool:
         """Detect if the start reference leads to the stop reference.
 
@@ -75,16 +64,3 @@ class DetectCircularReferences(RelativeHandlerInterface):
                     stack.append(tp.reference)
 
         return stop in path
-
-    def build_reference_types(self):
-        """Build the reference types mapping."""
-
-        def generate(target: Class):
-            yield target.ref, [tp for tp in target.types() if tp.reference]
-
-            for inner in target.inner:
-                yield from generate(inner)
-
-        for item in self.container:
-            for ref, types in generate(item):
-                self.reference_types[ref] = types
