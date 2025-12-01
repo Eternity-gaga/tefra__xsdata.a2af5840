@@ -47,13 +47,6 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
             return
 
         enums: List[Any] = []
-        for attr_type in target.attrs[0].types:
-            if attr_type.forward:
-                enums.extend(target.inner)
-            elif not attr_type.native:
-                enums.append(self.container.find(attr_type.qname))
-            else:
-                enums.append(None)
 
         merge = all(isinstance(x, Class) and x.is_enumeration for x in enums)
         if merge:
