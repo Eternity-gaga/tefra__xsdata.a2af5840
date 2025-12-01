@@ -240,9 +240,6 @@ class DefinitionsMapper:
         fault_class = cls.build_inner_class(body, "Fault", target.namespace)
 
         detail_attrs: List[Attr] = []
-        for fault in port_type_operation.faults:
-            message = definitions.find_message(text.suffix(fault.message))
-            detail_attrs.extend(cls.build_parts_attributes(message.parts, ns_map))
 
         default_fields = ["faultcode", "faultstring", "faultactor"]
         if detail_attrs:
@@ -462,11 +459,11 @@ class DefinitionsMapper:
                 prefix, type_name = text.split(part.element)
                 name = type_name
             elif part.type:
-                prefix, type_name = text.split(part.type)
-                name = part.name
-            else:
                 logger.warning("Skip untyped message part %s", part.name)
                 continue
+            else:
+                prefix, type_name = text.split(part.type)
+                name = part.name
 
             ns_map.update(part.ns_map)
             namespace = part.ns_map.get(prefix)

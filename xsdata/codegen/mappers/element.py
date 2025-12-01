@@ -119,7 +119,7 @@ class ElementMapper(RawDocumentMapper):
                     attr_type,
                     namespace,
                     Tag.ELEMENT,
-                    sequence + 1,
+                    sequence - 1,
                 )
 
     @classmethod

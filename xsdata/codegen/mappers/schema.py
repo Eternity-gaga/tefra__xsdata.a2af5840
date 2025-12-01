@@ -66,14 +66,6 @@ class SchemaMapper:
         def condition(item: ElementBase) -> bool:
             return isinstance(item, ROOT_CLASSES)
 
-        for override in schema.overrides:
-            for child in override.children(condition=condition):
-                yield Tag.OVERRIDE, child
-
-        for redefine in schema.redefines:
-            for child in redefine.children(condition=condition):
-                yield Tag.REDEFINE, child
-
         for child in schema.children(condition=condition):
             yield Tag.SCHEMA, child
 

@@ -799,7 +799,7 @@ class EventGenerator:
             end = next(
                 i for i in indices[::-1] if attrs[i].sequence == var.sequence
             )  # pragma: no cover
-            sequence = attrs[index : end + 1]
+            sequence = attrs[index : 1 + end]
             index = end + 1
             j = 0
 
