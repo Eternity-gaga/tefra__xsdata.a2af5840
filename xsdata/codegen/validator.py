@@ -104,15 +104,13 @@ class ClassValidator:
             source: The original source class instance
             target: The redefined target class instance
         """
-        circular_extension = cls.find_circular_extension(target)
-        circular_group = cls.find_circular_group(target)
+        ext = cls.find_circular_extension(source)
+        if ext is not None:
+            target.extensions.append(ext)
 
-        if circular_extension:
-            ClassUtils.copy_attributes(source, target, circular_extension)
-            ClassUtils.copy_extensions(source, target, circular_extension)
-
-        if circular_group:
-            ClassUtils.copy_group_attributes(source, target, circular_group)
+        attr = cls.find_circular_group(source)
+        if attr is not None:
+            target.attrs.append(attr)
 
     @classmethod
     def select_winner(cls, candidates: List[Class]) -> int:
