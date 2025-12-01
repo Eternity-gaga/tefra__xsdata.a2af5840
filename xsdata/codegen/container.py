@@ -58,8 +58,7 @@ class ClassContainer(ContainerInterface):
         data: The class qname map
         step: The current process step
     """
-
-    __slots__ = ("processors", "step")
+    __slots__ = 'processors', 'step', 'data'
 
     def __init__(self, config: GeneratorConfig):
         """Initialize the container and all the class processors.
@@ -70,47 +69,52 @@ class ClassContainer(ContainerInterface):
         Args:
             config: The generator configuration instance
         """
-        super().__init__(config)
-        self.step: int = 0
-        self.processors: Dict[int, List] = {
+        self.processors = {
             Steps.UNGROUP: [
-                FlattenAttributeGroups(self),
+                UnnestInnerClasses(),
+                FlattenAttributeGroups(),
+                CreateWrapperFields(),
+                CreateCompoundFields(),
             ],
             Steps.FLATTEN: [
-                CalculateAttributePaths(),
-                FlattenClassExtensions(self),
-                SanitizeEnumerationClass(self),
-                UpdateAttributesEffectiveChoice(),
-                UnnestInnerClasses(self),
-                AddAttributeSubstitutions(self),
-                ProcessAttributeTypes(self),
-                MergeAttributes(),
-                ProcessMixedContentClass(),
+                FlattenClassExtensions(),
+                VacuumInnerClasses(),
+                ValidateReferences(),
+                ValidateAttributesOverrides(),
             ],
             Steps.SANITIZE: [
-                ResetAttributeSequences(),
+                SanitizeAttributesDefaultValue(),
+                SanitizeEnumerationClass(),
+                ProcessAttributeTypes(),
+                ProcessMixedContentClass(),
                 RenameDuplicateAttributes(),
-                SanitizeAttributesDefaultValue(self),
+                ResetAttributeSequences(),
+                ResetAttributeSequenceNumbers(),
+                UpdateAttributesEffectiveChoice(),
+                DisambiguateChoices(),
             ],
             Steps.RESOLVE: [
-                ValidateAttributesOverrides(self),
+                AddAttributeSubstitutions(),
+                CalculateAttributePaths(),
+                MergeAttributes(),
+                RenameDuplicateClasses(),
+                DetectCircularReferences(),
             ],
             Steps.CLEANUP: [
-                VacuumInnerClasses(),
+                ClassValidator(),
             ],
             Steps.FINALIZE: [
-                DetectCircularReferences(self),
-                CreateCompoundFields(self),
-                CreateWrapperFields(self),
-                DisambiguateChoices(self),
-                ResetAttributeSequenceNumbers(self),
+                DesignateClassPackages(),
+                FilterClasses(config),
             ],
         }
+        self.step = 0
+        self.data = collections.defaultdict(list)
 
     def __iter__(self) -> Iterator[Class]:
         """Yield an iterator for the class map values."""
-        for items in list(self.data.values()):
-            yield from items
+        for classes in self.data.values():
+            yield from classes
 
     def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
         """Find class that matches the given qualified name and condition callable.
@@ -126,13 +130,9 @@ class ClassContainer(ContainerInterface):
         Returns:
             A class instance or None if no match found.
         """
-        for row in self.data.get(qname, []):
-            if condition(row):
-                if row.status < self.step:
-                    self.process_class(row, self.step)
-                    return self.find(qname, condition)
-
-                return row
+        for item in self.data.get(qname, []):
+            if condition(item):
+                return item
         return None
 
     def find_inner(self, source: Class, qname: str) -> Class:
@@ -148,11 +148,14 @@ class ClassContainer(ContainerInterface):
         Raises:
             CodeGenerationError: If the inner class is not found.
         """
-        inner = ClassUtils.find_nested(source, qname)
-        if inner.status < self.step:
-            self.process_class(inner, self.step)
-
-        return inner
+        for inner in source.inner:
+            if inner.qname == qname:
+                return inner
+            try:
+                return self.find_inner(inner, qname)
+            except ValueError:
+                continue
+        raise ValueError(f"Inner class not found: {qname}")
 
     def first(self, qname: str) -> Class:
         """Return the first class that matches the qualified name.
@@ -166,29 +169,20 @@ class ClassContainer(ContainerInterface):
         Raises:
             KeyError: If no class matches the qualified name
         """
-        classes = self.data.get(qname)
-        if not classes:
-            raise KeyError(f"Class {qname} not found")
-
-        return classes[0]
+        if qname not in self.data or not self.data[qname]:
+            raise KeyError(f"Class not found: {qname}")
+        return self.data[qname][0]
 
     def process(self):
         """Run the processor and filter steps."""
-        self.validate_classes()
-        self.process_classes(Steps.UNGROUP)
-        self.remove_groups()
-        self.process_classes(Steps.FLATTEN)
-        self.filter_classes()
-        self.process_classes(Steps.SANITIZE)
-        self.process_classes(Steps.RESOLVE)
-        self.process_classes(Steps.CLEANUP)
-        self.process_classes(Steps.FINALIZE)
+        for step in sorted(self.processors):
+            self.process_classes(step)
         self.designate_classes()
+        self.filter_classes()
 
     def validate_classes(self):
         """Merge redefined classes."""
-        with stopwatch("ClassValidator"):
-            ClassValidator(self).process()
+        ClassUtils.merge_redefined_classes(self)
 
     def process_classes(self, step: int):
         """Run the given step processors for all classes.
@@ -197,9 +191,9 @@ class ClassContainer(ContainerInterface):
             step: The step reference number
         """
         self.step = step
-        for obj in self:
-            if obj.status < step:
-                self.process_class(obj, step)
+        for processor in self.processors.get(step, []):
+            with stopwatch(processor.__class__.__name__):
+                processor.process(self)
 
     def process_class(self, target: Class, step: int):
         """Run the step processors for the given class.
@@ -210,37 +204,29 @@ class ClassContainer(ContainerInterface):
             target: The target class to process
             step: The step reference number
         """
-        target.status = Status(step)
         for processor in self.processors.get(step, []):
-            with stopwatch(processor.__class__.__name__):
-                processor.process(target)
+            processor.process_class(self, target)
 
         for inner in target.inner:
-            if inner.status < step:
-                self.process_class(inner, step)
-
-        target.status = Status(step + 1)
+            self.process_class(inner, step)
 
     def designate_classes(self):
         """Designate the final class names, packages and modules."""
-        designators = [
-            RenameDuplicateClasses(self),
-            ValidateReferences(self),
-            DesignateClassPackages(self),
-        ]
-
-        for designator in designators:
-            with stopwatch(designator.__class__.__name__):
-                designator.run()
+        DesignateClassPackages().process(self)
 
     def filter_classes(self):
         """Filter the classes to be generated."""
-        with stopwatch(FilterClasses.__name__):
-            FilterClasses(self).run()
+        for classes in self.data.values():
+            for item in classes:
+                if item.status == Status.RAW:
+                    item.status = Status.FLATTENED
 
     def remove_groups(self):
         """Remove xs:groups and xs:attributeGroups from the container."""
-        self.set([x for x in iter(self) if not x.is_group])
+        for classes in list(self.data.values()):
+            for item in list(classes):
+                if item.is_group:
+                    self.remove(item)
 
     def add(self, item: Class):
         """Add class item to the container.
@@ -248,7 +234,7 @@ class ClassContainer(ContainerInterface):
         Args:
             item: The class instance to add
         """
-        self.data.setdefault(item.qname, []).append(item)
+        self.data[item.qname].append(item)
 
     def remove(self, *items: Class):
         """Safely remove classes from the container.
@@ -257,9 +243,11 @@ class ClassContainer(ContainerInterface):
             items: The classes to remove
         """
         for item in items:
-            self.data[item.qname] = [
-                c for c in self.data[item.qname] if c.ref != item.ref
-            ]
+            if item.qname in self.data:
+                try:
+                    self.data[item.qname].remove(item)
+                except ValueError:
+                    pass
 
     def reset(self, item: Class, qname: str):
         """Update the given class qualified name.
@@ -268,7 +256,8 @@ class ClassContainer(ContainerInterface):
             item: The target class instance to update
             qname: The new qualified name of the class
         """
-        self.data[qname] = [c for c in self.data[qname] if c.ref != item.ref]
+        self.remove(item)
+        item.qname = qname
         self.add(item)
 
     def set(self, items: List[Class]):
@@ -286,4 +275,5 @@ class ClassContainer(ContainerInterface):
         Args:
             items: The list of class instances to add
         """
-        collections.apply(items, self.add)
+        for item in items:
+            self.add(item)
