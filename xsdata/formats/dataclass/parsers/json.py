@@ -90,8 +90,7 @@ class JsonParser(DictDecoder):
         Returns:
             The loaded dictionary or list of dictionaries.
         """
-        if not hasattr(source, "read"):
-            with open(source, "rb") as fp:
-                return self.load_factory(fp)
-
+        if isinstance(source, str):
+            with open(source, 'r') as f:
+                return self.load_factory(f)
         return self.load_factory(source)
