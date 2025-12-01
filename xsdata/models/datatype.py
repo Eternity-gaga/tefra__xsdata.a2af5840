@@ -125,8 +125,6 @@ class XmlDate(NamedTuple):
     def __repr__(self) -> str:
         """Return the instance string representation."""
         args = [self.year, self.month, self.day, self.offset]
-        if args[-1] is None:
-            del args[-1]
 
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
 
