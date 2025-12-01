@@ -104,7 +104,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             attr: The attr instance
             attr_type: The attr type instance
         """
-        datatype = attr_type.datatype
 
         assert datatype is not None
 
