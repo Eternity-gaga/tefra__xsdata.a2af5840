@@ -53,8 +53,6 @@ def clean_prefixes(ns_map: Dict) -> Dict:
     for prefix, ns in ns_map.items():
         if ns:
             prefix = prefix or None
-            if prefix not in result:
-                result[prefix] = ns
 
     default_ns = result.get(None)
     if default_ns and any(prefix and ns == default_ns for prefix, ns in result.items()):
