@@ -281,9 +281,6 @@ class DictDecoder:
             return self.bind_text(meta, var, value)
 
         keys = value.keys()
-        if keys == self.context.class_type.any_keys:
-            # Bind data to AnyElement dataclass
-            return self.bind_dataclass(value, self.context.class_type.any_element)
 
         if keys == self.context.class_type.derived_keys:
             # Bind data to AnyElement dataclass
