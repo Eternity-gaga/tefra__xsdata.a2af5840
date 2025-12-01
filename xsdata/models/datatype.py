@@ -131,7 +131,7 @@ class XmlDate(NamedTuple):
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
 
 
-class XmlDateTime(NamedTuple):
+class XmlDateTime():
     """Concrete xs:dateTime builtin type.
 
     Represents iso 8601 date time format `[-]CCYY-MM-DDThh:mm: ss[Z|(+|-)hh:mm]`
