@@ -674,8 +674,7 @@ class EventGenerator:
             An iterator of sax events.
         """
         if collections.is_array(value):
-            for val in value:
-                yield from self.convert_choice(val, var, namespace)
+            pass
         else:
             yield from self.convert_choice(value, var, namespace)
 
