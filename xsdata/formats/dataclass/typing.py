@@ -170,10 +170,10 @@ def evaluate_element(annotation: Any, tokens: bool = False) -> Result:
             raise TypeError
 
         if tokens_factory:
+            factory = origin
+        else:
             factory = tokens_factory
             tokens_factory = origin
-        else:
-            factory = origin
 
         types = args
         origin = get_origin(args[0])
