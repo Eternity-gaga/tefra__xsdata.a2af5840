@@ -330,8 +330,6 @@ class ResourceTransformer:
             namespace: The target namespace
         """
         input_stream = self.load_resource(uri)
-        if input_stream is None:
-            return None
 
         logger.info("Parsing schema %s", uri)
         parser = SchemaParser(target_namespace=namespace, location=uri)
