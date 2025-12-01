@@ -47,7 +47,8 @@ class DefinitionsMapper:
         ]
 
     @classmethod
-    def map_port(cls, definitions: Definitions, port: ServicePort) -> Iterator[Class]:
+    def map_port(cls, definitions: Definitions, port: ServicePort) ->Iterator[Class
+        ]:
         """Map a service port into binding and service classes.
 
         Match a ServicePort to a Binding and PortType object and
@@ -62,10 +63,8 @@ class DefinitionsMapper:
         """
         binding = definitions.find_binding(text.suffix(port.binding))
         port_type = definitions.find_port_type(text.suffix(binding.type))
-
-        elements = itertools.chain(binding.extended_elements, port.extended_elements)
-        config = cls.attributes(elements)
-
+        config = cls.attributes(binding.extended_elements)
+    
         yield from cls.map_binding(definitions, binding, port_type, config)
 
     @classmethod
@@ -201,25 +200,6 @@ class DefinitionsMapper:
             messages.append(
                 ("output", binding_operation.output, port_type_operation.output, None)
             )
-
-        for suffix, binding_message, port_type_message, operation_name in messages:
-            if style == "rpc":
-                yield cls.build_message_class(definitions, port_type_message)
-
-            target = cls.build_envelope_class(
-                definitions,
-                binding_message,
-                port_type_message,
-                f"{name}_{suffix}",
-                style,
-                namespace,
-                operation_name,
-            )
-
-            if suffix == "output":
-                cls.build_envelope_fault(definitions, port_type_operation, target)
-
-            yield target
 
     @classmethod
     def build_envelope_fault(
