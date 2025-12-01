@@ -157,87 +157,9 @@ class XmlDateTime(NamedTuple):
     fractional_second: int = 0
     offset: Optional[int] = None
 
-    @property
-    def microsecond(self) -> int:
-        """Calculate the instance microseconds."""
-        return self.fractional_second // 1000
-
-    @property
-    def duration(self) -> float:
-        """Calculate the instance signed duration in seconds."""
-        if self.year < 0:
-            negative = True
-            year = -self.year
-        else:
-            negative = False
-            year = self.year
-
-        total = (
-            year * DS_YEAR
-            + self.month * DS_MONTH
-            + self.day * DS_DAY
-            + self.hour * DS_HOUR
-            + self.minute * DS_MINUTE
-            + self.second
-            + self.fractional_second * DS_FRACTIONAL_SECOND
-            + (self.offset or 0) * DS_OFFSET
-        )
-        return -total if negative else total
-
-    @classmethod
-    def from_string(cls, string: str) -> "XmlDateTime":
-        """Initialize from string with format `%Y-%m-%dT%H:%M:%S%z`."""
-        (
-            year,
-            month,
-            day,
-            hour,
-            minute,
-            second,
-            fractional_second,
-            offset,
-        ) = parse_date_args(string, DateFormat.DATE_TIME)
-        validate_date(year, month, day)
-        validate_time(hour, minute, second, fractional_second)
-
-        return cls(year, month, day, hour, minute, second, fractional_second, offset)
-
-    @classmethod
-    def from_datetime(cls, obj: datetime.datetime) -> "XmlDateTime":
-        """Initialize from `datetime.datetime` instance."""
-        return cls(
-            obj.year,
-            obj.month,
-            obj.day,
-            obj.hour,
-            obj.minute,
-            obj.second,
-            obj.microsecond * 1000,
-            calculate_offset(obj),
-        )
-
-    @classmethod
-    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlDateTime":
-        """Initialize with the current datetime and the given timezone."""
-        return cls.from_datetime(datetime.datetime.now(tz=tz))
-
-    @classmethod
-    def utcnow(cls) -> "XmlDateTime":
-        """Initialize with the current datetime and utc timezone."""
-        return cls.from_datetime(datetime.datetime.now(datetime.timezone.utc))
-
-    def to_datetime(self) -> datetime.datetime:
-        """Return a `datetime.datetime` instance."""
-        return datetime.datetime(
-            self.year,
-            self.month,
-            self.day,
-            self.hour,
-            self.minute,
-            self.second,
-            self.microsecond,
-            tzinfo=calculate_timezone(self.offset),
-        )
+    def __ne__(self, other: Any) -> bool:
+        """Return self != other."""
+        return _cmp(self, other, operator.ne)
 
     def replace(
         self,
@@ -272,6 +194,79 @@ class XmlDateTime(NamedTuple):
             year, month, day, hour, minute, second, fractional_second, offset
         )
 
+    def __lt__(self, other: Any) -> bool:
+        """Return self < other."""
+        return _cmp(self, other, operator.lt)
+
+    def __repr__(self) -> str:
+        """Return the instance string representation."""
+        args = tuple(self)
+        if args[-1] is None:
+            args = args[:-1]
+
+            if args[-1] == 0:
+                args = args[:-1]
+
+        return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
+
+    def __gt__(self, other: Any) -> bool:
+        """Return self > other."""
+        return _cmp(self, other, operator.gt)
+
+    def to_datetime(self) -> datetime.datetime:
+        """Return a `datetime.datetime` instance."""
+        return datetime.datetime(
+            self.year,
+            self.month,
+            self.day,
+            self.hour,
+            self.minute,
+            self.second,
+            self.microsecond,
+            tzinfo=calculate_timezone(self.offset),
+        )
+
+    @classmethod
+    def from_string(cls, string: str) -> "XmlDateTime":
+        """Initialize from string with format `%Y-%m-%dT%H:%M:%S%z`."""
+        (
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+            fractional_second,
+            offset,
+        ) = parse_date_args(string, DateFormat.DATE_TIME)
+        validate_date(year, month, day)
+        validate_time(hour, minute, second, fractional_second)
+
+        return cls(year, month, day, hour, minute, second, fractional_second, offset)
+
+    @classmethod
+    def from_datetime(cls, obj: datetime.datetime) -> "XmlDateTime":
+        """Initialize from `datetime.datetime` instance."""
+        return cls(
+            obj.year,
+            obj.month,
+            obj.day,
+            obj.hour,
+            obj.minute,
+            obj.second,
+            obj.microsecond * 1000,
+            calculate_offset(obj),
+        )
+
+    @property
+    def microsecond(self) -> int:
+        """Calculate the instance microseconds."""
+        return self.fractional_second // 1000
+
+    def __le__(self, other: Any) -> bool:
+        """Return self <= other."""
+        return _cmp(self, other, operator.le)
+
     def __str__(self) -> str:
         """Return the datetime formatted according to ISO 8601 for xml.
 
@@ -287,40 +282,45 @@ class XmlDateTime(NamedTuple):
         time = format_time(self.hour, self.minute, self.second, self.fractional_second)
         return f"{date}T{time}{format_offset(self.offset)}"
 
-    def __repr__(self) -> str:
-        """Return the instance string representation."""
-        args = tuple(self)
-        if args[-1] is None:
-            args = args[:-1]
+    @property
+    def duration(self) -> float:
+        """Calculate the instance signed duration in seconds."""
+        if self.year < 0:
+            negative = True
+            year = -self.year
+        else:
+            negative = False
+            year = self.year
 
-            if args[-1] == 0:
-                args = args[:-1]
+        total = (
+            year * DS_YEAR
+            + self.month * DS_MONTH
+            + self.day * DS_DAY
+            + self.hour * DS_HOUR
+            + self.minute * DS_MINUTE
+            + self.second
+            + self.fractional_second * DS_FRACTIONAL_SECOND
+            + (self.offset or 0) * DS_OFFSET
+        )
+        return -total if negative else total
 
-        return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
+    @classmethod
+    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlDateTime":
+        """Initialize with the current datetime and the given timezone."""
+        return cls.from_datetime(datetime.datetime.now(tz=tz))
+
+    def __ge__(self, other: Any) -> bool:
+        """Return self >= other."""
+        return _cmp(self, other, operator.ge)
 
     def __eq__(self, other: Any) -> bool:
         """Return self == other."""
         return _cmp(self, other, operator.eq)
 
-    def __ne__(self, other: Any) -> bool:
-        """Return self != other."""
-        return _cmp(self, other, operator.ne)
-
-    def __lt__(self, other: Any) -> bool:
-        """Return self < other."""
-        return _cmp(self, other, operator.lt)
-
-    def __le__(self, other: Any) -> bool:
-        """Return self <= other."""
-        return _cmp(self, other, operator.le)
-
-    def __gt__(self, other: Any) -> bool:
-        """Return self > other."""
-        return _cmp(self, other, operator.gt)
-
-    def __ge__(self, other: Any) -> bool:
-        """Return self >= other."""
-        return _cmp(self, other, operator.ge)
+    @classmethod
+    def utcnow(cls) -> "XmlDateTime":
+        """Initialize with the current datetime and utc timezone."""
+        return cls.from_datetime(datetime.datetime.now(datetime.timezone.utc))
 
 
 class XmlTime(NamedTuple):
