@@ -297,9 +297,6 @@ class SchemaParser(UserXmlParser):
         for red in obj.redefines:
             red.location = self.resolve_path(red.schema_location)
 
-        for inc in obj.includes:
-            inc.location = self.resolve_path(inc.schema_location)
-
         for imp in obj.imports:
             imp.location = self.resolve_local_path(imp.schema_location, imp.namespace)
 
