@@ -488,11 +488,6 @@ class XmlVarBuilder:
             metadata["name"] = choice.get("name", "any")
             type_hint = metadata["type"]
 
-            if choice.get("wildcard"):
-                metadata["type"] = XmlType.WILDCARD
-            else:
-                metadata["type"] = XmlType.ELEMENT
-
             var = self.build(
                 model,
                 name,
