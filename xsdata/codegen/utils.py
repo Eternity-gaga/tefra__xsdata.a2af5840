@@ -200,8 +200,6 @@ class ClassUtils:
         """
         if not attr_type.forward:
             return
-
-        inner = ClassUtils.find_nested(source, attr_type.qname)
         if inner is target:
             attr_type.circular = True
             attr_type.reference = target.ref
@@ -212,7 +210,6 @@ class ClassUtils:
             clone.module = target.module
             clone.status = Status.RAW
             attr_type.reference = clone.ref
-            clone.parent = target
             target.inner.append(clone)
 
     @classmethod
