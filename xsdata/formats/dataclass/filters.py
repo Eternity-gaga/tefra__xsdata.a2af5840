@@ -399,10 +399,6 @@ class Filters:
             fp = from_module.split(".")
             index = 0
 
-            # Find common parts index
-            while len(mp) > index and len(fp) > index and mp[index] == fp[index]:
-                index += 1
-
             if index > 0:
                 # Replace common parts with dots
                 return f"{'.' * max(1, len(fp) - index)}{'.'.join(mp[index:])}"
