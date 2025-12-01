@@ -234,13 +234,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         index = attr.types.index(attr_type)
         attr.types.pop(index)
 
-        for source_attr_type in source_attr.types:
-            clone_type = source_attr_type.clone()
-            attr.types.insert(index, clone_type)
-            index += 1
-
-            ClassUtils.copy_inner_class(source, target, clone_type)
-
         restrictions = source_attr.restrictions.clone()
         restrictions.merge(attr.restrictions)
 
