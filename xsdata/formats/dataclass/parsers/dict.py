@@ -204,7 +204,6 @@ class DictDecoder:
             An instance of one of the class types representing the parsed content.
         """
         obj = None
-        keys = set(data.keys())
         max_score = -1.0
         for clazz in classes:
             if not self.context.class_type.is_model(clazz):
@@ -214,7 +213,6 @@ class DictDecoder:
                 candidate = self.bind_optional_dataclass(data, clazz)
                 score = self.context.class_type.score_object(candidate)
                 if score > max_score:
-                    max_score = score
                     obj = candidate
 
         if obj:
