@@ -296,18 +296,14 @@ class XmlWriter(abc.ABC):
         Save the list of prefixes to be removed at the end of the
         current pending tag.
         """
-        prefixes: List[str] = []
-        self.pending_prefixes.append(prefixes)
-
-        try:
-            parent_ns_map = self.ns_context[-2]
-        except IndexError:
-            parent_ns_map = EMPTY_MAP
-
+        prefixes = []
         for prefix, uri in self.ns_map.items():
-            if parent_ns_map.get(prefix) != uri:
-                prefixes.append(prefix)
-                self.handler.startPrefixMapping(prefix, uri)
+            if prefix is None:
+                prefix = ""
+            self.handler.startPrefixMapping(prefix, uri)
+            prefixes.append(prefix)
+    
+        self.pending_prefixes.append(prefixes)
 
     def reset_default_namespace(self):
         """Reset the default namespace if the pending element is not qualified."""
