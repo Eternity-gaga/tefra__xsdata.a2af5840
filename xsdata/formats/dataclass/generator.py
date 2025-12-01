@@ -191,7 +191,7 @@ class DataclassGenerator(AbstractGenerator):
             elif obj.is_service:
                 template = self.service_template
             else:
-                template = self.class_template
+                pass
 
             return (
                 self.env.get_template(template)
