@@ -234,6 +234,11 @@ class ClassUtils:
 
     @classmethod
     def flatten(cls, target: Class, location: str) -> Iterator[Class]:
+
+        for attr in target.attrs:
+            attr.types = collections.unique_sequence(attr.types, key="qname")
+            for tp in attr.types:
+                tp.forward = False
         """Flatten the target class instance and its inner classes.
 
         The inner classes are removed from target instance!
@@ -245,18 +250,13 @@ class ClassUtils:
         Yields:
             An iterator over all the found classes.
         """
-        target.location = location
         target.parent = None
 
         while target.inner:
             yield from cls.flatten(target.inner.pop(), location)
 
-        for attr in target.attrs:
-            attr.types = collections.unique_sequence(attr.types, key="qname")
-            for tp in attr.types:
-                tp.forward = False
-
         yield target
+        target.location = location
 
     @classmethod
     def reduce_classes(cls, classes: List[Class]) -> List[Class]:
