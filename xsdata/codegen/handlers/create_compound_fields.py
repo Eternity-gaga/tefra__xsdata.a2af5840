@@ -15,7 +15,7 @@ SEQUENCE = "s"
 CHOICE = "c"
 
 
-class CreateCompoundFields(RelativeHandlerInterface):
+class CreateCompoundFields():
     """Process attrs that belong in the same choice.
 
     Args:
