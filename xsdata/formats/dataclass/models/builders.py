@@ -199,26 +199,6 @@ class XmlMetaBuilder:
             attribute_name_generator=attribute_name_generator,
         )
 
-        for field in self.class_type.get_fields(clazz):
-            real_clazz = self.find_declared_class(clazz, field.name)
-            globalns = sys.modules[real_clazz.__module__].__dict__
-            parent_namespace = namespace
-            if real_clazz is not clazz and "Meta" in real_clazz.__dict__:
-                parent_namespace = getattr(real_clazz.Meta, "namespace", namespace)
-
-            var = builder.build(
-                clazz,
-                field.name,
-                type_hints[field.name],
-                field.metadata,
-                field.init,
-                parent_namespace,
-                self.class_type.default_value(field),
-                globalns,
-            )
-            if var is not None:
-                yield var
-
     def build_class_meta(
         self,
         clazz: Type,
