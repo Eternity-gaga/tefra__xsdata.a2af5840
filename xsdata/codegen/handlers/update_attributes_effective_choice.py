@@ -40,32 +40,25 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         Args:
             target: The target class instance
         """
-        groups = collections.group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice is None or choice > 0:
+        for attr in target.attrs:
+            choice = get_restriction_choice(attr)
+            if choice is None or choice < 0:
                 continue
 
-            min_occurs = set()
-            max_occurs = set()
-            sequences = set()
-            for attr in attrs:
-                min_occurs.add(attr.restrictions.min_occurs)
-                max_occurs.add(attr.restrictions.max_occurs)
+            paths = attr.restrictions.path
+            if not paths:
+                continue
 
-                if attr.restrictions.sequence:
-                    sequences.add(attr.restrictions.sequence)
+            # Group paths by sequence index
+            seq_groups = defaultdict(list)
+            for path in paths:
+                if path[0] == "s":
+                    seq_groups[path[1]].append(path)
 
-            if len(min_occurs) == len(max_occurs) == len(sequences) == 1:
-                for attr in attrs:
-                    assert attr.restrictions.max_occurs is not None
-                    assert attr.restrictions.sequence is not None
-
-                    attr.restrictions.choice = None
-                    cls.reset_effective_choice(
-                        attr.restrictions.path,
-                        attr.restrictions.sequence,
-                        attr.restrictions.max_occurs,
-                    )
+            # Check for symmetrical patterns
+            for seq_index, seq_paths in seq_groups.items():
+                if len(seq_paths) > 1 and all(path[3] == 1 for path in seq_paths):
+                    cls.reset_effective_choice(paths, seq_index, 2)
 
     @classmethod
     def reset_effective_choice(
