@@ -113,11 +113,14 @@ class UserXmlParser(NodeParser):
             name: The qualified name of the element
             kwargs: Additional keyword arguments passed to the hooks
         """
-        key = (event, name)
-        if key not in self.hooks_cache:
-            method_name = f"{event}_{snake_case(local_name(name))}"
-            self.hooks_cache[key] = getattr(self, method_name, None)
+        local = local_name(name)
+        if not local:
+            return
 
-        method = self.hooks_cache[key]
-        if method:
+        method_name = f"{event}_{snake_case(local)}"
+        if method_name not in self.hooks_cache:
+            self.hooks_cache[method_name] = getattr(self, method_name, None)
+
+        method = self.hooks_cache[method_name]
+        if method is not None:
             method(**kwargs)
