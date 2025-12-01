@@ -43,50 +43,6 @@ class XmlEventHandler(XmlHandler):
 
         return self.process_context(ctx, ns_map)
 
-    def process_context(
-        self, context: Iterable[Tuple[str, Any]], ns_map: Dict[Optional[str], str]
-    ) -> Any:
-        """Iterate context and push events to main parser.
-
-        Args:
-            context: The iterable xml context
-            ns_map: A namespace prefix-URI recorder map
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
-        element_ns_map: Dict = {}
-        for event, element in context:
-            if event == EventType.START:
-                self.parser.start(
-                    self.clazz,
-                    self.queue,
-                    self.objects,
-                    element.tag,
-                    element.attrib,
-                    self.merge_parent_namespaces(element_ns_map),
-                )
-                element_ns_map = {}
-            elif event == EventType.END:
-                self.parser.end(
-                    self.queue,
-                    self.objects,
-                    element.tag,
-                    element.text,
-                    element.tail,
-                )
-                element.clear()
-            elif event == EventType.START_NS:
-                prefix, uri = element
-                prefix = prefix or None
-                element_ns_map[prefix] = uri
-                self.parser.register_namespace(ns_map, prefix, uri)
-
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
-
-        return self.objects[-1][1] if self.objects else None
-
     def merge_parent_namespaces(self, ns_map: Dict[Optional[str], str]) -> Dict:
         """Merge the given prefix-URI map with the parent node map.
 
