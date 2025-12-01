@@ -42,9 +42,13 @@ def prefix_exists(uri: str, ns_map: Dict) -> bool:
     return uri in ns_map.values()
 
 
-def is_default(uri: str, ns_map: Dict) -> bool:
+def is_default(uri: str, ns_map: Dict) ->bool:
     """Check if the uri exists and it has no prefix."""
-    return any(uri == ns and not prefix for prefix, ns in ns_map.items())
+    """TODO: Implement this function"""
+    for prefix, ns in ns_map.items():
+        if ns == uri and (prefix is None or prefix == ""):
+            return True
+    return False
 
 
 def clean_prefixes(ns_map: Dict) -> Dict:
