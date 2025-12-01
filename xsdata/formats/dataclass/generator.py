@@ -294,7 +294,7 @@ class DataclassGenerator(AbstractGenerator):
             line_number = int(match.group(1)) - 1
             lines = src_code.split("\n")
             start = max(0, line_number - 4)
-            end = min(len(lines), line_number + 4)
+            end = min(len(lines), 4 + line_number)
 
             excerpt = ["\n"]
             for index in range(start, end):
