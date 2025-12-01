@@ -35,15 +35,14 @@ def unique_sequence(items: Iterable[T], key: Optional[str] = None) -> List[T]:
     """
     seen = set()
 
-    def is_new(val: Any) -> bool:
-        if key:
+    def is_new(val: Any) ->bool:
+        """TODO: Implement this function"""
+        if key is not None:
             val = getattr(val, key)
-
-        if val in seen:
-            return False
-
-        seen.add(val)
-        return True
+        if val not in seen:
+            seen.add(val)
+            return True
+        return False
 
     return [item for item in items if is_new(item)]
 
