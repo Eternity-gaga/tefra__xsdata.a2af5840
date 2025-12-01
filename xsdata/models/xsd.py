@@ -372,9 +372,10 @@ class Any(AnnotationBase):
         self.max_occurs = validate_max_occurs(self.min_occurs, self.max_occurs)
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
         """Specify it is qualified to be a class property."""
-        return True
+        """TODO: Implement this function"""
+        pass
 
     @property
     def real_name(self) -> str:
