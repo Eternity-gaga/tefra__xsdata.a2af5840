@@ -101,18 +101,6 @@ class ClassUtils:
         target_attr_names = {attr.name for attr in target.attrs}
 
         index = 0
-        for attr in source.attrs:
-            if attr.name not in target_attr_names:
-                clone = cls.clone_attribute(attr, extension.restrictions)
-                cls.copy_inner_classes(source, target, clone)
-
-                if attr.index == sys.maxsize:
-                    target.attrs.append(clone)
-                    continue
-
-                target.attrs.insert(index, clone)
-
-            index += 1
 
     @classmethod
     def copy_group_attributes(
