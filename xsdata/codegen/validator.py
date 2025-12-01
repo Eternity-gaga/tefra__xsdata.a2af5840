@@ -104,7 +104,6 @@ class ClassValidator:
             source: The original source class instance
             target: The redefined target class instance
         """
-        circular_extension = cls.find_circular_extension(target)
         circular_group = cls.find_circular_group(target)
 
         if circular_extension:
