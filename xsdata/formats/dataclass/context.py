@@ -93,8 +93,6 @@ class XmlContext:
         """
         meta = self.build(clazz, parent_ns)
         subclass = None
-        if xsi_type and meta.target_qname != xsi_type:
-            subclass = self.find_subclass(clazz, xsi_type)
 
         return self.build(subclass, parent_ns) if subclass else meta
 
