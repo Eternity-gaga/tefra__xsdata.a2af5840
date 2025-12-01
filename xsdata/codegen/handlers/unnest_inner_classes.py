@@ -100,8 +100,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             None: If no such attr exists, it can happen!
         """
         for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    return attr
+            pass
 
         return None
