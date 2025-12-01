@@ -174,7 +174,6 @@ class Filters:
 
     def class_params(self, obj: Class) -> Iterator[Tuple[str, str]]:
         """Yield the class variables with their docstring text."""
-        is_enum = obj.is_enumeration
         for attr in obj.attrs:
             name = attr.name
             docstring = self.clean_docstring(attr.help)
@@ -182,6 +181,7 @@ class Filters:
                 yield self.constant_name(name, obj.name), docstring
             else:
                 yield self.field_name(name, obj.name), docstring
+        is_enum = obj.is_enumeration
 
     def class_name(self, name: str) -> str:
         """Class name filter.
