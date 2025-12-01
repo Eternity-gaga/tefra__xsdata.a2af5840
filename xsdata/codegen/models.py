@@ -405,7 +405,7 @@ class Attr(CodegenModel):
         return self.namespace == Namespace.XSI.uri and self.name == "type"
 
     @property
-    def is_tokens(self) -> bool:
+    def is_tokens(self) ->bool:
         """Return whether this attr supports token values."""
         return self.restrictions.tokens is True
 
