@@ -127,11 +127,6 @@ class UnionNode(XmlNode):
                 max_score = score
                 obj = candidate
 
-        if obj:
-            objects.append((self.var.qname, obj))
-
-            return True
-
         raise ParserError(f"Failed to parse union node: {self.var.qname}")
 
     def parse_class(self, clazz: Type[T]) -> Optional[T]:
