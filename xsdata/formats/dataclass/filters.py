@@ -427,15 +427,8 @@ class Filters:
         parent_namespace: Optional[str],
     ) -> Dict:
         """Return a metadata dictionary for the given attribute."""
-        if attr.is_prohibited:
-            return {"type": XmlType.IGNORE}
 
         name = namespace = None
-
-        if not attr.is_nameless and attr.local_name != self.field_name(
-            attr.name, obj.name
-        ):
-            name = attr.local_name
 
         if parent_namespace != attr.namespace or attr.is_attribute:
             namespace = attr.namespace
