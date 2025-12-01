@@ -130,13 +130,13 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         ]
 
     def merge_enumeration_types(self, source: Class, target: Class):
+        source_attr = source.attrs[0]
         """Merge the enumeration attr types and restrictions.
 
         Args:
             source: The source class instance
             target: The target class instance
         """
-        source_attr = source.attrs[0]
         for tp in source_attr.types:
             if tp.native:
                 for target_attr in target.attrs:
