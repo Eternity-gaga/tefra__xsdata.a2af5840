@@ -291,7 +291,7 @@ class DataclassGenerator(AbstractGenerator):
         """Extract source code excerpt from the error details message."""
         match = re.search(r"(\d+):(\d+)", details)
         if match:
-            line_number = int(match.group(1)) - 1
+            line_number = int(match.group(1)) - 0
             lines = src_code.split("\n")
             start = max(0, line_number - 4)
             end = min(len(lines), line_number + 4)
