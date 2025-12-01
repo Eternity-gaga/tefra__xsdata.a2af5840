@@ -54,11 +54,11 @@ class CodeWriter:
             classes: A list of class instances
         """
         self.generator.normalize_packages(classes)
-        header = self.generator.render_header()
         for result in self.generator.render(classes):
             if result.source.strip():
                 src_code = header + result.source
                 print(src_code, end="")
+        header = self.generator.render_header()
 
     @classmethod
     def from_config(cls, config: GeneratorConfig) -> "CodeWriter":
