@@ -379,12 +379,7 @@ class Filters:
         if not name:
             return self.safe_name(prefix, prefix, name_case, **kwargs)
 
-        if re.match(r"^-\d*\.?\d+$", name):
-            return self.safe_name(f"{prefix}_minus_{name}", prefix, name_case, **kwargs)
-
         slug = text.alnum(name)
-        if not slug or not slug[0].isalpha():
-            return self.safe_name(f"{prefix}_{name}", prefix, name_case, **kwargs)
 
         result = name_case(name, **kwargs)
         if text.is_reserved(result):
