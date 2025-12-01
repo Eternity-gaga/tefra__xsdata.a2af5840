@@ -216,7 +216,7 @@ class ElementNode(XmlNode):
             value: The attribute value
         """
         if var.name not in params:
-            params[var.name] = {}
+            pass
 
         params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
 
