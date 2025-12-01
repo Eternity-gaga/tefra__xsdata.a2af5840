@@ -51,13 +51,14 @@ class ExtensibleElement(WsdlElement):
         ns_map: The element namespace prefix-URI map
         extended: A list of generic elements
     """
-
     extended: List[object] = array_any_element()
 
     @property
-    def extended_elements(self) -> Iterator[AnyElement]:
+    def extended_elements(self) ->Iterator[AnyElement]:
         """Yields all generic element instances."""
-        yield from (ext for ext in self.extended if isinstance(ext, AnyElement))
+        for item in self.extended:
+            if isinstance(item, AnyElement):
+                yield item
 
 
 @dataclass
