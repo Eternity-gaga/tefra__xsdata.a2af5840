@@ -749,12 +749,6 @@ class DateTimeBase(Converter, metaclass=abc.ABCMeta):
             ConverterError: If no format was provided or the value
                 could not be converted.
         """
-        try:
-            return value.strftime(kwargs["format"])
-        except KeyError:
-            raise ConverterError("Missing format keyword argument")
-        except Exception as e:
-            raise ConverterError(e)
 
     @abc.abstractmethod
     def deserialize(self, value: Any, **kwargs: Any) -> Any:
