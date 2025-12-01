@@ -124,11 +124,9 @@ class AnnotationBase(ElementBase):
 @dataclass
 class AnyAttribute(AnnotationBase):
     """XSD AnyAttribute model representation."""
-
-    namespace: str = attribute(default="##any")
-    process_contents: Optional[ProcessType] = attribute(
-        name="processContents", default="strict"
-    )
+    namespace: str = attribute(default='##any')
+    process_contents: Optional[ProcessType] = attribute(name=
+        'processContents', default='strict')
 
     def __post_init__(self):
         """Post initialization validations."""
@@ -148,7 +146,7 @@ class AnyAttribute(AnnotationBase):
     def real_name(self) -> str:
         """Return the real name for this element."""
         clean_ns = "_".join(map(clean_uri, self.namespace.split()))
-        return f"@{clean_ns}_attributes"
+        return f"@{clean_ns}_attribute"
 
     @property
     def attr_types(self) -> Iterator[str]:
