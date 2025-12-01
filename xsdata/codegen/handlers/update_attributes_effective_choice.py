@@ -15,23 +15,59 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        """Process entrypoint for classes.
-
-        Ignore enumerations, for performance reasons.
+    @classmethod
+    def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
+        """Merge same name/tag/namespace attrs.
 
         Args:
-            target: The target class instance
+            target: The target class
+            groups: The list of connected attr indexes
+
+        Returns:
+            The final list of target class attrs
         """
-        if target.is_enumeration:
-            return
+        attrs = []
 
-        groups = self.group_repeating_attrs(target)
-        if groups:
-            groups = list(collections.connected_components(groups))
-            target.attrs = self.merge_attrs(target, groups)
+        for index, attr in enumerate(target.attrs):
+            group = collections.find_connected_component(groups, index)
 
-            self.reset_symmetrical_choices(target)
+            if group == -1:
+                attrs.append(attr)
+                continue
+
+            pos = collections.find(attrs, attr)
+            if pos == -1:
+                attr.restrictions.choice = (group * -1) - 1
+                attrs.append(attr)
+            else:
+                existing = attrs[pos]
+                assert existing.restrictions.min_occurs is not None
+                assert existing.restrictions.max_occurs is not None
+
+                existing.restrictions.min_occurs += attr.restrictions.min_occurs or 0
+                existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
+
+        return attrs
+
+    @classmethod
+    def reset_effective_choice(
+        cls,
+        paths: List[Tuple[str, int, int, int]],
+        index: int,
+        max_occur: int,
+    ):
+        """Update an attr path to resemble a repeatable sequence.
+
+        Args:
+            paths: The paths of an attr
+            index: The sequence index
+            max_occur: The new max occurrences
+        """
+        for i, path in enumerate(paths):
+            if path[0] == "s" and path[1] == index and path[3] == 1:
+                new_path = (*path[:-1], max_occur)
+                paths[i] = new_path
+                break
 
     @classmethod
     def reset_symmetrical_choices(cls, target: Class):
@@ -67,59 +103,23 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
                         attr.restrictions.max_occurs,
                     )
 
-    @classmethod
-    def reset_effective_choice(
-        cls,
-        paths: List[Tuple[str, int, int, int]],
-        index: int,
-        max_occur: int,
-    ):
-        """Update an attr path to resemble a repeatable sequence.
+    def process(self, target: Class):
+        """Process entrypoint for classes.
+
+        Ignore enumerations, for performance reasons.
 
         Args:
-            paths: The paths of an attr
-            index: The sequence index
-            max_occur: The new max occurrences
+            target: The target class instance
         """
-        for i, path in enumerate(paths):
-            if path[0] == "s" and path[1] == index and path[3] == 1:
-                new_path = (*path[:-1], max_occur)
-                paths[i] = new_path
-                break
+        if target.is_enumeration:
+            return
 
-    @classmethod
-    def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
-        """Merge same name/tag/namespace attrs.
+        groups = self.group_repeating_attrs(target)
+        if groups:
+            groups = list(collections.connected_components(groups))
+            target.attrs = self.merge_attrs(target, groups)
 
-        Args:
-            target: The target class
-            groups: The list of connected attr indexes
-
-        Returns:
-            The final list of target class attrs
-        """
-        attrs = []
-
-        for index, attr in enumerate(target.attrs):
-            group = collections.find_connected_component(groups, index)
-
-            if group == -1:
-                attrs.append(attr)
-                continue
-
-            pos = collections.find(attrs, attr)
-            if pos == -1:
-                attr.restrictions.choice = (group * -1) - 1
-                attrs.append(attr)
-            else:
-                existing = attrs[pos]
-                assert existing.restrictions.min_occurs is not None
-                assert existing.restrictions.max_occurs is not None
-
-                existing.restrictions.min_occurs += attr.restrictions.min_occurs or 0
-                existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
-
-        return attrs
+            self.reset_symmetrical_choices(target)
 
     @classmethod
     def group_repeating_attrs(cls, target: Class) -> List[List[int]]:
