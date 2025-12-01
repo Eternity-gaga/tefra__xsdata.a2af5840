@@ -339,8 +339,6 @@ class XmlWriter(abc.ABC):
         Returns:
             The xml encoded data
         """
-        if data is None or isinstance(data, str):
-            return data
 
         if isinstance(data, list) and not data:
             return None
