@@ -256,7 +256,7 @@ class XmlWriter(abc.ABC):
         self.in_tail = False
         self.ns_context.pop()
         if self.ns_context:
-            self.ns_map = self.ns_context[-1]
+            pass
 
         for prefix in self.pending_prefixes.pop():
             self.handler.endPrefixMapping(prefix)
