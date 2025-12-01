@@ -24,66 +24,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     __slots__ = ()
 
-    def run(self):
-        """Group classes to packages and modules based on the output structure style.
-
-        Structure Styles:
-            - Namespaces: classes with the same namespace are grouped together
-            - Single Package: all classes are grouped together
-            - Clusters: strong connected classes are grouped together
-            - Namespace clusters: A combination of the namespaces and clusters
-            - Filenames: classes are grouped together by the schema file location
-        """
-        structure_style = self.container.config.output.structure_style
-        if structure_style == StructureStyle.NAMESPACES:
-            self.group_by_namespace()
-        elif structure_style == StructureStyle.SINGLE_PACKAGE:
-            self.group_all_together()
-        elif structure_style == StructureStyle.CLUSTERS:
-            self.group_by_strong_components()
-        elif structure_style == StructureStyle.NAMESPACE_CLUSTERS:
-            self.group_by_namespace_clusters()
-        else:
-            self.group_by_filenames()
-
-    def group_by_filenames(self):
-        """Group classes by their schema file location.
-
-        The classes are organized by the common paths of the
-        file locations.
-
-        Example:
-            http://xsdata/foo/bar/schema.xsd -> foo.bar.schema.py
-        """
-        package = self.container.config.output.package
-        class_map = collections.group_by(self.container, key=get_location)
-        groups = self.group_common_paths(class_map.keys())
-        modules_map = defaultdict(list)
-
-        for keys in groups:
-            if len(keys) == 1:
-                common_path = os.path.dirname(keys[0])
-            else:
-                common_path = os.path.commonpath(keys)
-
-            for key in keys:
-                items = class_map[key]
-                suffix = ".".join(Path(key).parent.relative_to(common_path).parts)
-                package_name = f"{package}.{suffix}" if suffix else package
-                mod_name = module_name(key)
-                modules_map[(package_name, mod_name)].append(key)
-
-                self.assign(items, package_name, mod_name)
-
-        for locations in modules_map.values():
-            if len(locations) > 1:
-                logger.warning(
-                    "Classes from different locations are designated to same module.\n"
-                    "You can resolve this if you switch to another `--structure-style`."
-                    "\n%s",
-                    "\n".join(locations),
-                )
-
     def group_by_namespace(self):
         """Group classes by their target namespace.
 
