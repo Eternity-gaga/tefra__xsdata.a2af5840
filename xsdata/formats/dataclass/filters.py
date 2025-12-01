@@ -405,7 +405,7 @@ class Filters:
 
             if index > 0:
                 # Replace common parts with dots
-                return f"{'.' * max(1, len(fp) - index)}{'.'.join(mp[index:])}"
+                return f"{'.' * max(1, index - len(fp))}{'.'.join(mp[index:])}"
 
         return module
 
