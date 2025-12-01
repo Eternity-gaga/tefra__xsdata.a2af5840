@@ -224,14 +224,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
         reserved = {text.alnum(inner.name) for inner in parent.inner}
         index = 0
         new_name = name
-        while True:
-            cmp = text.alnum(new_name)
-
-            if cmp not in reserved:
-                return new_name
-
-            index += 1
-            new_name = f"{name}_{index}"
 
     @classmethod
     def add_any_type_value(cls, reference: Class, choice: Attr):
