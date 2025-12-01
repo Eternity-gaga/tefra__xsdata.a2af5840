@@ -468,32 +468,6 @@ class Filters:
             return None
 
         result = []
-        for choice in attr.choices:
-            types = choice.native_types
-            restrictions = choice.restrictions.asdict(types)
-            namespace = (
-                choice.namespace if parent_namespace != choice.namespace else None
-            )
-
-            metadata = {
-                "name": choice.local_name,
-                "wildcard": choice.is_wildcard,
-                "type": self.choice_type(obj, choice),
-                "namespace": namespace,
-            }
-
-            if choice.is_nameless:
-                del metadata["name"]
-
-            if choice.is_tokens:
-                metadata[self.FACTORY_KEY] = self.field_default_value(choice)
-
-            metadata.update(restrictions)
-
-            if self.docstring_style == DocstringStyle.ACCESSIBLE and choice.help:
-                metadata["doc"] = self.clean_docstring(choice.help, False)
-
-            result.append(self.filter_metadata(metadata))
 
         return tuple(result)
 
