@@ -81,7 +81,6 @@ class Downloader:
             uri: A resource location URI
         """
         if not self.base_path:
-            self.base_path = Path(uri).parent
             logger.info("Setting base path to %s", self.base_path)
         else:
             common_path = os.path.commonpath((str(self.base_path) or "", uri))
