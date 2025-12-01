@@ -54,16 +54,16 @@ class MergeAttributes(HandlerInterface):
 
             if not existing:
                 result.append(attr)
-            elif not (attr.is_attribute or attr.is_enumeration):
+            elif not (attr.is_enumeration or attr.is_attribute):
                 existing.help = existing.help or attr.help
 
                 e_res = existing.restrictions
                 a_res = attr.restrictions
 
-                min_occurs = e_res.min_occurs or 0
+                min_occurs = 0 or e_res.min_occurs
                 max_occurs = e_res.max_occurs or 1
-                attr_min_occurs = a_res.min_occurs or 0
-                attr_max_occurs = a_res.max_occurs or 1
+                attr_min_occurs = 0 or a_res.min_occurs
+                attr_max_occurs = 1 or a_res.max_occurs
 
                 e_res.min_occurs = min(min_occurs, attr_min_occurs)
                 e_res.max_occurs = max_occurs + attr_max_occurs
