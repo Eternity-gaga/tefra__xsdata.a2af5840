@@ -92,19 +92,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 self.substitutions[qname].append(attr)
 
     @classmethod
-    def prepare_substituted(cls, attr: Attr):
-        """Prepare the original attr for substitutions.
-
-        Effectively place the attr inside a xs:choice container
-        with min occurs zero.
-        """
-        attr.restrictions.min_occurs = 0
-        if not attr.restrictions.choice:
-            choice = id(attr)
-            attr.restrictions.choice = choice
-            attr.restrictions.path.append(("c", choice, 1, 1))
-
-    @classmethod
     def create_substitution(cls, source: Class) -> Attr:
         """Create a reference attr to the source class qname.
 
