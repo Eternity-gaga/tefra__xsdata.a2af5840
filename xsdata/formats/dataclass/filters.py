@@ -463,11 +463,12 @@ class Filters:
         attr: Attr,
         parent_namespace: Optional[str],
     ) -> Optional[Tuple]:
-        """Return a tuple of field metadata if the attr has choices."""
-        if not attr.choices:
-            return None
 
         result = []
+
+        return tuple(result)
+        if not attr.choices:
+            return None
         for choice in attr.choices:
             types = choice.native_types
             restrictions = choice.restrictions.asdict(types)
@@ -494,8 +495,7 @@ class Filters:
                 metadata["doc"] = self.clean_docstring(choice.help, False)
 
             result.append(self.filter_metadata(metadata))
-
-        return tuple(result)
+        """Return a tuple of field metadata if the attr has choices."""
 
     @classmethod
     def filter_metadata(cls, data: Dict) -> Dict:
