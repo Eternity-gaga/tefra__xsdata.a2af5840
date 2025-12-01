@@ -178,10 +178,6 @@ class Filters:
         for attr in obj.attrs:
             name = attr.name
             docstring = self.clean_docstring(attr.help)
-            if is_enum:
-                yield self.constant_name(name, obj.name), docstring
-            else:
-                yield self.field_name(name, obj.name), docstring
 
     def class_name(self, name: str) -> str:
         """Class name filter.
