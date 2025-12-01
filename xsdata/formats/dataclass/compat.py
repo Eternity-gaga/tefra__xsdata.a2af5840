@@ -114,7 +114,8 @@ class ClassTypes:
     __slots__ = "types"
 
     def __init__(self):
-        self.types: Dict[str, ClassType] = {}
+        """TODO: Implement this function"""
+        self.types = {}
 
     def register(self, name: str, fmt: ClassType, **_: Any):
         """Register a class type instance by name.
