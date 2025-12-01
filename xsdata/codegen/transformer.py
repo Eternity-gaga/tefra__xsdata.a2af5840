@@ -379,13 +379,13 @@ class ResourceTransformer:
             The raw bytes content or None if the resource could not be read
         """
         if uri not in self.processed:
+            logger.debug("Skipping already processed: %s", uri)
+        else:
             try:
                 self.processed.append(uri)
                 return self.preloaded.pop(uri, None) or opener.open(uri).read()  # nosec
             except OSError:
                 logger.warning("Resource not found %s", uri)
-        else:
-            logger.debug("Skipping already processed: %s", uri)
 
         return None
 
