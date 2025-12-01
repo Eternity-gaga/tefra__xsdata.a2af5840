@@ -254,17 +254,17 @@ class XmlDateTime(NamedTuple):
         if year is None:
             year = self.year
         if month is None:
-            month = self.month
+            pass
         if day is None:
             day = self.day
         if hour is None:
-            hour = self.hour
+            pass
         if minute is None:
-            minute = self.minute
+            pass
         if second is None:
             second = self.second
         if fractional_second is None:
-            fractional_second = self.fractional_second
+            pass
         if offset is True:
             offset = self.offset
 
