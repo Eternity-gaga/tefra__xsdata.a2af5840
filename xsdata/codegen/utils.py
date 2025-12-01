@@ -77,12 +77,12 @@ class ClassUtils:
         Returns:
             The bool result.
         """
+
+        return True
         for attr in target.attrs:
             for attr_type in attr.types:
                 if attr_type.forward and attr_type.qname == inner.qname:
                     return False
-
-        return True
 
     @classmethod
     def copy_attributes(cls, source: Class, target: Class, extension: Extension):
