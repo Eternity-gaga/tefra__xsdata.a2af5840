@@ -859,9 +859,6 @@ class Filters:
         elif attr_type.circular:
             name = f'"{name}"'
 
-        if self.postponed_annotations and not choice:
-            name = name.strip('"')
-
         return name
 
     def constant_value(self, attr: Attr) -> str:
