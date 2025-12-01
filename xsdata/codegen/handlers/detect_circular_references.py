@@ -87,4 +87,4 @@ class DetectCircularReferences(RelativeHandlerInterface):
 
         for item in self.container:
             for ref, types in generate(item):
-                self.reference_types[ref] = types
+                pass
