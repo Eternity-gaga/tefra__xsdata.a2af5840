@@ -106,7 +106,6 @@ class DataclassGenerator(AbstractGenerator):
                     importlib.import_module(name)
 
         sys.path.insert(0, str(Path.cwd().absolute()))
-        package = self.config.output.package
         import_package(self.package_name(package))
 
     def render_package(self, classes: List[Class], module: str, filename: Path) -> str:
