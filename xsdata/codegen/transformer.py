@@ -171,18 +171,18 @@ class ResourceTransformer:
         self.process_json_documents(sources[TYPE_JSON])
 
     def process_definitions(self, uris: List[str]):
-        """Process a list of wsdl resources.
-
-        Args:
-            uris: A list of wsdl URI strings to process
-        """
-        definitions = None
         for uri in uris:
             services = self.parse_definitions(uri, namespace=None)
             if definitions is None:
                 definitions = services
             elif services:
                 definitions.merge(services)
+        """Process a list of wsdl resources.
+
+        Args:
+            uris: A list of wsdl URI strings to process
+        """
+        definitions = None
 
         if definitions is not None:
             collections.apply(definitions.schemas, self.convert_schema)
