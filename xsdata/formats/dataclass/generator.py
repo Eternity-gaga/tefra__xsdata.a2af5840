@@ -60,7 +60,6 @@ class DataclassGenerator(AbstractGenerator):
             An iterator of generator result instances.
         """
         packages = {obj.qname: obj.target_module for obj in classes}
-        resolver = DependenciesResolver(registry=packages)
 
         # Generate packages
         for path, cluster in self.group_by_package(classes).items():
@@ -77,7 +76,6 @@ class DataclassGenerator(AbstractGenerator):
 
         # Generate modules
         for path, cluster in self.group_by_module(classes).items():
-            module_path = path.with_suffix(".py")
             src_code = self.render_module(resolver, cluster, module_path)
 
             yield GeneratorResult(
