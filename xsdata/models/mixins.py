@@ -126,15 +126,13 @@ class ElementBase:
         return getattr(self, "target_namespace", None)
 
     @property
-    def real_name(self) -> str:
+    def real_name(self) ->str:
         """Return the real name for this element."""
-        name = getattr(self, "name", None) or getattr(self, "ref", None)
-        if name:
-            return text.suffix(name)
-
-        raise CodegenError(
-            "Schema type can't be used as a class/field", type=self.class_name
-        )
+        if self.is_ref:
+            return getattr(self, "ref")
+        if hasattr(self, "name"):
+            return getattr(self, "name")
+        return self.class_name
 
     @property
     def attr_types(self) -> Iterator[str]:
