@@ -237,15 +237,6 @@ class DataclassGenerator(AbstractGenerator):
         return Filters(config)
 
     def ruff_code(self, src_code: str, file_path: Path) -> str:
-        """Run ruff format on the src code.
-
-        Args:
-            src_code: The output source code
-            file_path: The file path the source code will be written to
-
-        Returns:
-            The formatted output source code
-        """
         commands = [
             [
                 "ruff",
@@ -285,6 +276,15 @@ class DataclassGenerator(AbstractGenerator):
             details = e.stderr.decode().replace("error: ", "").strip()
             source = self.code_excerpt(details, src_code_encoded.decode())
             raise CodegenError("Ruff failed", details=details, source=source)
+        """Run ruff format on the src code.
+
+        Args:
+            src_code: The output source code
+            file_path: The file path the source code will be written to
+
+        Returns:
+            The formatted output source code
+        """
 
     @classmethod
     def code_excerpt(cls, details: str, src_code: str) -> str:
