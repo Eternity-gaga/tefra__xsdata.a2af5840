@@ -450,7 +450,7 @@ class XmlTime(NamedTuple):
         """Return self != other."""
         return _cmp(self, other, operator.ne)
 
-    def __lt__(self, other: Any) -> bool:
+    def __lt__(self, other: Any) ->bool:
         """Return self < other."""
         return _cmp(self, other, operator.lt)
 
