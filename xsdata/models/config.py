@@ -368,6 +368,7 @@ class GeneratorAliases:
 
 
 @dataclass
+@dataclass
 class GeneratorSubstitution:
     """Generator substitution model representation.
 
@@ -378,7 +379,6 @@ class GeneratorSubstitution:
         search: The search string or a pattern object
         replace: The replacement string or pattern object
     """
-
     type: ObjectType = attribute(required=True)
     search: str = attribute(required=True)
     replace: str = attribute(required=True)
