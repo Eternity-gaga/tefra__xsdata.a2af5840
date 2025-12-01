@@ -20,8 +20,6 @@ class ProcessMixedContentClass(HandlerInterface):
         """
         if not target.is_mixed:
             return
-
-        attrs = []
         choices = []
         for attr in list(target.attrs):
             if attr.is_attribute:
@@ -30,7 +28,6 @@ class ProcessMixedContentClass(HandlerInterface):
                 choice = attr.clone()
                 choice.restrictions.min_occurs = None
                 choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
                 choices.append(choice)
 
         wildcard = Attr(
