@@ -178,9 +178,9 @@ class SimpleType(AnnotationBase):
         return True
 
     @property
-    def is_enumeration(self) -> bool:
+    def is_enumeration(self) ->bool:
         """Return whether it is an enumeration restriction."""
-        return self.restriction is not None and len(self.restriction.enumerations) > 0
+        return self.restriction is not None and bool(self.restriction.enumerations)
 
     @property
     def real_name(self) -> str:
