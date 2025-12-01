@@ -74,16 +74,6 @@ class DependenciesResolver:
         Args:
             target: The target class instance to process
         """
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
-
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    choice_type.alias = self.aliases.get(choice_type.qname)
-
-        for ext in target.extensions:
-            ext.type.alias = self.aliases.get(ext.type.qname)
 
         collections.apply(target.inner, self.apply_aliases)
 
