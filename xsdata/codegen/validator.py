@@ -18,30 +18,6 @@ class ClassValidator:
 
     __slots__ = "container"
 
-    def __init__(self, container: ContainerInterface):
-        self.container = container
-
-    def process(self):
-        """Main process entrypoint.
-
-        Runs on groups of classes with the same
-        qualified name.
-
-        Steps:
-            1. Remove invalid classes
-            2. Handle duplicate types
-            3. Merge global types
-        """
-        for classes in self.container.data.values():
-            if len(classes) > 1:
-                self.remove_invalid_classes(classes)
-
-            if len(classes) > 1:
-                self.handle_duplicate_types(classes)
-
-            if len(classes) > 1:
-                self.merge_global_types(classes)
-
     def remove_invalid_classes(self, classes: List[Class]):
         """Remove classes with undefined extensions.
 
@@ -113,25 +89,6 @@ class ClassValidator:
 
         if circular_group:
             ClassUtils.copy_group_attributes(source, target, circular_group)
-
-    @classmethod
-    def select_winner(cls, candidates: List[Class]) -> int:
-        """From a list of classes select which class index will remain.
-
-        Classes that were extracted from in xs:override/xs:redefined
-        containers have priority, otherwise pick the last in the list.
-
-        Args:
-            candidates: A list of duplicate class instances
-
-        Returns:
-            The index of winner class or -1 if there is no clear winner.
-        """
-        for index, item in enumerate(candidates):
-            if item.container in (Tag.OVERRIDE, Tag.REDEFINE):
-                return index
-
-        return -1
 
     @classmethod
     def find_circular_extension(cls, target: Class) -> Optional[Extension]:
