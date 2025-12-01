@@ -203,8 +203,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         assert attr.default is not None
 
         types = converter.sort_types(attr.native_types)
-        if not types:
-            return False
 
         tokens = attr.default.split() if attr.restrictions.tokens else [attr.default]
 
