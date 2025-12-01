@@ -160,17 +160,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
                 )
             logger.warning(log_message)
 
-        if (
-            child_attr.default == parent_attr.default
-            and _bool_eq(child_attr.fixed, parent_attr.fixed)
-            and _bool_eq(child_attr.mixed, parent_attr.mixed)
-            and _bool_eq(child_attr.is_tokens, parent_attr.is_tokens)
-            and _bool_eq(child_attr.is_nillable, parent_attr.is_nillable)
-            and _bool_eq(child_attr.is_prohibited, parent_attr.is_prohibited)
-            and _bool_eq(child_attr.is_optional, parent_attr.is_optional)
-        ):
-            cls.remove_attribute(target, child_attr)
-
     @classmethod
     def remove_attribute(cls, target: Class, attr: Attr):
         """Safely remove attr.
