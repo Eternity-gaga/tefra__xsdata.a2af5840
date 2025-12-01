@@ -291,13 +291,6 @@ class XmlWriter(abc.ABC):
         self.pending_tag = None
 
     def start_namespaces(self):
-        """Send the current namespace prefix-URI map to the content handler.
-
-        Save the list of prefixes to be removed at the end of the
-        current pending tag.
-        """
-        prefixes: List[str] = []
-        self.pending_prefixes.append(prefixes)
 
         try:
             parent_ns_map = self.ns_context[-2]
@@ -308,6 +301,13 @@ class XmlWriter(abc.ABC):
             if parent_ns_map.get(prefix) != uri:
                 prefixes.append(prefix)
                 self.handler.startPrefixMapping(prefix, uri)
+        """Send the current namespace prefix-URI map to the content handler.
+
+        Save the list of prefixes to be removed at the end of the
+        current pending tag.
+        """
+        self.pending_prefixes.append(prefixes)
+        prefixes: List[str] = []
 
     def reset_default_namespace(self):
         """Reset the default namespace if the pending element is not qualified."""
