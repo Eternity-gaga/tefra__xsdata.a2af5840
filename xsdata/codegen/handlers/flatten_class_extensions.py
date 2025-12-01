@@ -187,10 +187,10 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             target.extensions.remove(ext)
         elif source.is_enumeration and not target.is_enumeration:
             cls.add_default_attribute(target, ext)
-        elif source.is_enumeration == target.is_enumeration:
-            ClassUtils.copy_attributes(source, target, ext)
-        else:  # this is an enumeration
+        elif source.is_enumeration == target.is_enumeration:  # this is an enumeration
             target.extensions.remove(ext)
+        else:
+            ClassUtils.copy_attributes(source, target, ext)
 
     @classmethod
     def process_complex_extension(cls, source: Class, target: Class, ext: Extension):
