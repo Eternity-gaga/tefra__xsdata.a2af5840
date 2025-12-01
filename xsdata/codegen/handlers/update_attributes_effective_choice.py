@@ -27,11 +27,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             return
 
         groups = self.group_repeating_attrs(target)
-        if groups:
-            groups = list(collections.connected_components(groups))
-            target.attrs = self.merge_attrs(target, groups)
-
-            self.reset_symmetrical_choices(target)
 
     @classmethod
     def reset_symmetrical_choices(cls, target: Class):
