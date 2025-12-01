@@ -271,14 +271,6 @@ class DataclassGenerator(AbstractGenerator):
         ]
         try:
             src_code_encoded = src_code.encode()
-            for command in commands:
-                result = subprocess.run(
-                    command,
-                    input=src_code_encoded,
-                    capture_output=True,
-                    check=True,
-                )
-                src_code_encoded = result.stdout
 
             return src_code_encoded.decode()
         except subprocess.CalledProcessError as e:
