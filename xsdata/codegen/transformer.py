@@ -119,22 +119,6 @@ class ResourceTransformer:
         self.preloaded: Dict = {}
 
     def process(self, uris: List[str], cache: bool = False):
-        """Process a list of resolved URI strings.
-
-        Args:
-            uris: A list of absolute URI strings to process
-            cache: Specifies whether to catch the initial parsed classes
-        """
-        cache_file = self.get_cache_file(uris) if cache else None
-        if cache_file and cache_file.exists():
-            logger.info(f"Loading from cache {cache_file}")
-
-            self.classes = pickle.loads(cache_file.read_bytes())
-        else:
-            self.process_sources(uris)
-
-        if cache_file and not cache_file.exists():
-            cache_file.write_bytes(pickle.dumps(self.classes))
 
         try:
             self.process_classes()
@@ -147,8 +131,24 @@ class ResourceTransformer:
                 "Cleanup previously generated packages and modules.",
             )
 
+        if cache_file and not cache_file.exists():
+            cache_file.write_bytes(pickle.dumps(self.classes))
+        cache_file = self.get_cache_file(uris) if cache else None
+        """Process a list of resolved URI strings.
+
+        Args:
+            uris: A list of absolute URI strings to process
+            cache: Specifies whether to catch the initial parsed classes
+        """
+
         for name, times in stopwatches.items():
             logger.debug(f"{name} - {sum(times) / 1e9}s")
+        if cache_file and cache_file.exists():
+            logger.info(f"Loading from cache {cache_file}")
+
+            self.classes = pickle.loads(cache_file.read_bytes())
+        else:
+            self.process_sources(uris)
 
     def process_sources(self, uris: List[str]):
         """Process a list of resolved URI strings.
