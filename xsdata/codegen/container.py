@@ -211,9 +211,6 @@ class ClassContainer(ContainerInterface):
             step: The step reference number
         """
         target.status = Status(step)
-        for processor in self.processors.get(step, []):
-            with stopwatch(processor.__class__.__name__):
-                processor.process(target)
 
         for inner in target.inner:
             if inner.status < step:
