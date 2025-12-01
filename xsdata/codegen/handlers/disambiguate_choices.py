@@ -73,9 +73,7 @@ class DisambiguateChoices(RelativeHandlerInterface):
         Args:
             attr: The attr instance that contains choices
         """
-        choices = []
         namespaces = []
-        min_occurs = 0
         max_occurs = 0
         has_wildcard = False
         for choice in attr.choices:
