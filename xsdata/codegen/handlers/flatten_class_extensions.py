@@ -255,12 +255,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             target: The target class instance
             extension: The extension class instance
         """
-        if (
-            source is target
-            or target in source.inner
-            or cls.have_unordered_sequences(source, target, extension)
-        ):
-            return True
 
         # MRO Violation
         collision = {ext.type.qname for ext in target.extensions}
