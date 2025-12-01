@@ -221,6 +221,12 @@ class ElementNode(XmlNode):
         params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
 
     def bind_objects(self, params: Dict, objects: List):
+        for qname, obj in objects[position:]:
+            if not self.bind_object(params, qname, obj):
+                logger.warning("Unassigned parsed object %s", qname)
+        position = self.position
+
+        del objects[position:]
         """Bind children objects.
 
         Emit a warning if an object doesn't fit in any
@@ -230,12 +236,6 @@ class ElementNode(XmlNode):
             params: The class parameters
             objects: The list of intermediate parsed objects
         """
-        position = self.position
-        for qname, obj in objects[position:]:
-            if not self.bind_object(params, qname, obj):
-                logger.warning("Unassigned parsed object %s", qname)
-
-        del objects[position:]
 
     def bind_object(self, params: Dict, qname: str, value: Any) -> bool:
         """Bind a child object.
@@ -259,7 +259,7 @@ class ElementNode(XmlNode):
         return False
 
     @classmethod
-    def bind_var(cls, params: Dict, var: XmlVar, value: Any) -> bool:
+    def bind_var(cls, params: Dict, var: XmlVar, value: Any) ->bool:
         """Bind a child object to an element field.
 
         Args:
@@ -271,18 +271,18 @@ class ElementNode(XmlNode):
             Whether the parsed object can fit in one of class
             parameters or not.
         """
-        if var.init:
-            if var.list_element:
-                items = params.get(var.name)
-                if items is None:
-                    params[var.name] = PendingCollection([value], var.factory)
-                else:
-                    items.append(value)
-            elif var.name not in params:
-                params[var.name] = value
+        if var.list_element:
+            items = params.get(var.name)
+            if items is None:
+                params[var.name] = PendingCollection([value], var.factory)
             else:
-                return False
-
+                items.append(value)
+            return True
+    
+        if var.name in params:
+            return False
+    
+        params[var.name] = value
         return True
 
     def bind_wild_var(self, params: Dict, var: XmlVar, qname: str, value: Any) -> bool:

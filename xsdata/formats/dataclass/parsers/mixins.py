@@ -254,14 +254,6 @@ class EventsHandler(XmlHandler):
     """Sax content handler for pre-recorded events."""
 
     def parse(self, source: List[Tuple], ns_map: Dict[Optional[str], str]) -> Any:
-        """Forward the pre-recorded events to the main parser.
-
-        Args:
-            source: A list of event data
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
         for event, *args in source:
             if event == EventType.START:
                 qname, attrs, element_ns_map = args
@@ -281,5 +273,13 @@ class EventsHandler(XmlHandler):
                 self.parser.register_namespace(ns_map, prefix or None, uri)
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
+        """Forward the pre-recorded events to the main parser.
+
+        Args:
+            source: A list of event data
+
+        Returns:
+            An instance of the class type representing the parsed content.
+        """
 
         return self.objects[-1][1] if self.objects else None
