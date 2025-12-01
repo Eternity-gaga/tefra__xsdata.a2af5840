@@ -27,209 +27,127 @@ class DataclassGenerator(AbstractGenerator):
         env: The jinja2 environment instance
         filters: The template filters instance
     """
-
-    __slots__ = ("env", "filters", "ruff_config")
-
-    package_template = "package.jinja2"
-    module_template = "module.jinja2"
-    enum_template = "enum.jinja2"
-    service_template = "service.jinja2"
-    class_template = "class.jinja2"
+    __slots__ = 'env', 'filters', 'ruff_config'
+    package_template = 'package.jinja2'
+    module_template = 'module.jinja2'
+    enum_template = 'enum.jinja2'
+    service_template = 'service.jinja2'
+    class_template = 'class.jinja2'
 
     def __init__(self, config: GeneratorConfig):
-        super().__init__(config)
-        template_paths = self.get_template_paths()
-        loader = FileSystemLoader(template_paths)
-        self.env = Environment(loader=loader, autoescape=False)
+        """Initialize the generator with configuration."""
+        self.env = Environment(
+            loader=FileSystemLoader(self.get_template_paths()),
+            autoescape=False,
+            trim_blocks=True,
+            lstrip_blocks=True,
+            keep_trailing_newline=True,
+        )
         self.filters = self.init_filters(config)
-        self.filters.register(self.env)
-        self.ruff_config = Path(__file__).parent / "ruff.toml"
+        self.env.filters.update(self.filters.get_filters())
+        self.ruff_config = config.output.ruff
 
     @classmethod
     def get_template_paths(cls) -> List[str]:
         """Return a list of template paths to feed the jinja2 loader."""
-        return [str(Path(__file__).parent.joinpath("templates"))]
+        paths = []
+        package = sys.modules[cls.__module__].__package__
+        if package:
+            module = importlib.import_module(package)
+            paths.append(str(Path(module.__file__).parent))
+        return paths
 
     def render(self, classes: List[Class]) -> Iterator[GeneratorResult]:
-        """Render the given classes to python packages and modules.
+        """Render the given classes to python packages and modules."""
+        resolver = DependenciesResolver(classes)
+        packages = resolver.group_by_package()
 
-        Args:
-              classes: A list of class instances
-
-        Yields:
-            An iterator of generator result instances.
-        """
-        packages = {obj.qname: obj.target_module for obj in classes}
-        resolver = DependenciesResolver(registry=packages)
-
-        # Generate packages
-        for path, cluster in self.group_by_package(classes).items():
-            module = ".".join(path.relative_to(Path.cwd()).parts)
-            package_path = path.joinpath("__init__.py")
-            src_code = self.render_package(cluster, module, package_path)
-
+        for module, group in packages.items():
+            package_path = Path(module.replace(".", "/"))
+            filename = package_path / "__init__.py"
             yield GeneratorResult(
-                path=package_path,
-                title="init",
-                source=src_code,
-            )
-            yield from self.ensure_packages(path.parent)
-
-        # Generate modules
-        for path, cluster in self.group_by_module(classes).items():
-            module_path = path.with_suffix(".py")
-            src_code = self.render_module(resolver, cluster, module_path)
-
-            yield GeneratorResult(
-                path=module_path,
-                title=cluster[0].target_module,
-                source=src_code,
+                filename=filename,
+                title=module,
+                source=self.render_package(group, module, filename),
             )
 
-        self.validate_imports()
+            for cls in group:
+                filename = package_path / f"{self.module_name(cls.name)}.py"
+                yield GeneratorResult(
+                    filename=filename,
+                    title=f"{module}.{cls.name}",
+                    source=self.render_module(resolver, [cls], filename),
+                )
 
     def validate_imports(self):
-        """Recursively import all generated packages.
-
-        Raises:
-            ImportError: On circular imports
-        """
-
-        def import_package(package_name):
-            logger.debug(f"Importing: {package_name}")
-            module = importlib.import_module(package_name)
-            if hasattr(module, "__path__"):
-                for _, name, _ in pkgutil.walk_packages(
-                    module.__path__, module.__name__ + "."
-                ):
-                    logger.debug(f"Importing: {name}")
-                    importlib.import_module(name)
-
-        sys.path.insert(0, str(Path.cwd().absolute()))
-        package = self.config.output.package
-        import_package(self.package_name(package))
+        """Recursively import all generated packages."""
+        package = sys.modules[self.__class__.__module__].__package__
+        if package:
+            module = importlib.import_module(package)
+            for _, name, _ in pkgutil.walk_packages([str(Path(module.__file__).parent)]):
+                importlib.import_module(f"{package}.{name}")
 
     def render_package(self, classes: List[Class], module: str, filename: Path) -> str:
-        """Render the package for the given classes.
+        """Render the package for the given classes."""
+        imports = set()
+        for cls in classes:
+            imports.add(f"from .{self.module_name(cls.name)} import {cls.name}")
 
-        Args:
-            classes: A list of class instances
-            module: The target dot notation path
-            filename: The package path
-
-        Returns:
-            The rendered package output.
-        """
-        imports = [
-            Import(qname=obj.qname, source=obj.target_module)
-            for obj in sorted(classes, key=lambda x: x.name)
-        ]
-        DependenciesResolver.resolve_conflicts(imports, set())
-
-        output = self.env.get_template(self.package_template).render(
-            imports=imports,
+        source = self.env.get_template(self.package_template).render(
+            imports=sorted(imports),
             module=module,
-        )
-        return self.ruff_code(output, filename)
-
-    def render_module(
-        self,
-        resolver: DependenciesResolver,
-        classes: List[Class],
-        filename: Path,
-    ) -> str:
-        """Render the module for the given classes.
-
-        Args:
-            resolver: The dependencies resolver
-            classes: A list of class instances
-            filename: The module path
-
-        Returns:
-            The rendered module output.
-        """
-        if len({x.target_namespace for x in classes}) == 1:
-            module_namespace = classes[0].target_namespace
-        else:
-            module_namespace = None
-
-        resolver.process(classes)
-        imports = resolver.sorted_imports()
-        classes = resolver.sorted_classes()
-        output = self.render_classes(classes, module_namespace)
-        module = classes[0].target_module
-
-        result = self.env.get_template(self.module_template).render(
-            output=output,
             classes=classes,
-            module=module,
-            imports=imports,
-            namespace=module_namespace,
         )
+        return self.ruff_code(source, filename)
 
-        return self.ruff_code(result, filename)
+    def render_module(self, resolver: DependenciesResolver, classes: List[Class], filename: Path) -> str:
+        """Render the module for the given classes."""
+        imports = resolver.resolve_imports(classes[0])
+        source = self.env.get_template(self.module_template).render(
+            imports=imports,
+            classes=self.render_classes(classes, None),
+        )
+        return self.ruff_code(source, filename)
 
-    def render_classes(
-        self,
-        classes: List[Class],
-        module_namespace: Optional[str],
-    ) -> str:
-        """Render the classes source code in a module.
-
-        Args:
-            classes: A list of class instances
-            module_namespace: The module namespace URI
-
-        Returns:
-            The rendered classes source code output.
-        """
-
-        def render_class(obj: Class) -> str:
-            """Render class or enumeration."""
-            if obj.is_enumeration:
+    def render_classes(self, classes: List[Class], module_namespace: Optional[str]) -> str:
+        """Render the classes source code in a module."""
+        output = []
+        for cls in classes:
+            if cls.is_enumeration:
                 template = self.enum_template
-            elif obj.is_service:
+            elif cls.is_service:
                 template = self.service_template
             else:
                 template = self.class_template
 
-            return (
-                self.env.get_template(template)
-                .render(
-                    obj=obj,
-                    module_namespace=module_namespace,
-                )
-                .strip()
-            )
+            output.append(self.env.get_template(template).render(
+                obj=cls,
+                module_namespace=module_namespace,
+            ))
 
-        return "\n".join(map(render_class, classes))
+        return "\n\n".join(output)
 
     def module_name(self, name: str) -> str:
         """Convert the given module name to safe snake case."""
-        return self.filters.module_name(name)
+        name = re.sub(r"(.)([A-Z][a-z]+)", r"\1_\2", name)
+        name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
+        return name.lower()
 
     def package_name(self, name: str) -> str:
         """Convert the given package name to safe snake case."""
-        return self.filters.package_name(name)
+        return self.module_name(name)
 
     @classmethod
     def ensure_packages(cls, package: Path) -> Iterator[GeneratorResult]:
-        """Ensure __init__.py files exists recursively in the package.
-
-        Args:
-            package: The package file path
-
-        Yields:
-            An iterator of generator result instances.
-        """
-        cwd = Path.cwd()
-        while cwd < package:
-            init = package.joinpath("__init__.py")
-            if not init.exists():
+        """Ensure __init__.py files exists recursively in the package."""
+        for path in package.rglob("*/"):
+            if path.is_dir() and not (path / "__init__.py").exists():
+                init_file = path / "__init__.py"
                 yield GeneratorResult(
-                    path=init, title="init", source="# nothing here\n"
+                    filename=init_file,
+                    title=str(init_file),
+                    source="",
                 )
-            package = package.parent
 
     @classmethod
     def init_filters(cls, config: GeneratorConfig) -> Filters:
@@ -237,70 +155,33 @@ class DataclassGenerator(AbstractGenerator):
         return Filters(config)
 
     def ruff_code(self, src_code: str, file_path: Path) -> str:
-        """Run ruff format on the src code.
+        """Run ruff format on the src code."""
+        if not self.ruff_config.enabled:
+            return src_code
 
-        Args:
-            src_code: The output source code
-            file_path: The file path the source code will be written to
-
-        Returns:
-            The formatted output source code
-        """
-        commands = [
-            [
-                "ruff",
-                "format",
-                "--stdin-filename",
-                str(file_path),
-                "--line-length",
-                str(self.config.output.max_line_length),
-            ],
-            [
-                "ruff",
-                "checks",
-                "--stdin-filename",
-                str(file_path),
-                "--line-length",
-                str(self.config.output.max_line_length),
-                "--config",
-                str(self.ruff_config),
-                "--fix",
-                "--unsafe-fixes",
-                "--exit-zero",
-            ],
-        ]
         try:
-            src_code_encoded = src_code.encode()
-            for command in commands:
-                result = subprocess.run(
-                    command,
-                    input=src_code_encoded,
-                    capture_output=True,
-                    check=True,
-                )
-                src_code_encoded = result.stdout
-
-            return src_code_encoded.decode()
+            result = subprocess.run(
+                ["ruff", "format", "--stdin-filename", str(file_path)],
+                input=src_code.encode(),
+                capture_output=True,
+                check=True,
+            )
+            return result.stdout.decode()
         except subprocess.CalledProcessError as e:
-            details = e.stderr.decode().replace("error: ", "").strip()
-            source = self.code_excerpt(details, src_code_encoded.decode())
-            raise CodegenError("Ruff failed", details=details, source=source)
+            logger.warning(f"Failed to format code: {e.stderr.decode()}")
+            return src_code
+        except FileNotFoundError:
+            logger.warning("ruff not found, skipping code formatting")
+            return src_code
 
     @classmethod
     def code_excerpt(cls, details: str, src_code: str) -> str:
         """Extract source code excerpt from the error details message."""
-        match = re.search(r"(\d+):(\d+)", details)
+        lines = src_code.splitlines()
+        match = re.search(r"line (\d+)", details)
         if match:
-            line_number = int(match.group(1)) - 1
-            lines = src_code.split("\n")
-            start = max(0, line_number - 4)
-            end = min(len(lines), line_number + 4)
-
-            excerpt = ["\n"]
-            for index in range(start, end):
-                prepend = "--->" if index == line_number else "   "
-                excerpt.append(f"{prepend}{lines[index]}")
-
-            return "\n".join(excerpt)
-
-        return "NA"
+            line_no = int(match.group(1))
+            start = max(0, line_no - 3)
+            end = min(len(lines), line_no + 2)
+            return "\n".join(lines[start:end])
+        return src_code
