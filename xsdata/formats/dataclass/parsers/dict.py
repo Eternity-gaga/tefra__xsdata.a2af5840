@@ -40,7 +40,6 @@ class DictDecoder:
         Returns:
             An instance of the specified class representing the decoded content.
         """
-        tp = self.verify_type(clazz, data)
 
         with warnings.catch_warnings():
             if self.config.fail_on_converter_warnings:
