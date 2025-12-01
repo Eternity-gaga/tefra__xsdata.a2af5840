@@ -175,8 +175,6 @@ class ParserUtils:
             - strings with whitespaces, need trimming
 
         """
-
-        default_value = var.default() if callable(var.default) else var.default
         if (
             isinstance(default_value, float)
             and isinstance(value, float)
