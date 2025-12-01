@@ -11,6 +11,10 @@ class ProcessMixedContentClass(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
+        if not target.is_mixed:
+            return
+        choices = []
+        attrs.append(wildcard)
         """Add a wildcard attr if the class supports mixed content.
 
         All other elements will be moved as the wildcard attr choices.
@@ -18,20 +22,6 @@ class ProcessMixedContentClass(HandlerInterface):
         Args:
             target: The target class instance
         """
-        if not target.is_mixed:
-            return
-
-        attrs = []
-        choices = []
-        for attr in list(target.attrs):
-            if attr.is_attribute:
-                attrs.append(attr)
-            elif not attr.is_any_type:
-                choice = attr.clone()
-                choice.restrictions.min_occurs = None
-                choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
-                choices.append(choice)
 
         wildcard = Attr(
             name="content",
@@ -42,6 +32,16 @@ class ProcessMixedContentClass(HandlerInterface):
             namespace=NamespaceType.ANY_NS,
             restrictions=Restrictions(min_occurs=0, max_occurs=sys.maxsize),
         )
-        attrs.append(wildcard)
 
         target.attrs = attrs
+
+        attrs = []
+        for attr in list(target.attrs):
+            if attr.is_attribute:
+                attrs.append(attr)
+            elif not attr.is_any_type:
+                choice = attr.clone()
+                choice.restrictions.min_occurs = None
+                choice.restrictions.max_occurs = None
+                choice.restrictions.sequence = None
+                choices.append(choice)
