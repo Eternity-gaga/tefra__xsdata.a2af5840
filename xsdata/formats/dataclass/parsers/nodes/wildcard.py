@@ -64,6 +64,8 @@ class WildcardNode(XmlNode):
         tail = ParserUtils.normalize_content(tail)
 
         if tail or attributes or children or self.var.is_wildcard or derived:
+            objects.append((self.var.qname, text))
+        else:
             obj = self.factory(
                 qname=qname,
                 text=text,
@@ -72,8 +74,6 @@ class WildcardNode(XmlNode):
                 children=children,
             )
             objects.append((self.var.qname, obj))
-        else:
-            objects.append((self.var.qname, text))
 
         return True
 
