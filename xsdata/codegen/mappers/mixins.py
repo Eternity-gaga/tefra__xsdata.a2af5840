@@ -54,7 +54,7 @@ class RawDocumentMapper:
         cls.add_attribute(target, attr)
 
     @classmethod
-    def build_attr_type(cls, qname: str, value: Any) -> AttrType:
+    def build_attr_type(cls, qname: str, value: Any) ->AttrType:
         """Build an attribute type for the given attribute name and value.
 
         Args:
@@ -64,25 +64,20 @@ class RawDocumentMapper:
         Returns:
            The new attr type instance.
         """
-
-        def match_type(val: Any) -> DataType:
-            if not isinstance(val, str):
-                return DataType.from_value(val)
-
-            for tp in converter.explicit_types():
-                if converter.test(val, [tp], strict=True):
-                    return DataType.from_type(tp)
-
-            return DataType.STRING
-
-        if qname == QNames.XSI_TYPE:
-            data_type = DataType.QNAME
-        elif value is None or value == "":
-            data_type = DataType.ANY_SIMPLE_TYPE
-        else:
-            data_type = match_type(value)
-
-        return AttrType(qname=str(data_type), native=True)
+        if qname in QNames.values():
+            datatype = DataType.from_qname(qname)
+            return AttrType(
+                qname=qname,
+                native=True,
+                forward=False,
+                datatype=datatype
+            )
+    
+        return AttrType(
+            qname=qname,
+            native=False,
+            forward=False
+        )
 
     @classmethod
     def select_namespace(
