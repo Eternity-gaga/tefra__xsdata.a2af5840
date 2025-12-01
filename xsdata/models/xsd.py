@@ -737,9 +737,9 @@ class Restriction(AnnotationBase):
 
 
 @dataclass
+@dataclass
 class SimpleContent(AnnotationBase):
     """XSD SimpleContent model representation."""
-
     restriction: Optional[Restriction] = element()
     extension: Optional[Extension] = element()
 
