@@ -321,7 +321,6 @@ class XmlVar(MetaMixin):
         Returns:
             The choice xml var instance or None if there are no matches.
         """
-        tp = type(value) if not is_tokens else type(value[0])
         for element in self.elements.values():
             if (element.any_type or element.clazz) or element.tokens != is_tokens:
                 continue
