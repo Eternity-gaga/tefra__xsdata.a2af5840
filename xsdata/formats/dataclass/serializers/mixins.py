@@ -381,6 +381,31 @@ class EventGenerator:
         nillable: bool = False,
         xsi_type: Optional[str] = None,
     ) -> EventIterator:
+
+        yield XmlWriterEvent.END, qname
+
+        for key, value in self.next_attribute(
+            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
+        ):
+            yield XmlWriterEvent.ATTR, key, value
+        meta = self.context.build(
+            obj.__class__,
+            namespace,
+            globalns=self.config.globalns,
+        )
+
+        for var, value in self.next_value(obj, meta):
+            if var.wrapper_qname:
+                yield XmlWriterEvent.START, var.wrapper_qname
+
+            yield from self.convert_value(value, var, namespace)
+
+            if var.wrapper_qname:
+                yield XmlWriterEvent.END, var.wrapper_qname
+        nillable = nillable or meta.nillable
+
+        yield XmlWriterEvent.START, qname
+        namespace, tag = namespaces.split_qname(qname)
         """Convert a model instance to sax events.
 
         Optionally override the qualified name and the
@@ -396,32 +421,7 @@ class EventGenerator:
         Yields:
             An iterator of sax events.
         """
-        meta = self.context.build(
-            obj.__class__,
-            namespace,
-            globalns=self.config.globalns,
-        )
         qname = qname or meta.qname
-        nillable = nillable or meta.nillable
-        namespace, tag = namespaces.split_qname(qname)
-
-        yield XmlWriterEvent.START, qname
-
-        for key, value in self.next_attribute(
-            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
-        ):
-            yield XmlWriterEvent.ATTR, key, value
-
-        for var, value in self.next_value(obj, meta):
-            if var.wrapper_qname:
-                yield XmlWriterEvent.START, var.wrapper_qname
-
-            yield from self.convert_value(value, var, namespace)
-
-            if var.wrapper_qname:
-                yield XmlWriterEvent.END, var.wrapper_qname
-
-        yield XmlWriterEvent.END, qname
 
     def convert_xsi_type(
         self,
