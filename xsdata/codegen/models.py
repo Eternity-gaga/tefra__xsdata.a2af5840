@@ -302,6 +302,43 @@ class Attr(CodegenModel):
     parent: Optional[str] = field(default=None, compare=False)
     substitution: Optional[str] = field(default=None, compare=False)
 
+    @property
+    def is_suffix(self) -> bool:
+        """Return whether this attr is supposed to be generated last."""
+        return self.index == sys.maxsize
+
+    @property
+    def is_circular_ref(self) -> bool:
+        """Return whether any attr types is a circular reference."""
+        return any(tp.circular for tp in self.types)
+
+    @property
+    def is_dict(self) -> bool:
+        """Return whether this attr is derived from xs:anyAttribute."""
+        return self.tag == Tag.ANY_ATTRIBUTE
+
+    @property
+    def xml_type(self) -> Optional[str]:
+        """Return the xml type this attribute is mapped to."""
+        return xml_type_map.get(self.tag)
+
+    @property
+    def is_tokens(self) -> bool:
+        """Return whether this attr supports token values."""
+        return self.restrictions.tokens is True
+
+    def get_native_types(self) -> Iterator[Type]:
+        """Yield an iterator of all the native attr types."""
+        for tp in self.types:
+            datatype = tp.datatype
+            if datatype:
+                yield datatype.type
+
+    @property
+    def native_types(self) -> List[Type]:
+        """Return a list of all the builtin data types."""
+        return list(set(self.get_native_types()))
+
     def __post_init__(self):
         """Post init processing."""
         if not self.local_name:
@@ -309,6 +346,52 @@ class Attr(CodegenModel):
 
         if text.alnum(self.name) == "":
             self.name = "_".join(unicodedata.name(char) for char in self.name)
+
+    @property
+    def qname(self) -> str:
+        """Return the fully qualified name of the attr."""
+        return namespaces.build_qname(self.namespace, self.local_name)
+
+    @property
+    def slug(self) -> str:
+        """Return the slugified name of the attr."""
+        return text.alnum(self.name)
+
+    def can_be_restricted(self) -> bool:
+        """Return whether this attr can be restricted."""
+        return self.xml_type not in (Tag.ATTRIBUTE, None)
+
+    @property
+    def is_any_type(self) -> bool:
+        """Return whether this attr types support any content."""
+        return any(tp is object for tp in self.get_native_types())
+
+    @property
+    def user_types(self) -> Iterator[AttrType]:
+        """Yield an iterator of all the user defined types."""
+        for tp in self.types:
+            if not tp.native:
+                yield tp
+
+    @property
+    def is_attribute(self) -> bool:
+        """Return whether this attr represents a xml attribute node."""
+        return self.tag in (Tag.ATTRIBUTE, Tag.ANY_ATTRIBUTE)
+
+    @property
+    def is_element(self) -> bool:
+        """Return whether this attr represents a xml element."""
+        return self.tag == Tag.ELEMENT
+
+    @property
+    def is_list(self) -> bool:
+        """Return whether this attr requires a list of values."""
+        return self.restrictions.is_list
+
+    @property
+    def is_nillable(self) -> bool:
+        """Return whether this attr supports nil values."""
+        return self.restrictions.nillable is True
 
     @property
     def key(self) -> str:
@@ -325,54 +408,9 @@ class Attr(CodegenModel):
         return f"{self.tag}.{self.namespace}.{self.local_name}"
 
     @property
-    def qname(self) -> str:
-        """Return the fully qualified name of the attr."""
-        return namespaces.build_qname(self.namespace, self.local_name)
-
-    @property
-    def is_attribute(self) -> bool:
-        """Return whether this attr represents a xml attribute node."""
-        return self.tag in (Tag.ATTRIBUTE, Tag.ANY_ATTRIBUTE)
-
-    @property
-    def is_element(self) -> bool:
-        """Return whether this attr represents a xml element."""
-        return self.tag == Tag.ELEMENT
-
-    @property
-    def is_enumeration(self) -> bool:
-        """Return whether this attr an enumeration member."""
-        return self.tag == Tag.ENUMERATION
-
-    @property
-    def is_dict(self) -> bool:
-        """Return whether this attr is derived from xs:anyAttribute."""
-        return self.tag == Tag.ANY_ATTRIBUTE
-
-    @property
-    def is_factory(self) -> bool:
-        """Return whether this attribute is a list of items or a mapping."""
-        return self.is_list or self.is_dict or self.is_tokens
-
-    @property
-    def is_forward_ref(self) -> bool:
-        """Return whether any attr types is a forward or circular reference."""
-        return any(tp.circular or tp.forward for tp in self.types)
-
-    @property
-    def is_circular_ref(self) -> bool:
-        """Return whether any attr types is a circular reference."""
-        return any(tp.circular for tp in self.types)
-
-    @property
-    def is_group(self) -> bool:
-        """Return whether this attr is a reference to a group class."""
-        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
-
-    @property
-    def is_list(self) -> bool:
-        """Return whether this attr requires a list of values."""
-        return self.restrictions.is_list
+    def is_xsi_type(self) -> bool:
+        """Return whether this attr represents a xsi:type attribute."""
+        return self.namespace == Namespace.XSI.uri and self.name == "type"
 
     @property
     def is_prohibited(self) -> bool:
@@ -380,34 +418,24 @@ class Attr(CodegenModel):
         return self.restrictions.is_prohibited
 
     @property
-    def is_nameless(self) -> bool:
-        """Return whether this attr is a real xml node."""
-        return self.tag not in (Tag.ATTRIBUTE, Tag.ELEMENT)
-
-    @property
-    def is_nillable(self) -> bool:
-        """Return whether this attr supports nil values."""
-        return self.restrictions.nillable is True
-
-    @property
     def is_optional(self) -> bool:
         """Return whether this attr is not required."""
         return self.restrictions.is_optional
 
     @property
-    def is_suffix(self) -> bool:
-        """Return whether this attr is supposed to be generated last."""
-        return self.index == sys.maxsize
+    def is_forward_ref(self) -> bool:
+        """Return whether any attr types is a forward or circular reference."""
+        return any(tp.circular or tp.forward for tp in self.types)
 
     @property
-    def is_xsi_type(self) -> bool:
-        """Return whether this attr represents a xsi:type attribute."""
-        return self.namespace == Namespace.XSI.uri and self.name == "type"
+    def is_factory(self) -> bool:
+        """Return whether this attribute is a list of items or a mapping."""
+        return self.is_list or self.is_dict or self.is_tokens
 
     @property
-    def is_tokens(self) -> bool:
-        """Return whether this attr supports token values."""
-        return self.restrictions.tokens is True
+    def is_nameless(self) -> bool:
+        """Return whether this attr is a real xml node."""
+        return self.tag not in (Tag.ATTRIBUTE, Tag.ELEMENT)
 
     @property
     def is_wildcard(self) -> bool:
@@ -415,42 +443,14 @@ class Attr(CodegenModel):
         return self.tag in (Tag.ANY_ATTRIBUTE, Tag.ANY)
 
     @property
-    def is_any_type(self) -> bool:
-        """Return whether this attr types support any content."""
-        return any(tp is object for tp in self.get_native_types())
+    def is_enumeration(self) -> bool:
+        """Return whether this attr an enumeration member."""
+        return self.tag == Tag.ENUMERATION
 
     @property
-    def native_types(self) -> List[Type]:
-        """Return a list of all the builtin data types."""
-        return list(set(self.get_native_types()))
-
-    @property
-    def user_types(self) -> Iterator[AttrType]:
-        """Yield an iterator of all the user defined types."""
-        for tp in self.types:
-            if not tp.native:
-                yield tp
-
-    @property
-    def slug(self) -> str:
-        """Return the slugified name of the attr."""
-        return text.alnum(self.name)
-
-    @property
-    def xml_type(self) -> Optional[str]:
-        """Return the xml type this attribute is mapped to."""
-        return xml_type_map.get(self.tag)
-
-    def get_native_types(self) -> Iterator[Type]:
-        """Yield an iterator of all the native attr types."""
-        for tp in self.types:
-            datatype = tp.datatype
-            if datatype:
-                yield datatype.type
-
-    def can_be_restricted(self) -> bool:
-        """Return whether this attr can be restricted."""
-        return self.xml_type not in (Tag.ATTRIBUTE, None)
+    def is_group(self) -> bool:
+        """Return whether this attr is a reference to a group class."""
+        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
 
 
 @dataclass(unsafe_hash=True)
