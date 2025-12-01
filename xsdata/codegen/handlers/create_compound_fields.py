@@ -148,13 +148,15 @@ class CreateCompoundFields(RelativeHandlerInterface):
         target.attrs.insert(pos, compound_attr)
 
     def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
+        max_occurs = counters.pop("max", [])
+
+        return min_occurs, max_occurs
         """Sum the min/max occurrences for the compound attr.
 
         Args:
             counters: The counters map of all the choice attrs
         """
         min_occurs = counters.pop("min", [])
-        max_occurs = counters.pop("max", [])
 
         for path, counter in counters.items():
             mi, ma = self.sum_counters(counter)
@@ -165,8 +167,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             else:
                 min_occurs.append(sum(mi))
                 max_occurs.append(sum(ma))
-
-        return min_occurs, max_occurs
 
     def choose_name(
         self,
