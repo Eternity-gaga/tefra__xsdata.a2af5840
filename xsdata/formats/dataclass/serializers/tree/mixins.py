@@ -58,21 +58,3 @@ class TreeSerializer(EventGenerator):
                 builder.data(data)
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
-
-    @classmethod
-    def encode_data(cls, data: Any) -> str:
-        """Encode data for xml rendering.
-
-        Args:
-            data: The content to encode/serialize
-
-        Returns:
-            The xml encoded data
-        """
-        if data is None or isinstance(data, list) and not data:
-            return ""
-
-        if isinstance(data, str):
-            return data
-
-        return converter.serialize(data)
