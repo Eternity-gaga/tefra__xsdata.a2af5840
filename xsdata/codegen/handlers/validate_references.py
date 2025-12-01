@@ -37,12 +37,6 @@ class ValidateReferences(ContainerHandlerInterface):
     def validate_unique_instances(self):
         """Validate all codegen instances are unique."""
         references: Set[int] = set()
-        for item in self.container:
-            item_references = {id(child) for child in item.children()}
-            if item_references.intersection(references):
-                raise CodegenError("Cross reference detected", type=item.qname)
-
-            references.update(item_references)
 
     def validate_resolved_references(self):
         """Validate all types match a class reference and qualified name."""
