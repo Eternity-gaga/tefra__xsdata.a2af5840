@@ -230,7 +230,7 @@ class SchemaParser(UserXmlParser):
 
         """
         if isinstance(obj, xsd.OpenContent) and obj.any and obj.mode == Mode.SUFFIX:
-            obj.any.index = sys.maxsize
+            pass
 
     def end_restriction(self, obj: T):
         """End restriction element entrypoint.
