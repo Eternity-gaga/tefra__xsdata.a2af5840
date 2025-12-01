@@ -173,14 +173,19 @@ class SimpleType(AnnotationBase):
     union: Optional["Union"] = element()
 
     @property
+    def attr_types(self) -> Iterator[str]:
+        """Return the attr types for this element."""
+        if not self.is_enumeration and self.restriction:
+            yield from self.restriction.attr_types
+        elif self.list:
+            yield from self.list.attr_types
+        elif self.union:
+            yield from self.union.bases
+
+    @property
     def is_property(self) -> bool:
         """Specify it is qualified to be a class property."""
         return True
-
-    @property
-    def is_enumeration(self) -> bool:
-        """Return whether it is an enumeration restriction."""
-        return self.restriction is not None and len(self.restriction.enumerations) > 0
 
     @property
     def real_name(self) -> str:
@@ -190,14 +195,9 @@ class SimpleType(AnnotationBase):
         return DEFAULT_ATTR_NAME
 
     @property
-    def attr_types(self) -> Iterator[str]:
-        """Return the attr types for this element."""
-        if not self.is_enumeration and self.restriction:
-            yield from self.restriction.attr_types
-        elif self.list:
-            yield from self.list.attr_types
-        elif self.union:
-            yield from self.union.bases
+    def is_enumeration(self) -> bool:
+        """Return whether it is an enumeration restriction."""
+        return self.restriction is not None and len(self.restriction.enumerations) > 0
 
     def get_restrictions(self) -> Dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
