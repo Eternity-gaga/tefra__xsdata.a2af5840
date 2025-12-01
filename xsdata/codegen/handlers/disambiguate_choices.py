@@ -197,8 +197,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
             inner: Specifies if the reference class will be inner
         """
         name = choice.name
-        if inner:
-            name = self.next_available_name(source, name)
 
         return Class(
             qname=build_qname(choice.namespace, name),
