@@ -773,7 +773,7 @@ class Filters:
 
         return result
 
-    def compound_field_types(self, obj: Class, attr: Attr) -> str:
+    def compound_field_types(self, obj: Class, attr: Attr) ->str:
         """Generate type hint for a compound field.
 
         Args:
@@ -783,20 +783,20 @@ class Filters:
         Returns:
             The string representation of the type hint.
         """
-        results = []
-        iterable_fmt = self._get_iterable_format()
+        type_names = []
         for choice in attr.choices:
-            names = self._field_type_names(obj, choice, choice=False)
-            if choice.is_tokens:
-                names = iterable_fmt.format(names)
-            results.append(names)
+            choice_type = self._field_type_names(obj, choice, choice=True)
+            type_names.append(choice_type)
 
-        result = self._join_type_names(results)
+        result = self._join_type_names(type_names)
 
         if attr.is_list:
-            return iterable_fmt.format(result)
+            iterable_fmt = self._get_iterable_format()
+            result = iterable_fmt.format(result)
 
-        if attr.is_optional or not self.format.kw_only:
+        if attr.is_nillable or (
+            attr.default is None and (attr.is_optional or not self.format.kw_only)
+        ):
             return f"None | {result}" if self.union_type else f"Optional[{result}]"
 
         return result
