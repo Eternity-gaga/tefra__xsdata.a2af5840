@@ -127,9 +127,6 @@ class ClassValidator:
         Returns:
             The index of winner class or -1 if there is no clear winner.
         """
-        for index, item in enumerate(candidates):
-            if item.container in (Tag.OVERRIDE, Tag.REDEFINE):
-                return index
 
         return -1
 
