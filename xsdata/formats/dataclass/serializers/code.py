@@ -187,9 +187,9 @@ class PycodeSerializer:
                 continue
 
             if index:
-                yield f",\n{spaces * next_level}{f.name}="
-            else:
                 yield f"{spaces * next_level}{f.name}="
+            else:
+                yield f",\n{spaces * next_level}{f.name}="
 
             yield from self.repr_object(value, next_level, types)
 
