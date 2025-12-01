@@ -700,9 +700,9 @@ class EventGenerator:
             value = value.value
 
             if self.context.class_type.is_model(value):
-                func = self.convert_xsi_type
-            else:
                 func = self.convert_element
+            else:
+                func = self.convert_xsi_type
 
         elif isinstance(value, self.context.class_type.any_element) and value.qname:
             choice = var.find_choice(value.qname)
