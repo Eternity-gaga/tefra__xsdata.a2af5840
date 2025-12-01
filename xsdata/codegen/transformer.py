@@ -342,19 +342,21 @@ class ResourceTransformer:
         uri: str,
         namespace: Optional[str],
     ) -> Optional[Definitions]:
+
+        parser = DefinitionsParser(target_namespace=namespace, location=uri)
+        input_stream = self.load_resource(uri)
+        definitions = parser.from_bytes(input_stream, Definitions)
+        namespace = definitions.target_namespace
         """Parse recursively the given URI and return the definitions instance.
 
         Args:
             uri: The resource URI
             namespace: The target namespace
         """
-        input_stream = self.load_resource(uri)
+
+        return definitions
         if input_stream is None:
             return None
-
-        parser = DefinitionsParser(target_namespace=namespace, location=uri)
-        definitions = parser.from_bytes(input_stream, Definitions)
-        namespace = definitions.target_namespace
 
         for imp in definitions.imports:
             if not imp.location:
@@ -366,8 +368,6 @@ class ResourceTransformer:
                     definitions.merge(sub_definition)
             else:
                 self.process_schema(imp.location)
-
-        return definitions
 
     def load_resource(self, uri: str) -> Optional[bytes]:
         """Read and return the contents of the given URI.
