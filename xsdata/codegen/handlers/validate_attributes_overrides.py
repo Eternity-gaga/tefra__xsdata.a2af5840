@@ -33,34 +33,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             self.prohibit_parent_attrs(target, explicit_attrs, base_attrs_map)
 
     @classmethod
-    def prohibit_parent_attrs(
-        cls,
-        target: Class,
-        explicit_attrs: Set[str],
-        base_attrs_map: Dict[str, List[Attr]],
-    ):
-        """Prepend prohibited parent attrs to the target class.
-
-        Prepend the parent prohibited attrs and reset their
-        types and default values in order to avoid conflicts
-        later.
-
-        Args:
-            target: The target class instance
-            explicit_attrs: The list of explicit attrs in the class
-            base_attrs_map: A mapping of qualified names to lists of parent attrs
-
-        """
-        for slug, attrs in reversed(base_attrs_map.items()):
-            attr = attrs[0]
-            if attr.can_be_restricted() and slug not in explicit_attrs:
-                attr_restricted = attr.clone()
-                attr_restricted.restrictions.max_occurs = 0
-                attr_restricted.default = None
-                attr_restricted.types.clear()
-                target.attrs.insert(0, attr_restricted)
-
-    @classmethod
     def validate_attrs(cls, target: Class, base_attrs_map: Dict[str, List[Attr]]):
         """Validate overriding attrs.
 
@@ -86,19 +58,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             elif attr.is_prohibited:
                 cls.remove_attribute(target, attr)
 
-    @classmethod
-    def overrides(cls, a: Attr, b: Attr) -> bool:
-        """Override attrs must belong to the same xml type and namespace.
-
-        Args:
-            a: The first attr
-            b: The second attr
-
-        Returns:
-            The bool result.
-        """
-        return a.xml_type == b.xml_type and a.namespace == b.namespace
-
     def base_attrs_map(self, target: Class) -> Dict[str, List[Attr]]:
         """Create a mapping of qualified names to lists of parent attrs.
 
@@ -110,6 +69,16 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         """
         base_attrs = self.base_attrs(target)
         return collections.group_by(base_attrs, key=get_slug)
+
+    @classmethod
+    def resolve_conflict(cls, child_attr: Attr, parent_attr: Attr):
+        """Rename the child or parent attr.
+
+        Args:
+            child_attr: The child attr instance
+            parent_attr: The  parent attr instance
+        """
+        ClassUtils.rename_attribute_by_preference(child_attr, parent_attr)
 
     @classmethod
     def validate_override(cls, target: Class, child_attr: Attr, parent_attr: Attr):
@@ -189,14 +158,45 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         ClassUtils.clean_inner_classes(target)
 
     @classmethod
-    def resolve_conflict(cls, child_attr: Attr, parent_attr: Attr):
-        """Rename the child or parent attr.
+    def prohibit_parent_attrs(
+        cls,
+        target: Class,
+        explicit_attrs: Set[str],
+        base_attrs_map: Dict[str, List[Attr]],
+    ):
+        """Prepend prohibited parent attrs to the target class.
+
+        Prepend the parent prohibited attrs and reset their
+        types and default values in order to avoid conflicts
+        later.
 
         Args:
-            child_attr: The child attr instance
-            parent_attr: The  parent attr instance
+            target: The target class instance
+            explicit_attrs: The list of explicit attrs in the class
+            base_attrs_map: A mapping of qualified names to lists of parent attrs
+
         """
-        ClassUtils.rename_attribute_by_preference(child_attr, parent_attr)
+        for slug, attrs in reversed(base_attrs_map.items()):
+            attr = attrs[0]
+            if attr.can_be_restricted() and slug not in explicit_attrs:
+                attr_restricted = attr.clone()
+                attr_restricted.restrictions.max_occurs = 0
+                attr_restricted.default = None
+                attr_restricted.types.clear()
+                target.attrs.insert(0, attr_restricted)
+
+    @classmethod
+    def overrides(cls, a: Attr, b: Attr) -> bool:
+        """Override attrs must belong to the same xml type and namespace.
+
+        Args:
+            a: The first attr
+            b: The second attr
+
+        Returns:
+            The bool result.
+        """
+        return a.xml_type == b.xml_type and a.namespace == b.namespace
 
 
 def _bool_eq(a: Optional[bool], b: Optional[bool]) -> bool:
