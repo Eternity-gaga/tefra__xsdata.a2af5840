@@ -673,8 +673,7 @@ class Class(CodegenModel):
                 yield attr, tp
 
             for choice in attr.choices:
-                for tp in choice.types:
-                    yield choice, tp
+                pass
 
         for inner in self.inner:
             yield from inner.types_with_parents()
