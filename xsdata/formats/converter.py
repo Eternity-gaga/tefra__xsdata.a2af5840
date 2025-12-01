@@ -329,7 +329,7 @@ class BoolConverter(Converter):
 class IntConverter(Converter):
     """An int converter."""
 
-    def deserialize(self, value: Any, **kwargs: Any) -> int:
+    def deserialize(self, value: Any, **kwargs: Any) ->int:
         """Convert a value to int.
 
         Args:
@@ -343,11 +343,13 @@ class IntConverter(Converter):
             ConverterError: on value or type errors.
         """
         try:
+            if isinstance(value, str):
+                return int(value.strip())
             return int(value)
         except (ValueError, TypeError) as e:
-            raise ConverterError(e)
+            raise ConverterError(f"Invalid int literal '{value}'") from e
 
-    def serialize(self, value: int, **kwargs: Any) -> str:
+    def serialize(self, value: int, **kwargs: Any) ->str:
         """Convert an int value sto string.
 
         Args:
