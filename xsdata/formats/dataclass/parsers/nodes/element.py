@@ -182,30 +182,6 @@ class ElementNode(XmlNode):
                             f"Unknown attribute {self.meta.qname}:{qname}"
                         )
 
-    def bind_attr(self, params: Dict, var: XmlVar, value: Any):
-        """Parse an element attribute.
-
-        Ignores fields with init==false!
-
-        Args:
-            params: The class parameters
-            var: The xml var instance
-            value: The attribute value
-        """
-        value = ParserUtils.parse_value(
-            value=value,
-            types=var.types,
-            default=var.default,
-            ns_map=self.ns_map,
-            tokens_factory=var.tokens_factory,
-            format=var.format,
-        )
-
-        if var.init:
-            params[var.name] = value
-        else:
-            ParserUtils.validate_fixed_value(self.meta, var, value)
-
     def bind_any_attr(self, params: Dict, var: XmlVar, qname: str, value: Any):
         """Parse an element attribute to a wildcard field.
 
