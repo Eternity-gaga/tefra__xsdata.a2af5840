@@ -286,15 +286,6 @@ class DefinitionsMapper:
             The class instance.
         """
         assert binding_message.location is not None
-
-        target = Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            meta_name="Envelope",
-            tag=Tag.BINDING_MESSAGE,
-            location=binding_message.location,
-            ns_map=binding_message.ns_map,
-            namespace=namespace,
-        )
         message = port_type_message.message
 
         for ext in binding_message.extended_elements:
@@ -304,9 +295,6 @@ class DefinitionsMapper:
 
             if style == "rpc" and class_name == "Body":
                 namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
             else:
                 attrs = cls.map_binding_message_parts(
                     definitions, message, ext, inner.ns_map
