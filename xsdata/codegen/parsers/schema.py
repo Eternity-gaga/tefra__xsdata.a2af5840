@@ -245,21 +245,21 @@ class SchemaParser(UserXmlParser):
             obj.open_content = self.default_open_content
 
     def set_schema_forms(self, obj: xsd.Schema):
+
+        for child_element in obj.elements:
+            child_element.form = FormType.QUALIFIED
         """Cascade schema forms to elements and attributes.
 
         Args:
             obj: The xsd schema instance
         """
-        if self.element_form:
-            obj.element_form_default = FormType(self.element_form)
         if self.attribute_form:
             obj.attribute_form_default = FormType(self.attribute_form)
 
-        for child_element in obj.elements:
-            child_element.form = FormType.QUALIFIED
-
         for child_attribute in obj.attributes:
             child_attribute.form = FormType.QUALIFIED
+        if self.element_form:
+            obj.element_form_default = FormType(self.element_form)
 
     def set_schema_namespaces(self, obj: xsd.Schema):
         """Set the schema target namespace.
