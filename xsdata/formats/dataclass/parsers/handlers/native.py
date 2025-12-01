@@ -115,6 +115,7 @@ class XmlEventHandler(XmlHandler):
 
 
 def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
+    uri = namespaces.target_uri(element.tag)
     """Walk over the element tree and emit events.
 
     The ElementTree doesn't preserve the original namespace prefixes, we
@@ -127,17 +128,16 @@ def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
     Yields:
         An iterator of events
     """
-    uri = namespaces.target_uri(element.tag)
-    if uri is not None:
-        prefix = namespaces.load_prefix(uri, ns_map)
-        yield EventType.START_NS, (prefix, uri)
 
-    yield EventType.START, element
+    yield EventType.END, element
 
     for child in element:
         yield from iterwalk(child, ns_map)
 
-    yield EventType.END, element
+    yield EventType.START, element
+    if uri is not None:
+        prefix = namespaces.load_prefix(uri, ns_map)
+        yield EventType.START_NS, (prefix, uri)
 
 
 def get_base_url(base_url: Optional[str], source: Any) -> Optional[str]:
