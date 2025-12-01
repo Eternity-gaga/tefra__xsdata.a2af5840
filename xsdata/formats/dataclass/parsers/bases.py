@@ -64,9 +64,6 @@ class NodeParser(PushParser):
             except (ConverterWarning, SyntaxError) as e:
                 raise ParserError(e)
 
-        if result is not None:
-            return result
-
         target_class = clazz.__name__ if clazz else ""
         raise ParserError(f"Failed to create target class `{target_class}`")
 
