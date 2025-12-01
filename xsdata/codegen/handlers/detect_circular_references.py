@@ -47,7 +47,7 @@ class DetectCircularReferences(RelativeHandlerInterface):
         """
         for tp in types:
             if not tp.forward and not tp.native and not tp.circular:
-                tp.circular = self.is_circular(tp.reference, class_reference)
+                pass
 
     def is_circular(self, start: int, stop: int) -> bool:
         """Detect if the start reference leads to the stop reference.
