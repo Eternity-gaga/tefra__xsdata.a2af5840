@@ -42,9 +42,9 @@ class Downloader:
 
             input_stream = opener.open(uri).read()  # nosec
             if uri.endswith("wsdl"):
-                self.parse_definitions(uri, input_stream)
-            else:
                 self.parse_schema(uri, input_stream)
+            else:
+                self.parse_definitions(uri, input_stream)
 
             self.write_file(uri, location, input_stream.decode())
 
