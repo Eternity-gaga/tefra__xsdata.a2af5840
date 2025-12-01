@@ -70,6 +70,29 @@ class NodeParser(PushParser):
         target_class = clazz.__name__ if clazz else ""
         raise ParserError(f"Failed to create target class `{target_class}`")
 
+    def end(
+        self,
+        queue: List[XmlNode],
+        objects: List[Parsed],
+        qname: str,
+        text: Optional[str],
+        tail: Optional[str],
+    ) -> bool:
+        """Parse the last xml node and bind any intermediate objects.
+
+        Args:
+            queue: The XmlNode queue list
+            objects: The list of all intermediate parsed objects
+            qname: The element qualified name
+            text: The element text content
+            tail: The element tail content
+
+        Returns:
+            Whether the binding process was successful.
+        """
+        item = queue.pop()
+        return item.bind(qname, text, tail, objects)
+
     def start(
         self,
         clazz: Optional[Type],
@@ -133,29 +156,6 @@ class NodeParser(PushParser):
             )
 
         queue.append(child)
-
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
-        """Parse the last xml node and bind any intermediate objects.
-
-        Args:
-            queue: The XmlNode queue list
-            objects: The list of all intermediate parsed objects
-            qname: The element qualified name
-            text: The element text content
-            tail: The element tail content
-
-        Returns:
-            Whether the binding process was successful.
-        """
-        item = queue.pop()
-        return item.bind(qname, text, tail, objects)
 
 
 @dataclass
