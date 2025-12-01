@@ -457,26 +457,6 @@ class DefinitionsMapper:
         Yields:
             An iterator of class attrs.
         """
-        for part in parts:
-            if part.element:
-                prefix, type_name = text.split(part.element)
-                name = type_name
-            elif part.type:
-                prefix, type_name = text.split(part.type)
-                name = part.name
-            else:
-                logger.warning("Skip untyped message part %s", part.name)
-                continue
-
-            ns_map.update(part.ns_map)
-            namespace = part.ns_map.get(prefix)
-            type_qname = namespaces.build_qname(namespace, type_name)
-            native = namespace == Namespace.XS.uri
-            # If part has a type it could reference an element or a complex type or
-            # a simple type, we can't make that detection yet, postpone it till the
-            # classes processing.
-            namespace = "##lazy" if part.type else namespace
-            yield cls.build_attr(name, type_qname, namespace=namespace, native=native)
 
     @classmethod
     def operation_namespace(cls, config: Dict) -> Optional[str]:
