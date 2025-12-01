@@ -307,9 +307,6 @@ class XmlMetaBuilder:
         # Todo hacks like this are so unnecessary...
         """
         counters: Dict[str, int] = defaultdict(int)
-        for var in self.class_type.get_fields(clazz):
-            xml_type = var.metadata.get("type")
-            counters[xml_type or "undefined"] += 1
 
         if counters[XmlType.TEXT] > 1:
             raise XmlContextError(
