@@ -504,6 +504,43 @@ class DecimalConverter(Converter):
 class QNameConverter(Converter):
     """A QName converter."""
 
+    @staticmethod
+    def resolve(value: str, ns_map: Optional[Dict] = None) -> Tuple[str, str]:
+        """Split a qname or ns prefixed string value or a uri, name pair.
+
+        Args:
+            value: the input value to resolve
+            ns_map: A namespace prefix-URI map
+
+        Returns:
+            A tuple of uri and name strings.
+
+        Raises:
+            ConverterError: if the uri is not valid,
+                if the prefix can't be resolved to a URI,
+                if the name is not a valid NCName
+        """
+        value = value.strip()
+
+        if not value:
+            raise ConverterError
+
+        if value[0] == "{":
+            uri, name = text.split(value[1:], "}")
+
+            if not namespaces.is_uri(uri):
+                raise ConverterError
+        else:
+            prefix, name = text.split(value, ":")
+            uri = ns_map.get(prefix) if ns_map else None
+            if prefix and not uri:
+                raise ConverterError(f"Unknown namespace prefix: `{prefix}`")
+
+        if " " in name or not namespaces.is_ncname(name):
+            raise ConverterError
+
+        return uri, name
+
     def deserialize(
         self,
         value: str,
@@ -570,43 +607,6 @@ class QNameConverter(Converter):
         prefix = namespaces.load_prefix(namespace, ns_map)
 
         return f"{prefix}:{tag}" if prefix else tag
-
-    @staticmethod
-    def resolve(value: str, ns_map: Optional[Dict] = None) -> Tuple[str, str]:
-        """Split a qname or ns prefixed string value or a uri, name pair.
-
-        Args:
-            value: the input value to resolve
-            ns_map: A namespace prefix-URI map
-
-        Returns:
-            A tuple of uri and name strings.
-
-        Raises:
-            ConverterError: if the uri is not valid,
-                if the prefix can't be resolved to a URI,
-                if the name is not a valid NCName
-        """
-        value = value.strip()
-
-        if not value:
-            raise ConverterError
-
-        if value[0] == "{":
-            uri, name = text.split(value[1:], "}")
-
-            if not namespaces.is_uri(uri):
-                raise ConverterError
-        else:
-            prefix, name = text.split(value, ":")
-            uri = ns_map.get(prefix) if ns_map else None
-            if prefix and not uri:
-                raise ConverterError(f"Unknown namespace prefix: `{prefix}`")
-
-        if " " in name or not namespaces.is_ncname(name):
-            raise ConverterError
-
-        return uri, name
 
 
 class EnumConverter(Converter):
