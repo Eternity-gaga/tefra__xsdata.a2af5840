@@ -114,22 +114,6 @@ class DictDecoder:
         raise ParserError(f"Unable to locate model with properties({list(keys)})")
 
     def bind_dataclass(self, data: Dict, clazz: Type[T]) -> T:
-        """Create a new instance of the given class type with the given data.
-
-        Args:
-            data: The loaded data
-            clazz: The target class type to bind the input data
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
-        if set(data.keys()) == self.context.class_type.derived_keys:
-            return self.bind_derived_dataclass(data, clazz)
-
-        meta = self.context.build(clazz)
-        xml_vars = meta.get_all_vars()
-
-        params = {}
         for key, value in data.items():
             var = self.find_var(xml_vars, key, value)
 
@@ -147,6 +131,22 @@ class DictDecoder:
                 params[var.name] = value
             else:
                 ParserUtils.validate_fixed_value(meta, var, value)
+        """Create a new instance of the given class type with the given data.
+
+        Args:
+            data: The loaded data
+            clazz: The target class type to bind the input data
+
+        Returns:
+            An instance of the class type representing the parsed content.
+        """
+
+        meta = self.context.build(clazz)
+        xml_vars = meta.get_all_vars()
+        if set(data.keys()) == self.context.class_type.derived_keys:
+            return self.bind_derived_dataclass(data, clazz)
+
+        params = {}
 
         try:
             return self.config.class_factory(clazz, params)
