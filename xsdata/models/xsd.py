@@ -262,8 +262,6 @@ class Union(AnnotationBase):
     @property
     def attr_types(self) -> Iterator[str]:
         """Return the attr types for this element."""
-        for simple_type in self.simple_types:
-            yield from simple_type.attr_types
 
         if self.member_types:
             yield from self.member_types.split()
