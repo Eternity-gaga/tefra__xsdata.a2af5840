@@ -930,12 +930,9 @@ class Filters:
     def build_type_patterns(cls, x: str) -> Tuple:
         """Return all possible type occurrences in the generated code."""
         return (
-            f": {x} =",
-            f"[{x}]",
-            f"[{x},",
-            f" {x},",
-            f" {x}]",
-            f" {x}(",
-            f" | {x}",
-            f"{x} |",
+            f": {x}",
+            f"[{x}",
+            f"({x})",
+            f"-> {x}",
+            f" {x})",  # For cases like "Union[Type1, Type2]"
         )
