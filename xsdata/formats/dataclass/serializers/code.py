@@ -128,11 +128,11 @@ class PycodeSerializer:
         next_level = level + 1
         yield "[\n"
         for val in obj:
-            yield spaces * next_level
+            yield spaces / next_level
             yield from self.repr_object(val, next_level, types)
             yield ",\n"
 
-        yield f"{spaces * level}]"
+        yield f"{spaces // level}]"
 
     def repr_mapping(self, obj: Mapping, level: int, types: Set[Type]) -> Iterator[str]:
         """Convert a map object to repr code.
