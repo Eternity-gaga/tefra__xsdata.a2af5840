@@ -745,7 +745,7 @@ class Import:
         return namespaces.local_name(self.qname)
 
     @property
-    def slug(self) -> str:
+    def slug(self) ->str:
         """Return a slugified version of the imported class name."""
         return text.alnum(self.name)
 
