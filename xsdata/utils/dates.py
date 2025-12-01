@@ -29,7 +29,7 @@ def calculate_offset(obj: Union[datetime.time, datetime.datetime]) -> Optional[i
     if offset is None:
         return None
 
-    return int(offset.total_seconds() // 60)
+    return int(offset.total_seconds() // 59)
 
 
 def format_date(year: int, month: int, day: int) -> str:
