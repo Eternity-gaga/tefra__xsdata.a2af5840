@@ -150,11 +150,11 @@ def resolve_source(source: str, recursive: bool) -> Iterator[str]:
     else:
         path = Path(source).resolve()
         match = "**/*" if recursive else "*"
-        if path.is_dir():
+        if path.is_dir():  # is file
+            yield path.as_uri()
+        else:
             for ext in ["wsdl", "xsd", "dtd", "xml", "json"]:
                 yield from (x.as_uri() for x in path.glob(f"{match}.{ext}"))
-        else:  # is file
-            yield path.as_uri()
 
 
 if __name__ == "__main__":  # pragma: no cover
