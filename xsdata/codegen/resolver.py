@@ -152,7 +152,7 @@ class DependenciesResolver:
         return toposort_flatten({obj.qname: set(obj.dependencies()) for obj in classes})
 
     @staticmethod
-    def create_class_map(classes: List[Class]) -> Dict[str, Class]:
+    def create_class_map(classes: List[Class]) ->Dict[str, Class]:
         """Index the list of classes by their qualified names.
 
         Raises:
@@ -161,10 +161,9 @@ class DependenciesResolver:
         Returns:
             A qname-class map.
         """
-        result: Dict[str, Class] = {}
-        for obj in classes:
-            if obj.qname in result:
-                raise CodegenError("Duplicate class during resolve", qname=obj.qname)
-            result[obj.qname] = obj
-
-        return result
+        class_map = {}
+        for cls in classes:
+            if cls.qname in class_map:
+                raise CodegenError(f"Duplicate class qname found: {cls.qname}")
+            class_map[cls.qname] = cls
+        return class_map
