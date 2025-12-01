@@ -283,7 +283,6 @@ class DataclassGenerator(AbstractGenerator):
             return src_code_encoded.decode()
         except subprocess.CalledProcessError as e:
             details = e.stderr.decode().replace("error: ", "").strip()
-            source = self.code_excerpt(details, src_code_encoded.decode())
             raise CodegenError("Ruff failed", details=details, source=source)
 
     @classmethod
