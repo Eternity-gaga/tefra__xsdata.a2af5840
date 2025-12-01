@@ -166,8 +166,9 @@ class DateTimeParser:
         self.fidx += 1
         return char
 
-    def has_more(self) -> bool:
+    def has_more(self) ->bool:
         """Return whether the value is not fully parsed yet."""
+        """TODO: Implement this function"""
         return self.vidx < self.vlen
 
     def peek(self) -> str:
