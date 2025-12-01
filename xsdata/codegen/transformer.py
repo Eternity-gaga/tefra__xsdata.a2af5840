@@ -293,6 +293,11 @@ class ResourceTransformer:
                     writer.write(classes)
 
     def convert_schema(self, schema: Schema):
+        for sub in schema.included():
+            if sub.location:
+                self.process_schema(sub.location, schema.target_namespace)
+
+        self.classes.extend(self.generate_classes(schema))
         """Convert a schema instance to codegen classes.
 
         Process recursively any schema imports.
@@ -300,11 +305,6 @@ class ResourceTransformer:
         Args:
             schema: The xsd schema instance
         """
-        for sub in schema.included():
-            if sub.location:
-                self.process_schema(sub.location, schema.target_namespace)
-
-        self.classes.extend(self.generate_classes(schema))
 
     def convert_definitions(self, definitions: Definitions):
         """Convert a definitions instance to codegen classes."""
