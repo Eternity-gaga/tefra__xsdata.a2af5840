@@ -100,14 +100,9 @@ class DefinitionsMapper:
             )
 
     @classmethod
-    def map_binding_operation(
-        cls,
-        definitions: Definitions,
-        binding_operation: BindingOperation,
-        port_type_operation: PortTypeOperation,
-        config: Dict,
-        name: str,
-    ) -> Iterator[Class]:
+    def map_binding_operation(cls, definitions: Definitions, binding_operation:
+        BindingOperation, port_type_operation: PortTypeOperation, config: Dict,
+        name: str) ->Iterator[Class]:
         """Map a binding operation to a service and binding classes.
 
         Convert a BindingOperation to a service class and delegate
@@ -123,16 +118,10 @@ class DefinitionsMapper:
         Yields:
             An iterator of class instances.
         """
-        attrs = [
-            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
-            for key in sorted(config.keys(), key=len)
-            if config[key]
-        ]
-
         style = config.get("style", "document")
-        name = f"{name}_{binding_operation.name}"
         namespace = cls.operation_namespace(config)
-        operation_messages = cls.map_binding_operation_messages(
+
+        yield from cls.map_binding_operation_messages(
             definitions,
             binding_operation,
             port_type_operation,
@@ -140,27 +129,16 @@ class DefinitionsMapper:
             style,
             namespace,
         )
-        for message_class in operation_messages:
-            yield message_class
-            # Only Envelope classes need to be added in service input/output
-            if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
-                attrs.append(
-                    cls.build_attr(
-                        message_type, message_class.qname, reference=id(message_class)
-                    )
-                )
 
-        assert binding_operation.location is not None
-
-        yield Class(
+        service = Class(
             qname=namespaces.build_qname(definitions.target_namespace, name),
-            status=Status.FLATTENED,
-            tag=type(binding_operation).__name__,
+            meta_name="Service",
+            tag=Tag.SERVICE,
             location=binding_operation.location,
             ns_map=binding_operation.ns_map,
-            attrs=attrs,
         )
+
+        yield service
 
     @classmethod
     def map_binding_operation_messages(
