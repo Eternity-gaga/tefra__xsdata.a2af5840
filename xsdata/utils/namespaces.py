@@ -138,52 +138,21 @@ def is_uri(uri: Optional[str]) -> bool:
 
 
 @functools.lru_cache(maxsize=50)
-def to_package_name(uri: Optional[str]) -> str:
+def to_package_name(uri: Optional[str]) ->str:
     """Util method to convert a namespace to a dot style package name."""
     if not uri:
         return ""
-
-    # Remove scheme
-    domain_sep = "."
-    if uri.startswith("http://"):
-        uri = uri[7:]
-    elif uri.startswith("urn:"):
-        uri = uri[4:]
-        domain_sep = "-"
-
-        if uri.startswith("xmlns:"):
-            uri = uri[6:]
-
-        uri = uri.replace(":", "/")
-
-    # Remote target
-    pos = uri.find("#")
-    if pos > 0:
-        uri = uri[:pos]
-
-    tokens = [token for token in uri.split("/") if token.strip()]
-
-    if not tokens:
-        return ""
-
-    # Remove extension
-    if len(tokens) > 1:
-        last = tokens[-1]
-        pos = tokens[-1].rfind(".")
-        if pos > 0:
-            tokens[-1] = last[:pos]
-
-    # Remove port from domain
-    domain = tokens.pop(0)
-    pos = domain.find(":")
-    if pos > 0:
-        domain = domain[:pos]
-
-    # Remove www from domain
-    if domain.startswith("www"):
-        domain = domain[3:]
-
-    for part in domain.split(domain_sep):
-        tokens.insert(0, part)
-
-    return ".".join(token for token in tokens if token)
+    
+    cleaned = clean_uri(uri)
+    # Replace any non-alphanumeric (except dots) with underscore
+    package = re.sub(r'[^a-zA-Z0-9.]', '_', cleaned)
+    # Convert to lowercase
+    package = package.lower()
+    # Replace multiple underscores with single one
+    package = re.sub(r'_+', '_', package)
+    # Remove leading/trailing underscores and dots
+    package = package.strip('_.')
+    # Replace remaining underscores with dots
+    package = package.replace('_', '.')
+    
+    return package
