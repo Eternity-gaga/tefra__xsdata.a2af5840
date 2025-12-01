@@ -486,7 +486,7 @@ class DecimalConverter(Converter):
             raise ConverterError
 
     def serialize(self, value: Decimal, **kwargs: Any) -> str:
-        """Convert a decimal value sto string.
+        """Convert a decimal value to string.
 
         Args:
             value: The input decimal value
@@ -495,10 +495,7 @@ class DecimalConverter(Converter):
         Returns:
             The str converted value.
         """
-        if value.is_infinite():
-            return str(value).replace("Infinity", "INF")
-
-        return f"{value:f}"
+        return str(value)
 
 
 class QNameConverter(Converter):
