@@ -139,9 +139,6 @@ class DictDecoder:
                 else:
                     continue
 
-            if var.wrapper:
-                value = value[var.local_name]
-
             value = self.bind_value(meta, var, value)
             if var.init:
                 params[var.name] = value
