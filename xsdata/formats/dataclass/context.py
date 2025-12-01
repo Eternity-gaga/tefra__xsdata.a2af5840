@@ -166,34 +166,6 @@ class XmlContext:
         types: List[Type] = self.find_types(qname)
         return types[-1] if types else None
 
-    def find_type_by_fields(self, field_names: Set[str]) -> Optional[Type[T]]:
-        """Find a data class that matches best the given list of field names.
-
-        Args:
-            field_names: A set of field names
-
-        Returns:
-            The best matching class or None if no matches. The class must
-            have all the fields. If more than one classes have all the given
-            fields, return the one with the least extra fields.
-        """
-
-        def get_field_diff(clazz: Type) -> int:
-            meta = self.cache[clazz]
-            local_names = {var.local_name for var in meta.get_all_vars()}
-            return len(local_names - field_names)
-
-        self.build_xsi_cache()
-        choices = [
-            (clazz, get_field_diff(clazz))
-            for types in self.xsi_cache.values()
-            for clazz in types
-            if self.local_names_match(field_names, clazz)
-        ]
-
-        choices.sort(key=lambda x: (x[1], x[0].__name__))
-        return choices[0][0] if len(choices) > 0 else None
-
     def find_subclass(self, clazz: Type, qname: str) -> Optional[Type]:
         """Find a subclass for the given clazz and xsi:type qname.
 
