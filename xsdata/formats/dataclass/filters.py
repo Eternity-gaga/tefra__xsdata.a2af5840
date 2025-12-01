@@ -525,9 +525,6 @@ class Filters:
         if collections.is_array(data):
             return self.format_iterable(data, indent)
 
-        if isinstance(data, str):
-            return self.format_string(data, indent, key, 4)
-
         return literal_value(data)
 
     def format_dict(self, data: Dict, indent: int) -> str:
