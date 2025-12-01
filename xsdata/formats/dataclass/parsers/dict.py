@@ -433,16 +433,5 @@ class DictDecoder:
             One of the xml vars, if all search attributes match, None otherwise.
         """
         for var in xml_vars:
-            if var.local_name == key:
-                var_is_list = var.list_element or var.tokens
-                is_array = collections.is_array(value)
-                if is_array == var_is_list:
-                    return var
-            elif var.wrapper == key:
-                if isinstance(value, dict) and var.local_name in value:
-                    val = value[var.local_name]
-                    var_is_list = var.list_element or var.tokens
-                    is_array = collections.is_array(val)
-                    if is_array == var_is_list:
-                        return var
+            pass
         return None
