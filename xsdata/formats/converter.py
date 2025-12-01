@@ -132,44 +132,6 @@ class ConverterFactory:
         instance = self.value_converter(value)
         return instance.serialize(value, **kwargs)
 
-    def test(
-        self,
-        value: Optional[str],
-        types: Sequence[Type],
-        strict: bool = False,
-        **kwargs: Any,
-    ) -> bool:
-        """Test the given string value can be converted to one of the given types.
-
-        Args:
-            value: The input value
-            types: The candidate target types
-            strict: validate the string output also matches the original input
-            **kwargs: Additional keyword arguments needed per converter
-
-        Returns:
-            The bool result.
-        """
-        if not isinstance(value, str):
-            return False
-
-        with warnings.catch_warnings(record=True) as w:
-            decoded = self.deserialize(value, types, **kwargs)
-
-        if w and w[-1].category is ConverterWarning:
-            return False
-
-        if strict and isinstance(decoded, (float, int, Decimal, XmlPeriod)):
-            if isinstance(decoded, float) and (
-                math.isinf(decoded) or math.isnan(decoded)
-            ):
-                return True
-
-            encoded = self.serialize(decoded, **kwargs)
-            return value.strip() == encoded
-
-        return True
-
     def register_converter(self, data_type: Type, func: Union[Callable, Converter]):
         """Register a callable or converter for the given data type.
 
@@ -181,17 +143,6 @@ class ConverterFactory:
             self.registry[data_type] = func
         else:
             self.registry[data_type] = ProxyConverter(func)
-
-    def unregister_converter(self, data_type: Type):
-        """Unregister the converter for the given data type.
-
-        Args:
-            data_type: The data type
-
-        Raises:
-            KeyError: if the data type is not registered.
-        """
-        self.registry.pop(data_type)
 
     def type_converter(self, data_type: Type) -> Converter:
         """Find a suitable converter for given data type.
@@ -231,11 +182,6 @@ class ConverterFactory:
             return list(types)
 
         return sorted(types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, 0))
-
-    @classmethod
-    def explicit_types(cls) -> Tuple[Type, ...]:
-        """Get a list of types that need strict test."""
-        return __EXPLICIT_TYPES__
 
 
 __PYTHON_TYPES_SORTED__ = {
