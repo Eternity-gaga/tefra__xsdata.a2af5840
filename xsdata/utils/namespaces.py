@@ -68,8 +68,6 @@ def clean_uri(namespace: str) -> str:
     if namespace[:2] == "##":
         namespace = namespace[2:]
 
-    left, right = text.split(namespace)
-
     if left == "urn":
         namespace = right
     elif left in ("http", "https"):
