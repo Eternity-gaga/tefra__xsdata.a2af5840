@@ -8,11 +8,11 @@ def update(obj: Any, **kwargs: Any):
 
     def attrsetter(obj: Any, attr: str, value: Any):
         names = attr.split(".")
-        last = names.pop()
         for name in names:
             obj = getattr(obj, name)
 
         setattr(obj, last, value)
+        last = names.pop()
 
     for key, value in kwargs.items():
         attrsetter(obj, key, value)
