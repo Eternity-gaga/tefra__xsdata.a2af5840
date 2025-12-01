@@ -150,6 +150,34 @@ class XmlVar(MetaMixin):
         "is_clazz_union",
     )
 
+    def find_choice(self, qname: str) -> Optional["XmlVar"]:
+        """Match and return a choice field by its qualified name.
+
+        Args:
+            qname: The qualified name to lookup
+
+        Returns:
+            The choice xml var instance or None if there are no matches.
+        """
+        match = self.elements.get(qname)
+        return match or find_by_namespace(self.wildcards, qname)
+
+    def is_optional(self, value: Any) -> bool:
+        """Verify this var is optional and the value matches the default one.
+
+        Args:
+            value: The value to compare against the default one
+
+        Returns:
+            The bool result.
+        """
+        if self.required:
+            return False
+
+        if callable(self.default):
+            return self.default() == value
+        return self.default == value
+
     def __init__(
         self,
         index: int,
@@ -229,22 +257,71 @@ class XmlVar(MetaMixin):
         else:
             self.is_text = True
 
+    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
+        """Match and return a choice field that matches the given primitive value.
+
+        Args:
+            value: A primitive value, e.g. str, int, float, enum
+            is_tokens: Specify whether it's a tokens value
+
+        Returns:
+            The choice xml var instance or None if there are no matches.
+        """
+        tp = type(value) if not is_tokens else type(value[0])
+        for element in self.elements.values():
+            if (element.any_type or element.clazz) or element.tokens != is_tokens:
+                continue
+
+            if tp in element.types:
+                return element
+
+            if is_tokens and all(converter.test(val, element.types) for val in value):
+                return element
+
+            if converter.test(value, element.types):
+                return element
+
+        return None
+
     @property
     def element_types(self) -> Set[Type]:
         """Return the unique element types."""
         return {tp for element in self.elements.values() for tp in element.types}
 
-    def find_choice(self, qname: str) -> Optional["XmlVar"]:
-        """Match and return a choice field by its qualified name.
+    def match_namespace(self, qname: str) -> bool:
+        """Match the given qname to the wildcard allowed namespaces.
 
         Args:
-            qname: The qualified name to lookup
+            qname: The namespace qualified name of an element
 
         Returns:
-            The choice xml var instance or None if there are no matches.
+            The bool result.
         """
-        match = self.elements.get(qname)
-        return match or find_by_namespace(self.wildcards, qname)
+        if self.namespace_matches is None:
+            self.namespace_matches = {}
+
+        matches = self.namespace_matches.get(qname)
+        if matches is None:
+            matches = self._match_namespace(qname)
+            self.namespace_matches[qname] = matches
+
+        return matches
+
+    def _match_namespace(self, qname: str) -> bool:
+        uri = target_uri(qname)
+        if not self.namespaces and uri is None:
+            return True
+
+        for check in self.namespaces:
+            if (
+                (not check and uri is None)
+                or check == uri
+                or check == NamespaceType.ANY_NS
+                or (check and check[0] == "!" and check[1:] != uri)
+            ):
+                return True
+
+        return False
 
     def find_value_choice(self, value: Any, is_class: bool) -> Optional["XmlVar"]:
         """Match and return a choice field that matches the given value.
@@ -310,83 +387,6 @@ class XmlVar(MetaMixin):
                 derived = element
 
         return derived
-
-    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
-        """Match and return a choice field that matches the given primitive value.
-
-        Args:
-            value: A primitive value, e.g. str, int, float, enum
-            is_tokens: Specify whether it's a tokens value
-
-        Returns:
-            The choice xml var instance or None if there are no matches.
-        """
-        tp = type(value) if not is_tokens else type(value[0])
-        for element in self.elements.values():
-            if (element.any_type or element.clazz) or element.tokens != is_tokens:
-                continue
-
-            if tp in element.types:
-                return element
-
-            if is_tokens and all(converter.test(val, element.types) for val in value):
-                return element
-
-            if converter.test(value, element.types):
-                return element
-
-        return None
-
-    def is_optional(self, value: Any) -> bool:
-        """Verify this var is optional and the value matches the default one.
-
-        Args:
-            value: The value to compare against the default one
-
-        Returns:
-            The bool result.
-        """
-        if self.required:
-            return False
-
-        if callable(self.default):
-            return self.default() == value
-        return self.default == value
-
-    def match_namespace(self, qname: str) -> bool:
-        """Match the given qname to the wildcard allowed namespaces.
-
-        Args:
-            qname: The namespace qualified name of an element
-
-        Returns:
-            The bool result.
-        """
-        if self.namespace_matches is None:
-            self.namespace_matches = {}
-
-        matches = self.namespace_matches.get(qname)
-        if matches is None:
-            matches = self._match_namespace(qname)
-            self.namespace_matches[qname] = matches
-
-        return matches
-
-    def _match_namespace(self, qname: str) -> bool:
-        uri = target_uri(qname)
-        if not self.namespaces and uri is None:
-            return True
-
-        for check in self.namespaces:
-            if (
-                (not check and uri is None)
-                or check == uri
-                or check == NamespaceType.ANY_NS
-                or (check and check[0] == "!" and check[1:] != uri)
-            ):
-                return True
-
-        return False
 
 
 get_index = operator.attrgetter("index")
