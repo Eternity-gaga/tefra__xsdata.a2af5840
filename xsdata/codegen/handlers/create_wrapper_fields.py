@@ -12,6 +12,34 @@ class CreateWrapperFields(RelativeHandlerInterface):
         container: The class container instance
     """
 
+    def find_source_attr(
+        self, parent: Class, attr: Attr
+    ) -> Tuple[bool, Optional[Attr]]:
+        """Find the source type for the given attr type instance.
+
+        If it's a forward reference, look up the source in
+        the parent class inners.
+
+        Args:
+            parent: The parent class instance
+            attr: The attr instance to find a valid source attr
+
+        Returns:
+            A tuple of whether the source attr is inner and the source attr.
+        """
+        tp = attr.types[0]
+        inner = False
+        if tp.forward:
+            source = self.container.find_inner(parent, tp.qname)
+            inner = True
+        else:
+            source = self.container.first(tp.qname)
+
+        if self.validate_source(source, attr.namespace):
+            return inner, source.attrs[0]
+
+        return inner, None
+
     def process(self, target: Class):
         """Process the given class attrs and choices.
 
@@ -40,52 +68,6 @@ class CreateWrapperFields(RelativeHandlerInterface):
 
             if inner:
                 ClassUtils.clean_inner_classes(target)
-
-    @classmethod
-    def wrap_field(cls, source: Attr, attr: Attr, inner: bool):
-        """Create a wrapper field.
-
-        Clone the source attr and update its name, local name and wrapper
-        attributes.
-
-        Args:
-            source: The source attr instance
-            attr: The attr instance to wrap
-            inner: Specify if the source is from an inner class
-        """
-        wrapper = attr.local_name
-
-        attr.swap(source)
-        attr.wrapper = wrapper
-        attr.types[0].forward = False
-
-    def find_source_attr(
-        self, parent: Class, attr: Attr
-    ) -> Tuple[bool, Optional[Attr]]:
-        """Find the source type for the given attr type instance.
-
-        If it's a forward reference, look up the source in
-        the parent class inners.
-
-        Args:
-            parent: The parent class instance
-            attr: The attr instance to find a valid source attr
-
-        Returns:
-            A tuple of whether the source attr is inner and the source attr.
-        """
-        tp = attr.types[0]
-        inner = False
-        if tp.forward:
-            source = self.container.find_inner(parent, tp.qname)
-            inner = True
-        else:
-            source = self.container.first(tp.qname)
-
-        if self.validate_source(source, attr.namespace):
-            return inner, source.attrs[0]
-
-        return inner, None
 
     @classmethod
     def validate_attr(cls, attr: Attr) -> bool:
@@ -142,3 +124,21 @@ class CreateWrapperFields(RelativeHandlerInterface):
             and not source.attrs[0].is_forward_ref
             and ns_equal(source.attrs[0].namespace, namespace)
         )
+
+    @classmethod
+    def wrap_field(cls, source: Attr, attr: Attr, inner: bool):
+        """Create a wrapper field.
+
+        Clone the source attr and update its name, local name and wrapper
+        attributes.
+
+        Args:
+            source: The source attr instance
+            attr: The attr instance to wrap
+            inner: Specify if the source is from an inner class
+        """
+        wrapper = attr.local_name
+
+        attr.swap(source)
+        attr.wrapper = wrapper
+        attr.types[0].forward = False
