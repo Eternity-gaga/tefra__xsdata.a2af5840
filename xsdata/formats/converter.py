@@ -408,6 +408,31 @@ class FloatConverter(Converter):
 class BytesConverter(Converter):
     """A bytes converter for base16 and base64 formats."""
 
+    def serialize(self, value: bytes, **kwargs: Any) -> str:
+        """Convert a bytes value sto string.
+
+        Args:
+            value: The input bytes value
+            **kwargs: Additional keyword arguments
+                format: The input value format (base16|base64)
+
+        Returns:
+            The str converted value.
+
+        Raises:
+            ConverterError: If format doesn't match the value type or
+                it's not supported.
+        """
+        fmt = kwargs.get("format")
+
+        if isinstance(value, XmlHexBinary) or fmt == "base16":
+            return base64.b16encode(value).decode()
+
+        if isinstance(value, XmlBase64Binary) or fmt == "base64":
+            return base64.b64encode(value).decode()
+
+        raise ConverterError(f"Unknown format '{fmt}'")
+
     def deserialize(self, value: Any, **kwargs: Any) -> bytes:
         """Convert a string value to base16 or base64 format.
 
@@ -437,31 +462,6 @@ class BytesConverter(Converter):
             raise ConverterError(f"Unknown format '{fmt}'")
         except ValueError as e:
             raise ConverterError(e)
-
-    def serialize(self, value: bytes, **kwargs: Any) -> str:
-        """Convert a bytes value sto string.
-
-        Args:
-            value: The input bytes value
-            **kwargs: Additional keyword arguments
-                format: The input value format (base16|base64)
-
-        Returns:
-            The str converted value.
-
-        Raises:
-            ConverterError: If format doesn't match the value type or
-                it's not supported.
-        """
-        fmt = kwargs.get("format")
-
-        if isinstance(value, XmlHexBinary) or fmt == "base16":
-            return base64.b16encode(value).decode()
-
-        if isinstance(value, XmlBase64Binary) or fmt == "base64":
-            return base64.b64encode(value).decode()
-
-        raise ConverterError(f"Unknown format '{fmt}'")
 
 
 class DecimalConverter(Converter):
