@@ -5,7 +5,7 @@ from xsdata.codegen.models import Class
 from xsdata.models.enums import Tag
 
 
-class SanitizeEnumerationClass(RelativeHandlerInterface):
+class SanitizeEnumerationClass():
     """Enumeration class processor."""
 
     __slots__ = ()
