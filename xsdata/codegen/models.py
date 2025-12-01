@@ -335,7 +335,7 @@ class Attr(CodegenModel):
         return self.tag in (Tag.ATTRIBUTE, Tag.ANY_ATTRIBUTE)
 
     @property
-    def is_element(self) -> bool:
+    def is_element(self) ->bool:
         """Return whether this attr represents a xml element."""
         return self.tag == Tag.ELEMENT
 
