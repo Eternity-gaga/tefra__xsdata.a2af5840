@@ -37,9 +37,9 @@ class AbstractGenerator(abc.ABC):
     def __init__(self, config: GeneratorConfig):
         self.config = config
 
-    def module_name(self, module: str) -> str:
+    def module_name(self, module: str) ->str:
         """Convert the given module name to match the generator conventions."""
-        return module
+        return module.lower().replace("-", "_")
 
     def package_name(self, package: str) -> str:
         """Convert the given module name to match the generator conventions."""
