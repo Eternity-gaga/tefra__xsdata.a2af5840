@@ -97,9 +97,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             self.add_abstract_suffix(abstract[0])
         else:
             total_elements = sum(x.is_element for x in classes)
-            for target in sorted(classes, key=get_name):
-                if not target.is_element or total_elements > 1:
-                    self.add_numeric_suffix(target)
 
     def add_abstract_suffix(self, target: Class):
         """Add the abstract suffix to class name."""
