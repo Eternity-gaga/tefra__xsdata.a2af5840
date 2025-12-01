@@ -100,25 +100,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         """
         attrs = []
 
-        for index, attr in enumerate(target.attrs):
-            group = collections.find_connected_component(groups, index)
-
-            if group == -1:
-                attrs.append(attr)
-                continue
-
-            pos = collections.find(attrs, attr)
-            if pos == -1:
-                attr.restrictions.choice = (group * -1) - 1
-                attrs.append(attr)
-            else:
-                existing = attrs[pos]
-                assert existing.restrictions.min_occurs is not None
-                assert existing.restrictions.max_occurs is not None
-
-                existing.restrictions.min_occurs += attr.restrictions.min_occurs or 0
-                existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
-
         return attrs
 
     @classmethod
