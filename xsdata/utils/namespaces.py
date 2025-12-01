@@ -47,20 +47,17 @@ def is_default(uri: str, ns_map: Dict) -> bool:
     return any(uri == ns and not prefix for prefix, ns in ns_map.items())
 
 
-def clean_prefixes(ns_map: Dict) -> Dict:
+def clean_prefixes(ns_map: Dict) ->Dict:
     """Remove default namespace if it's also assigned to a prefix."""
-    result = {}
-    for prefix, ns in ns_map.items():
-        if ns:
-            prefix = prefix or None
-            if prefix not in result:
-                result[prefix] = ns
-
-    default_ns = result.get(None)
-    if default_ns and any(prefix and ns == default_ns for prefix, ns in result.items()):
-        result.pop(None)
-
-    return result
+    default_uri = ns_map.get("")
+    if default_uri is not None and default_uri in ns_map.values():
+        # Check if the default URI appears with any non-empty prefix
+        for prefix, uri in ns_map.items():
+            if prefix and uri == default_uri:
+                # Found a prefixed version of the default URI, remove default
+                del ns_map[""]
+                break
+    return ns_map
 
 
 def clean_uri(namespace: str) -> str:
