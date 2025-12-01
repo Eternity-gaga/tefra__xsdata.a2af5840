@@ -135,6 +135,20 @@ class PycodeSerializer:
         yield f"{spaces * level}]"
 
     def repr_mapping(self, obj: Mapping, level: int, types: Set[Type]) -> Iterator[str]:
+        for key, value in obj.items():
+            yield spaces * next_level
+            yield from self.repr_object(key, next_level, types)
+            yield ": "
+            yield from self.repr_object(value, next_level, types)
+            yield ",\n"
+        if not obj:
+            yield str(obj)
+            return
+
+        yield f"{spaces * level}}}"
+
+        next_level = level + 1
+        yield "{\n"
         """Convert a map object to repr code.
 
         Args:
@@ -145,20 +159,6 @@ class PycodeSerializer:
         Yields:
             An iterator of the representation strings.
         """
-        if not obj:
-            yield str(obj)
-            return
-
-        next_level = level + 1
-        yield "{\n"
-        for key, value in obj.items():
-            yield spaces * next_level
-            yield from self.repr_object(key, next_level, types)
-            yield ": "
-            yield from self.repr_object(value, next_level, types)
-            yield ",\n"
-
-        yield f"{spaces * level}}}"
 
     def repr_model(self, obj: Any, level: int, types: Set[Type]) -> Iterator[str]:
         """Convert a data model instance to repr code.
