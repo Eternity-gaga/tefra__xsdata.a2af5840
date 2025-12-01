@@ -282,8 +282,6 @@ class XmlContext:
             # Let's remove it from xsi_cache
             builder = self.get_builder()
             target_qname = builder.build_class_meta(clazz).target_qname
-            if target_qname and target_qname in self.xsi_cache:
-                self.xsi_cache[target_qname].remove(clazz)
 
             return False
 
