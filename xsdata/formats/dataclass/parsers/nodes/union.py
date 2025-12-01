@@ -111,8 +111,6 @@ class UnionNode(XmlNode):
             return False
 
         self.events.insert(0, ("start", qname, copy.deepcopy(self.attrs), self.ns_map))
-
-        obj = None
         max_score = -1.0
         parent_namespace = target_uri(qname)
         for clazz in self.var.types:
@@ -121,8 +119,6 @@ class UnionNode(XmlNode):
                 candidate = self.parse_class(clazz)
             else:
                 candidate = self.parse_value(text, [clazz])
-
-            score = self.context.class_type.score_object(candidate)
             if score > max_score:
                 max_score = score
                 obj = candidate
