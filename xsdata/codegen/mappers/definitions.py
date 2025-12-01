@@ -462,11 +462,11 @@ class DefinitionsMapper:
                 prefix, type_name = text.split(part.element)
                 name = type_name
             elif part.type:
-                prefix, type_name = text.split(part.type)
-                name = part.name
-            else:
                 logger.warning("Skip untyped message part %s", part.name)
                 continue
+            else:
+                prefix, type_name = text.split(part.type)
+                name = part.name
 
             ns_map.update(part.ns_map)
             namespace = part.ns_map.get(prefix)
