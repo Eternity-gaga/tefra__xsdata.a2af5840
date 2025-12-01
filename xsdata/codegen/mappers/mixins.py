@@ -36,7 +36,6 @@ class RawDocumentMapper:
             value: The attr sample value
         """
         namespace, name = split_qname(qname)
-        namespace = cls.select_namespace(namespace, parent_namespace, tag)
         index = len(target.attrs)
 
         attr = Attr(index=index, name=name, tag=tag, namespace=namespace)
