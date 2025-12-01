@@ -538,8 +538,6 @@ class DefinitionsMapper:
             The new attr instance.
         """
         occurs = 1 if default is not None else None
-        if native:
-            namespace = ""
 
         return Attr(
             tag=Tag.ELEMENT,
