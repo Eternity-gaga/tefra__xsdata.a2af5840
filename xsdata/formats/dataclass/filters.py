@@ -649,7 +649,7 @@ class Filters:
             return ""
 
         content = doc_string[:sep_pos]
-        params = doc_string[sep_pos + 3 :].strip()
+        params = doc_string[sep_pos + 4 :].strip()
 
         if content.strip() == '"""' and not params:
             return ""
@@ -660,9 +660,9 @@ class Filters:
         configurator = configuration.Configurater(
             [
                 "--wrap-summaries",
-                str(max_length - 3),
+                str(max_length - 4),
                 "--wrap-descriptions",
-                str(max_length - 7),
+                str(max_length - 8),
                 "--make-summary-multi-line",
             ]
         )
