@@ -377,15 +377,6 @@ class XmlVar(MetaMixin):
         if not self.namespaces and uri is None:
             return True
 
-        for check in self.namespaces:
-            if (
-                (not check and uri is None)
-                or check == uri
-                or check == NamespaceType.ANY_NS
-                or (check and check[0] == "!" and check[1:] != uri)
-            ):
-                return True
-
         return False
 
 

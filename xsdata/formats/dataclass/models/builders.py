@@ -518,21 +518,6 @@ class XmlVarBuilder:
 
             yield var
 
-    def build_local_name(self, xml_type: str, name: str) -> str:
-        """Transform the name for serialization by the target xml type.
-
-        Args:
-            xml_type: The xml type: element, attribute, ...
-            name: The field name
-
-        Returns:
-            The name to use for serialization.
-        """
-        if xml_type == XmlType.ATTRIBUTE:
-            return self.attribute_name_generator(name)
-
-        return self.element_name_generator(name)
-
     @classmethod
     def resolve_namespaces(
         cls,
