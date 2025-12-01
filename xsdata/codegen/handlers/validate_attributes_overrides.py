@@ -141,7 +141,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             assert parent_attr.parent is not None
 
             if child_attr.is_list:
-                parent_attr.restrictions.max_occurs = sys.maxsize
                 log_message = msg.format(
                     "parent",
                     parent_attr.parent,
