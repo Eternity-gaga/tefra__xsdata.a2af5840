@@ -600,37 +600,6 @@ class EventGenerator:
             yield XmlWriterEvent.DATA, value.value
             yield XmlWriterEvent.END, value.qname
 
-    def convert_any_element(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert a generic any element instance to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        if value.qname:
-            namespace, tag = namespaces.split_qname(value.qname)
-            yield XmlWriterEvent.START, value.qname
-
-        for key, val in value.attributes.items():
-            yield XmlWriterEvent.ATTR, key, val
-
-        yield XmlWriterEvent.DATA, value.text
-
-        for child in value.children:
-            yield from self.convert_any_type(child, var, namespace)
-
-        if value.qname:
-            yield XmlWriterEvent.END, value.qname
-
-        if value.tail:
-            yield XmlWriterEvent.DATA, value.tail
-
     def xsi_type(
         self, var: XmlVar, value: Any, namespace: Optional[str]
     ) -> Optional[str]:
@@ -678,50 +647,6 @@ class EventGenerator:
                 yield from self.convert_choice(val, var, namespace)
         else:
             yield from self.convert_choice(value, var, namespace)
-
-    def convert_choice(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert a single value assigned to a compound field to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-
-        Raises:
-            SerializerError: If the value doesn't match any choice field.
-        """
-        if isinstance(value, self.context.class_type.derived_element):
-            choice = var.find_choice(value.qname)
-            value = value.value
-
-            if self.context.class_type.is_model(value):
-                func = self.convert_xsi_type
-            else:
-                func = self.convert_element
-
-        elif isinstance(value, self.context.class_type.any_element) and value.qname:
-            choice = var.find_choice(value.qname)
-            func = self.convert_any_type
-        else:
-            check_subclass = self.context.class_type.is_model(value)
-            choice = var.find_value_choice(value, check_subclass)
-            func = self.convert_value
-
-            if not choice and check_subclass:
-                func = self.convert_xsi_type
-                choice = var
-
-        if not choice:
-            raise SerializerError(
-                f"XmlElements undefined choice: `{var.name}` for `{type(value)}`"
-            )
-
-        yield from func(value, choice, namespace)
 
     def convert_element(
         self,
