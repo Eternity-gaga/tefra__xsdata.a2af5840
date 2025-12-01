@@ -388,30 +388,6 @@ class DictDecoder:
         xsi_type = data["type"]
         params = data["value"]
 
-        if var.elements:
-            choice = var.find_choice(qname)
-            if choice is None:
-                raise ParserError(
-                    f"Unable to locate compound element"
-                    f" {meta.clazz.__qualname__}.{var.name}[{qname}]"
-                )
-            return self.bind_derived_value(meta, choice, data)
-
-        if not isinstance(params, dict):
-            # Is this scenario still possible???
-            value = self.bind_text(meta, var, params)
-        elif xsi_type:
-            clazz: Optional[Type] = self.context.find_type(xsi_type)
-
-            if clazz is None:
-                raise ParserError(f"Unable to locate xsi:type `{xsi_type}`")
-
-            value = self.bind_dataclass(params, clazz)
-        elif var.clazz:
-            value = self.bind_complex_type(meta, var, params)
-        else:
-            value = self.bind_best_dataclass(params, meta.element_types)
-
         generic = self.context.class_type.derived_element
         return generic(qname=qname, value=value, type=xsi_type)
 
