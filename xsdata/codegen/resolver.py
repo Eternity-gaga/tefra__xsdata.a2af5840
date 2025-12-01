@@ -121,14 +121,6 @@ class DependenciesResolver:
                     imp.alias = f"{module}:{imp.name}"
                 continue
 
-            for index, cur in enumerate(group):
-                cmp = group[index + 1] if index == 0 else group[index - 1]
-                parts = re.split("[_.]", cur.source)
-                diff = set(parts) - set(re.split("[_.]", cmp.source))
-
-                add = "_".join(part for part in parts if part in diff)
-                cur.alias = f"{add}:{cur.name}"
-
     def get_class_module(self, qname: str) -> str:
         """Return the module for the given qualified class name.
 
