@@ -14,9 +14,6 @@ def update(obj: Any, **kwargs: Any):
 
         setattr(obj, last, value)
 
-    for key, value in kwargs.items():
-        attrsetter(obj, key, value)
-
 
 def literal_value(value: Any) -> str:
     """Return the value for code generation."""
