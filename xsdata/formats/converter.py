@@ -81,8 +81,62 @@ class ConverterFactory:
 
     __slots__ = "registry"
 
+    def register_converter(self, data_type: Type, func: Union[Callable, Converter]):
+        """Register a callable or converter for the given data type.
+
+        Args:
+            data_type: The data type
+            func: The callable or converter instance
+        """
+        if isinstance(func, Converter):
+            self.registry[data_type] = func
+        else:
+            self.registry[data_type] = ProxyConverter(func)
+
+    def unregister_converter(self, data_type: Type):
+        """Unregister the converter for the given data type.
+
+        Args:
+            data_type: The data type
+
+        Raises:
+            KeyError: if the data type is not registered.
+        """
+        self.registry.pop(data_type)
+
+    def value_converter(self, value: Any) -> Converter:
+        """Get a suitable converter for the given value."""
+        return self.type_converter(value.__class__)
+
     def __init__(self):
         self.registry: Dict[Type, Converter] = {}
+
+    @classmethod
+    def explicit_types(cls) -> Tuple[Type, ...]:
+        """Get a list of types that need strict test."""
+        return __EXPLICIT_TYPES__
+
+    def serialize(self, value: Any, **kwargs: Any) -> Any:
+        """Convert the given value to string.
+
+        If the value is a list assume the value is a list of tokens.
+
+        Args:
+            value: The input value
+            **kwargs: Additional keyword arguments needed per converter
+
+        Returns:
+            The converted string value or None if the input value is None.
+
+        """
+        if value is None:
+            return None
+
+        if isinstance(value, list):
+            return " ".join(self.serialize(val, **kwargs) for val in value)
+
+        instance = self.value_converter(value)
+        return instance.serialize(value, **kwargs)
 
     def deserialize(self, value: Any, types: Sequence[Type], **kwargs: Any) -> Any:
         """Attempt to convert any value to one of the given types.
@@ -110,27 +164,32 @@ class ConverterFactory:
         )
         return value
 
-    def serialize(self, value: Any, **kwargs: Any) -> Any:
-        """Convert the given value to string.
+    def type_converter(self, data_type: Type) -> Converter:
+        """Find a suitable converter for given data type.
 
-        If the value is a list assume the value is a list of tokens.
+        Iterate over all but last mro items and check for registered
+        converters, fall back to str and issue a warning if there are
+        no matches.
 
         Args:
-            value: The input value
-            **kwargs: Additional keyword arguments needed per converter
+            data_type: The data type
 
         Returns:
-            The converted string value or None if the input value is None.
-
+            A converter instance
         """
-        if value is None:
-            return None
+        try:
+            # Quick in and out, without checking the whole mro.
+            return self.registry[data_type]
+        except KeyError:
+            pass
 
-        if isinstance(value, list):
-            return " ".join(self.serialize(val, **kwargs) for val in value)
+        # We tested the first, ignore the object
+        for mro in data_type.__mro__[1:-1]:
+            if mro in self.registry:
+                return self.registry[mro]
 
-        instance = self.value_converter(value)
-        return instance.serialize(value, **kwargs)
+        warnings.warn(f"No converter registered for `{data_type}`", ConverterWarning)
+        return self.registry[str]
 
     def test(
         self,
@@ -170,60 +229,6 @@ class ConverterFactory:
 
         return True
 
-    def register_converter(self, data_type: Type, func: Union[Callable, Converter]):
-        """Register a callable or converter for the given data type.
-
-        Args:
-            data_type: The data type
-            func: The callable or converter instance
-        """
-        if isinstance(func, Converter):
-            self.registry[data_type] = func
-        else:
-            self.registry[data_type] = ProxyConverter(func)
-
-    def unregister_converter(self, data_type: Type):
-        """Unregister the converter for the given data type.
-
-        Args:
-            data_type: The data type
-
-        Raises:
-            KeyError: if the data type is not registered.
-        """
-        self.registry.pop(data_type)
-
-    def type_converter(self, data_type: Type) -> Converter:
-        """Find a suitable converter for given data type.
-
-        Iterate over all but last mro items and check for registered
-        converters, fall back to str and issue a warning if there are
-        no matches.
-
-        Args:
-            data_type: The data type
-
-        Returns:
-            A converter instance
-        """
-        try:
-            # Quick in and out, without checking the whole mro.
-            return self.registry[data_type]
-        except KeyError:
-            pass
-
-        # We tested the first, ignore the object
-        for mro in data_type.__mro__[1:-1]:
-            if mro in self.registry:
-                return self.registry[mro]
-
-        warnings.warn(f"No converter registered for `{data_type}`", ConverterWarning)
-        return self.registry[str]
-
-    def value_converter(self, value: Any) -> Converter:
-        """Get a suitable converter for the given value."""
-        return self.type_converter(value.__class__)
-
     @classmethod
     def sort_types(cls, types: Sequence[Type]) -> List[Type]:
         """Sort a list of types by giving priority to strict types first."""
@@ -231,11 +236,6 @@ class ConverterFactory:
             return list(types)
 
         return sorted(types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, 0))
-
-    @classmethod
-    def explicit_types(cls) -> Tuple[Type, ...]:
-        """Get a list of types that need strict test."""
-        return __EXPLICIT_TYPES__
 
 
 __PYTHON_TYPES_SORTED__ = {
