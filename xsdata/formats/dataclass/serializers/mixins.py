@@ -195,9 +195,6 @@ class XmlWriter(abc.ABC):
         if not self.pending_tag and not root:
             raise XmlWriterError("Empty pending tag.")
 
-        if self.is_xsi_type(qname, value):
-            value = QName(value)
-
         name_tuple = split_qname(qname)
         self.attrs[name_tuple] = self.encode_data(value)
 
