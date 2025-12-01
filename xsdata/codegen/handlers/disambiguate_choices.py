@@ -40,28 +40,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
             if attr.choices:
                 self.process_compound_field(target, attr)
 
-    def process_compound_field(self, target: Class, attr: Attr):
-        """Process a compound field.
-
-        A compound field can be created by a mixed wildcard with
-        explicit children, or because we enabled the configuration
-        to group repeatable choices.
-
-        Steps:
-            1. Merge choices derived from xs:any elements
-            2. Find ambiguous choices and create intermediate classes
-            3. Reset the attr types if it's not a mixed wildcard.
-
-
-        Args:
-            target: The target class instance
-            attr: An attr instance that contains choices
-        """
-        self.merge_wildcard_choices(attr)
-
-        for choice in self.find_ambiguous_choices(attr):
-            self.disambiguate_choice(target, choice)
-
     @classmethod
     def merge_wildcard_choices(cls, attr: Attr):
         """Merge choices derived from xs:any elements.
@@ -132,47 +110,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
             choice = attr.choices[index]
             if not choice.is_wildcard:
                 yield choice
-
-    def disambiguate_choice(self, target: Class, choice: Attr):
-        """Create intermediate class for the given choice.
-
-        Scenarios:
-            1. Choice is derived from xs:anyType
-            2. Choice is derived from a xs:anySimpleType
-            3. Choice is a reference to xs:complexType or element
-
-        Args:
-            target: The target class instance
-            choice: The ambiguous choice attr instance
-        """
-        is_circular = choice.is_circular_ref
-        inner = not self.unnest_classes and not is_circular
-        ref_class = self.create_ref_class(target, choice, inner=inner)
-
-        if choice.is_any_type:
-            self.add_any_type_value(ref_class, choice)
-        elif self.is_simple_type(choice):
-            self.add_simple_type_value(ref_class, choice)
-        else:
-            self.add_extension(ref_class, choice)
-
-        choice.restrictions = Restrictions(
-            min_occurs=choice.restrictions.min_occurs,
-            max_occurs=choice.restrictions.max_occurs,
-        )
-
-        ref_type = AttrType(
-            qname=ref_class.qname,
-            reference=id(ref_class),
-            forward=inner,
-            circular=is_circular,
-        )
-        choice.types = [ref_type]
-        if not inner:
-            self.container.add(ref_class)
-        else:
-            ref_class.parent = target
-            target.inner.append(ref_class)
 
     def is_simple_type(self, choice: Attr) -> bool:
         """Return whether the choice attr is a simple type reference."""
@@ -271,18 +208,3 @@ class DisambiguateChoices(RelativeHandlerInterface):
             types=[tp.clone() for tp in choice.types],
         )
         reference.attrs.append(new_attr)
-
-    @classmethod
-    def add_extension(cls, reference: Class, choice: Attr):
-        """Add an extension to the reference class from the choice type.
-
-        Args:
-            reference: The reference class instance
-            choice: The source choice attr instance
-        """
-        extension = Extension(
-            tag=Tag.EXTENSION,
-            type=choice.types[0].clone(forward=False, circular=False),
-            restrictions=Restrictions(),
-        )
-        reference.extensions.append(extension)
