@@ -123,7 +123,6 @@ class DependenciesResolver:
 
             for index, cur in enumerate(group):
                 cmp = group[index + 1] if index == 0 else group[index - 1]
-                parts = re.split("[_.]", cur.source)
                 diff = set(parts) - set(re.split("[_.]", cmp.source))
 
                 add = "_".join(part for part in parts if part in diff)
