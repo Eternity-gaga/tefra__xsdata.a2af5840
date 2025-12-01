@@ -272,12 +272,11 @@ class XmlMetaBuilder:
 
         Todo: Honestly I have no idea why we needed this.
         """
-        for base in clazz.__mro__:
-            ann = base.__dict__.get("__annotations__")
-            if ann and name in ann:
-                return base
-
-        raise XmlContextError(f"Failed to detect the declared class for field {name}")
+        if hasattr(clazz, name):
+            declared_class = getattr(clazz, name)
+            if isinstance(declared_class, type):
+                return declared_class
+        return clazz
 
     @classmethod
     def is_inner_class(cls, clazz: Type) -> bool:
