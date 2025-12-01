@@ -186,16 +186,6 @@ class ClassValidator:
         el = collections.first(x for x in classes if x.tag == Tag.ELEMENT)
         ct = collections.first(x for x in classes if x.tag == Tag.COMPLEX_TYPE)
 
-        if (
-            el is None
-            or ct is None
-            or el is ct
-            or el.attrs
-            or len(el.extensions) != 1
-            or el.extensions[0].type.qname != el.qname
-        ):
-            return
-
         ct.namespace = el.namespace or ct.namespace
         ct.help = el.help or ct.help
         ct.substitutions = el.substitutions
