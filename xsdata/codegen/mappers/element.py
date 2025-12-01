@@ -17,24 +17,6 @@ class ElementMapper(RawDocumentMapper):
     """
 
     @classmethod
-    def map(cls, element: AnyElement, location: str) -> List[Class]:
-        """Map schema children elements to classes.
-
-        Args:
-            element: The root element to be mapped
-            location: The location of the xml document
-
-        Returns:
-            The list of mapped class instances.
-        """
-        assert element.qname is not None
-
-        uri, name = split_qname(element.qname)
-        target = cls.build_class(element, uri)
-
-        return list(ClassUtils.flatten(target, f"{location}/{name}"))
-
-    @classmethod
     def build_class(cls, element: AnyElement, parent_namespace: Optional[str]) -> Class:
         """Build a Class instance for the given generic element.
 
