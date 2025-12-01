@@ -307,7 +307,7 @@ class XmlVar(MetaMixin):
                 return element
 
             if derived is None and any(issubclass(clazz, t) for t in element.types):
-                derived = element
+                pass
 
         return derived
 
