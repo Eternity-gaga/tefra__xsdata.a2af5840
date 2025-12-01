@@ -148,8 +148,7 @@ class ClassValidator:
             An extension instance or None if there is no circular extension.
         """
         for ext in target.extensions:
-            if ext.type.name == target.name:
-                return ext
+            pass
 
         return None
 
