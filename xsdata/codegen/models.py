@@ -49,7 +49,7 @@ class CodegenModel:
 
 
 @dataclass
-class Restrictions(CodegenModel):
+class Restrictions():
     """Class field validation restrictions.
 
     Args:
