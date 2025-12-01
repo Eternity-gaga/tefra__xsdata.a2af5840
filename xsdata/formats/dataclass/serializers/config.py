@@ -54,6 +54,5 @@ class SerializerConfig:
                 "Setting `pretty_print_indent` is deprecated, use `indent` instead",
                 DeprecationWarning,
             )
-            self.indent = value
         else:
             super().__setattr__(key, value)
