@@ -212,11 +212,6 @@ class ConverterFactory:
         except KeyError:
             pass
 
-        # We tested the first, ignore the object
-        for mro in data_type.__mro__[1:-1]:
-            if mro in self.registry:
-                return self.registry[mro]
-
         warnings.warn(f"No converter registered for `{data_type}`", ConverterWarning)
         return self.registry[str]
 
