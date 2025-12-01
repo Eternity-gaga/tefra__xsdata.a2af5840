@@ -153,7 +153,7 @@ class DictDecoder:
         except TypeError as e:
             raise ParserError(e)
 
-    def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) -> Any:
+    def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) ->Any:
         """Bind the input data to the given class type.
 
         Examples:
@@ -171,27 +171,19 @@ class DictDecoder:
             An instance of the class type representing the parsed content.
         """
         qname = data["qname"]
-        xsi_type = data["type"]
-        params = data["value"]
+        xsi_type = data.get("type")
+        value_data = data["value"]
 
-        generic = self.context.class_type.derived_element
-
-        if clazz is generic:
-            real_clazz: Optional[Type[T]] = None
-            if xsi_type:
-                real_clazz = self.context.find_type(xsi_type)
-
-            if real_clazz is None:
-                raise ParserError(
-                    f"Unable to locate derived model "
-                    f"with properties({list(params.keys())})"
-                )
-
-            value = self.bind_dataclass(params, real_clazz)
+        if xsi_type:
+            value_clazz = self.context.find_type(xsi_type)
+            if value_clazz is None:
+                raise ParserError(f"Unable to locate xsi:type `{xsi_type}`")
+            value = self.bind_dataclass(value_data, value_clazz)
         else:
-            value = self.bind_dataclass(params, clazz)
+            value = self.bind_dataclass(value_data, clazz)
 
-        return generic(qname=qname, type=xsi_type, value=value)
+        derived_class = self.context.class_type.derived_element
+        return derived_class(qname=qname, value=value, type=xsi_type)
 
     def bind_best_dataclass(self, data: Dict, classes: Iterable[Type[T]]) -> T:
         """Bind the input data to all the given classes and return best match.
