@@ -153,10 +153,6 @@ class LogHandler(logging.Handler):
         """Override emit to record warnings."""
         try:
             msg = self.format(record)
-            if record.levelno > logging.INFO:
-                self.warnings.append(msg)
-            else:
-                click.echo(msg, err=True)
         except Exception:  # pragma: no cover
             self.handleError(record)
 
