@@ -18,14 +18,18 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
         Args:
             target: The target class instance to inspect and process
         """
-        repeat = False
-        for attr in list(target.attrs):
-            if attr.is_group:
-                repeat = True
+        while True:
+            group_attrs = [
+                attr 
+                for attr in target.attrs 
+                if attr.tag in ("group", "attributeGroup")
+            ]
+        
+            if not group_attrs:
+                break
+            
+            for attr in group_attrs:
                 self.process_attribute(target, attr)
-
-        if repeat:
-            self.process(target)
 
     def process_attribute(self, target: Class, attr: Attr):
         """Process a group/attributeGroup attr.
