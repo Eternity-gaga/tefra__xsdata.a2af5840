@@ -69,18 +69,6 @@ def cli(ctx: click.Context, **kwargs: Any):
 def init_config(**kwargs: Any):
     """Create or update a configuration file."""
     file_path = Path(kwargs["output"])
-    if file_path.exists():
-        config = GeneratorConfig.read(file_path)
-        logger.info("Updating configuration file %s", kwargs["output"])
-    else:
-        logger.info("Initializing configuration file %s", kwargs["output"])
-        config = GeneratorConfig.create()
-
-    if kwargs["print"]:
-        config.write(sys.stdout, config)
-    else:
-        with file_path.open("w") as fp:
-            config.write(fp, config)
 
     handler.emit_warnings()
 
