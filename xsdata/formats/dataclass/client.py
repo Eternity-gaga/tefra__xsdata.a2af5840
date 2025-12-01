@@ -142,27 +142,6 @@ class Client:
         response = self.transport.post(self.config.location, data=data, headers=headers)
         return self.parser.from_bytes(response, self.config.output)
 
-    def prepare_headers(self, headers: Dict) -> Dict:
-        """Prepare the request headers.
-
-        It merges the custom user headers with the necessary headers
-        to accommodate the service class configuration.
-
-        Raises:
-            ClientValueError: If the service transport type is not supported.
-        """
-        result = headers.copy()
-        if self.config.transport == TransportTypes.SOAP:
-            result["content-type"] = "text/xml"
-            if self.config.soap_action:
-                result["SOAPAction"] = self.config.soap_action
-        else:
-            raise ClientValueError(
-                f"Unsupported binding transport: `{self.config.transport}`"
-            )
-
-        return result
-
     def prepare_payload(self, obj: Any) -> Union[str, bytes]:
         """Prepare and serialize the payload to be sent.
 
