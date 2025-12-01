@@ -155,7 +155,7 @@ class Restrictions(CodegenModel):
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
 
-    def asdict(self, types: Optional[List[Type]] = None) -> Dict:
+    def asdict(self, types: Optional[List[Type]]=None) ->Dict:
         """Return the initialized only properties as a dictionary.
 
         Skip None or implied values, and optionally use the
@@ -168,38 +168,59 @@ class Restrictions(CodegenModel):
             A key-value of map of the attr restrictions for generation.
         """
         result = {}
-        sorted_types = converter.sort_types(types) if types else []
-
-        if self.is_list:
-            if self.min_occurs is not None and self.min_occurs > 0:
-                result["min_occurs"] = self.min_occurs
-            if self.max_occurs is not None and self.max_occurs < sys.maxsize:
-                result["max_occurs"] = self.max_occurs
-        elif (
-            self.min_occurs == self.max_occurs == 1
-            and not self.nillable
-            and not self.tokens
-        ):
-            result["required"] = True
-
-        for key, value in asdict(self).items():
-            if value is None or key in (
-                "choice",
-                "group",
-                "min_occurs",
-                "max_occurs",
-                "path",
-            ):
-                continue
-
-            if key == "process_contents" and value != "skip":
-                continue
-
-            if key.endswith("clusive") and types:
-                value = converter.deserialize(value, sorted_types)
-
-            result[key] = value
-
+    
+        # Handle numeric restrictions if types are provided
+        if types:
+            numeric_fields = {
+                'min_exclusive': None,
+                'min_inclusive': None,
+                'max_exclusive': None,
+                'max_inclusive': None
+            }
+        
+            for field_name in numeric_fields:
+                value = getattr(self, field_name)
+                if value is not None:
+                    try:
+                        # Try to convert to the first numeric type found
+                        for tp in types:
+                            if tp in (int, float):
+                                converted = converter.deserialize(value, tp)
+                                numeric_fields[field_name] = str(converted)
+                                break
+                    except (ValueError, TypeError):
+                        pass
+                
+            # Update the result with converted values
+            for field_name, value in numeric_fields.items():
+                if value is not None:
+                    result[field_name] = value
+    
+        # Handle other restrictions
+        fields_to_check = [
+            ('min_occurs', lambda x: x is not None and x != 1),
+            ('max_occurs', lambda x: x is not None and x != 1),
+            ('min_length', lambda x: x is not None),
+            ('max_length', lambda x: x is not None),
+            ('total_digits', lambda x: x is not None),
+            ('fraction_digits', lambda x: x is not None),
+            ('length', lambda x: x is not None),
+            ('white_space', lambda x: x is not None),
+            ('pattern', lambda x: x is not None),
+            ('explicit_timezone', lambda x: x is not None),
+            ('nillable', lambda x: x is not None),
+            ('tokens', lambda x: x is not None),
+            ('format', lambda x: x is not None),
+            ('group', lambda x: x is not None),
+            ('process_contents', lambda x: x is not None),
+            ('path', lambda x: bool(x))
+        ]
+    
+        for field_name, condition in fields_to_check:
+            value = getattr(self, field_name)
+            if condition(value):
+                result[field_name] = value
+    
         return result
 
     @classmethod
