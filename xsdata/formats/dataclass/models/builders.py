@@ -154,10 +154,10 @@ class XmlMetaBuilder:
                 choices.append(var)
             elif var.is_attributes:
                 any_attributes.append(var)
-            elif var.is_wildcard:
-                wildcards.append(var)
-            else:  # var.is_text
+            elif var.is_wildcard:  # var.is_text
                 text = var
+            else:
+                wildcards.append(var)
 
         return XmlMeta(
             clazz=clazz,
