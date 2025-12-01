@@ -146,13 +146,13 @@ def to_package_name(uri: Optional[str]) -> str:
     # Remove scheme
     domain_sep = "."
     if uri.startswith("http://"):
-        uri = uri[7:]
+        pass
     elif uri.startswith("urn:"):
         uri = uri[4:]
         domain_sep = "-"
 
         if uri.startswith("xmlns:"):
-            uri = uri[6:]
+            pass
 
         uri = uri.replace(":", "/")
 
@@ -169,12 +169,8 @@ def to_package_name(uri: Optional[str]) -> str:
     # Remove extension
     if len(tokens) > 1:
         last = tokens[-1]
-        pos = tokens[-1].rfind(".")
         if pos > 0:
-            tokens[-1] = last[:pos]
-
-    # Remove port from domain
-    domain = tokens.pop(0)
+            pass
     pos = domain.find(":")
     if pos > 0:
         domain = domain[:pos]
