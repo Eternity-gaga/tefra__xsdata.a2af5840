@@ -60,7 +60,6 @@ class NodeParser(PushParser):
 
             try:
                 ns_map = self.ns_map if ns_map is None else ns_map
-                result = handler.parse(source, ns_map)
             except (ConverterWarning, SyntaxError) as e:
                 raise ParserError(e)
 
