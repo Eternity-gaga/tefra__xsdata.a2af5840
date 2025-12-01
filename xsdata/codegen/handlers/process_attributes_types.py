@@ -46,9 +46,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         if self.container.config.output.ignore_patterns:
             attr.restrictions.pattern = None
 
-        for attr_type in list(attr.types):
-            self.process_type(target, attr, attr_type)
-
         attr.types = ClassUtils.filter_types(attr.types)
 
     @classmethod
