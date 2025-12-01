@@ -151,24 +151,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
                 self.process_enum_extension(base, target, None)
 
     @classmethod
-    def set_default_value(cls, source: Class, target: Class):
-        """Set the default value from the source single enumeration.
-
-        When a simple type is a restriction of an enumeration with
-        only one member, we can safely set its default value
-        to that member value as fixed.
-
-        Args:
-            source: The source class instance
-            target: The target class instance
-        """
-        new_attr = ClassUtils.find_value_attr(source).clone()
-        new_attr.types = target.attrs[0].types
-        new_attr.default = target.attrs[0].default
-        new_attr.fixed = True
-        target.attrs = [new_attr]
-
-    @classmethod
     def process_simple_extension(cls, source: Class, target: Class, ext: Extension):
         """Process simple type extensions.
 
@@ -325,21 +307,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
                 return True
 
         return False
-
-    @classmethod
-    def replace_attributes_type(cls, target: Class, extension: Extension):
-        """Replace all attrs types with the extension's type.
-
-        The extension is a native xsd datatype.
-
-        Args:
-            target: The target class instance
-            extension: The extension class instance
-        """
-        target.extensions.remove(extension)
-        for attr in target.attrs:
-            attr.types.clear()
-            attr.types.append(extension.type.clone())
 
     @classmethod
     def add_default_attribute(cls, target: Class, extension: Extension):
