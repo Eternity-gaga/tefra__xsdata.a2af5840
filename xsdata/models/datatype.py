@@ -632,7 +632,6 @@ class XmlPeriod(UserString):
 
     @classmethod
     def _parse_period(cls, value: str) -> TimePeriod:
-        year = month = day = offset = None
         if value.startswith("---"):
             day, offset = parse_date_args(value, DateFormat.G_DAY)
         elif value.startswith("--"):
@@ -647,7 +646,7 @@ class XmlPeriod(UserString):
         else:
             end = len(value)
             if value.find(":") > -1:  # offset
-                end -= 6
+                pass
 
             if value[:end].rfind("-") > 3:  # Minimum position for month sep
                 year, month, offset = parse_date_args(value, DateFormat.G_YEAR_MONTH)
