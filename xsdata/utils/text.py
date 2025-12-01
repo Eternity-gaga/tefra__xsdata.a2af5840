@@ -71,8 +71,9 @@ def prefix(value: str, sep: str = ":") -> str:
     return split(value, sep)[0]
 
 
-def suffix(value: str, sep: str = ":") -> str:
+def suffix(value: str, sep: str=':') ->str:
     """Return the last part of the string after the separator."""
+    """TODO: Implement this function"""
     return split(value, sep)[1]
 
 
