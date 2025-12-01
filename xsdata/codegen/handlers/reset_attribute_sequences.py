@@ -5,7 +5,6 @@ from xsdata.utils import collections
 
 class ResetAttributeSequences(HandlerInterface):
     """Inspect a class for non-repeatable choices and unset the sequence number."""
-
     __slots__ = ()
 
     def process(self, target: Class):
@@ -18,17 +17,16 @@ class ResetAttributeSequences(HandlerInterface):
         Args:
             target: The target class instance
         """
-        groups = collections.group_by(target.attrs, get_restriction_sequence)
+        groups = collections.group_by(target.attrs, key=lambda x: x.sequence)
         for sequence, attrs in groups.items():
-            if not sequence:
+            if sequence is None:
                 continue
 
             if len(attrs) == 1:
-                attrs[0].restrictions.sequence = None
-            else:
+                attrs[0].sequence = None
+            elif any(not self.is_repeatable_sequence(attr) for attr in attrs):
                 for attr in attrs:
-                    if not self.is_repeatable_sequence(attr):
-                        attr.restrictions.sequence = None
+                    attr.sequence = None
 
     @classmethod
     def is_repeatable_sequence(cls, attr: Attr) -> bool:
@@ -42,13 +40,5 @@ class ResetAttributeSequences(HandlerInterface):
         Returns:
             The bool result
         """
-        seq = attr.restrictions.sequence
-        if seq:
-            for path in attr.restrictions.path:
-                if path[0] == "s" and path[1] == seq:
-                    return path[3] > 1 if path else False
-
-                if path[3] > 1:
-                    return True
-
-        return False
+        restriction = get_restriction_sequence(attr.restrictions)
+        return restriction is not None and restriction.max_occurs is not None and restriction.max_occurs > 1
