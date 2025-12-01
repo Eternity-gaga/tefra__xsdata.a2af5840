@@ -56,9 +56,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             http://xsdata/foo/bar/schema.xsd -> foo.bar.schema.py
         """
         package = self.container.config.output.package
-        class_map = collections.group_by(self.container, key=get_location)
-        groups = self.group_common_paths(class_map.keys())
-        modules_map = defaultdict(list)
 
         for keys in groups:
             if len(keys) == 1:
@@ -74,6 +71,9 @@ class DesignateClassPackages(ContainerHandlerInterface):
                 modules_map[(package_name, mod_name)].append(key)
 
                 self.assign(items, package_name, mod_name)
+        modules_map = defaultdict(list)
+        class_map = collections.group_by(self.container, key=get_location)
+        groups = self.group_common_paths(class_map.keys())
 
         for locations in modules_map.values():
             if len(locations) > 1:
