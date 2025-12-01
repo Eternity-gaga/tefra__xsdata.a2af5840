@@ -108,6 +108,40 @@ class DefinitionsMapper:
         config: Dict,
         name: str,
     ) -> Iterator[Class]:
+        for message_class in operation_messages:
+            yield message_class
+            # Only Envelope classes need to be added in service input/output
+            if message_class.meta_name:
+                message_type = message_class.name.split("_")[-1]
+                attrs.append(
+                    cls.build_attr(
+                        message_type, message_class.qname, reference=id(message_class)
+                    )
+                )
+
+        yield Class(
+            qname=namespaces.build_qname(definitions.target_namespace, name),
+            status=Status.FLATTENED,
+            tag=type(binding_operation).__name__,
+            location=binding_operation.location,
+            ns_map=binding_operation.ns_map,
+            attrs=attrs,
+        )
+        operation_messages = cls.map_binding_operation_messages(
+            definitions,
+            binding_operation,
+            port_type_operation,
+            name,
+            style,
+            namespace,
+        )
+        attrs = [
+            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
+            for key in sorted(config.keys(), key=len)
+            if config[key]
+        ]
+
+        style = config.get("style", "document")
         """Map a binding operation to a service and binding classes.
 
         Convert a BindingOperation to a service class and delegate
@@ -123,44 +157,10 @@ class DefinitionsMapper:
         Yields:
             An iterator of class instances.
         """
-        attrs = [
-            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
-            for key in sorted(config.keys(), key=len)
-            if config[key]
-        ]
-
-        style = config.get("style", "document")
-        name = f"{name}_{binding_operation.name}"
-        namespace = cls.operation_namespace(config)
-        operation_messages = cls.map_binding_operation_messages(
-            definitions,
-            binding_operation,
-            port_type_operation,
-            name,
-            style,
-            namespace,
-        )
-        for message_class in operation_messages:
-            yield message_class
-            # Only Envelope classes need to be added in service input/output
-            if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
-                attrs.append(
-                    cls.build_attr(
-                        message_type, message_class.qname, reference=id(message_class)
-                    )
-                )
 
         assert binding_operation.location is not None
-
-        yield Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            status=Status.FLATTENED,
-            tag=type(binding_operation).__name__,
-            location=binding_operation.location,
-            ns_map=binding_operation.ns_map,
-            attrs=attrs,
-        )
+        namespace = cls.operation_namespace(config)
+        name = f"{name}_{binding_operation.name}"
 
     @classmethod
     def map_binding_operation_messages(
