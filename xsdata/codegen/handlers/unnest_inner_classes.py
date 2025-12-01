@@ -26,6 +26,25 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             if inner.is_enumeration or self.container.config.output.unnest_classes:
                 self.promote(target, inner)
 
+    @classmethod
+    def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
+        """Find the first attr that references the given inner class qname.
+
+        Args:
+            target: The target class instance
+            qname: An inner class qualified name
+
+        Returns:
+            Attr: The first attr that references the given qname
+            None: If no such attr exists, it can happen!
+        """
+        for attr in target.attrs:
+            for attr_type in attr.types:
+                if attr_type.forward and attr_type.qname == qname:
+                    return attr
+
+        return None
+
     def promote(self, target: Class, inner: Class):
         """Promote the inner class to root classes.
 
@@ -44,6 +63,21 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             clone = self.clone_class(inner, target.name)
             self.update_types(attr, inner.qname, clone)
             self.container.add(clone)
+
+    @classmethod
+    def update_types(cls, attr: Attr, search: str, source: Class):
+        """Update the references from an inner to a global class.
+
+        Args:
+            attr: The target attr to inspect and update
+            search: The current inner class qname
+            source: The new global class qname
+        """
+        for attr_type in attr.types:
+            if attr_type.qname == search and attr_type.forward:
+                attr_type.qname = source.qname
+                attr_type.reference = source.ref
+                attr_type.forward = False
 
     @classmethod
     def clone_class(cls, inner: Class, name: str) -> Class:
@@ -71,37 +105,3 @@ class UnnestInnerClasses(RelativeHandlerInterface):
                     tp.reference = clone.ref
 
         return clone
-
-    @classmethod
-    def update_types(cls, attr: Attr, search: str, source: Class):
-        """Update the references from an inner to a global class.
-
-        Args:
-            attr: The target attr to inspect and update
-            search: The current inner class qname
-            source: The new global class qname
-        """
-        for attr_type in attr.types:
-            if attr_type.qname == search and attr_type.forward:
-                attr_type.qname = source.qname
-                attr_type.reference = source.ref
-                attr_type.forward = False
-
-    @classmethod
-    def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
-        """Find the first attr that references the given inner class qname.
-
-        Args:
-            target: The target class instance
-            qname: An inner class qualified name
-
-        Returns:
-            Attr: The first attr that references the given qname
-            None: If no such attr exists, it can happen!
-        """
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    return attr
-
-        return None
