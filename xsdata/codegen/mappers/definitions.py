@@ -140,16 +140,6 @@ class DefinitionsMapper:
             style,
             namespace,
         )
-        for message_class in operation_messages:
-            yield message_class
-            # Only Envelope classes need to be added in service input/output
-            if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
-                attrs.append(
-                    cls.build_attr(
-                        message_type, message_class.qname, reference=id(message_class)
-                    )
-                )
 
         assert binding_operation.location is not None
 
