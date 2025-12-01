@@ -237,7 +237,6 @@ class DefinitionsMapper:
         """
         ns_map: Dict = {}
         body = next(inner for inner in target.inner if inner.name == "Body")
-        fault_class = cls.build_inner_class(body, "Fault", target.namespace)
 
         detail_attrs: List[Attr] = []
         for fault in port_type_operation.faults:
