@@ -330,11 +330,41 @@ class ElementNode(XmlNode):
             var: The wildcard var instance
             objects: The list of intermediate parsed objects
         """
-        pos = self.position
-        params[var.name] = [
-            self.prepare_generic_value(qname, value) for qname, value in objects[pos:]
-        ]
-        del objects[pos:]
+        position = self.position
+        children = []
+    
+        for qname, obj in objects[position:]:
+            if qname is None and isinstance(obj, str):
+                # Handle text content
+                text = ParserUtils.normalize_content(obj)
+                if text:
+                    children.append(text)
+            else:
+                # Handle objects
+                value = self.prepare_generic_value(qname, obj)
+                children.append(value)
+    
+        del objects[position:]
+    
+        if var.list_element:
+            items = params.get(var.name)
+            if items is None:
+                params[var.name] = PendingCollection(children, var.factory)
+            else:
+                items.extend(children)
+        elif var.name in params:
+            previous = params[var.name]
+            factory = self.context.class_type.any_element
+        
+            if not isinstance(previous, factory) or previous.qname:
+                params[var.name] = factory(children=[previous])
+        
+            params[var.name].children.extend(children)
+        else:
+            if len(children) == 1:
+                params[var.name] = children[0]
+            else:
+                params[var.name] = self.context.class_type.any_element(children=children)
 
     def prepare_generic_value(self, qname: Optional[str], value: Any) -> Any:
         """Wrap primitive text nodes in a generic element.
