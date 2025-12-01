@@ -353,7 +353,7 @@ class Filters:
 
         return self.apply_substitutions(name, ObjectType.PACKAGE)
 
-    def type_name(self, attr_type: AttrType) -> str:
+    def type_name(self, attr_type: AttrType) ->str:
         """Field type filter.
 
         Args:
@@ -362,10 +362,8 @@ class Filters:
         Returns:
             The python type name or the user type final name
         """
-        datatype = attr_type.datatype
-        if datatype:
-            return datatype.type.__name__
-
+        if attr_type.native:
+            return attr_type.name
         return self.class_name(attr_type.alias or attr_type.name)
 
     def safe_name(
