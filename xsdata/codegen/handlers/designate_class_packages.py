@@ -179,7 +179,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         Returns:
             A list of file lists that belong to the same common path.
         """
-        prev = ""
         index = 0
         groups = defaultdict(list)
         common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
