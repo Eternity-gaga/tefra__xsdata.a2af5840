@@ -39,27 +39,6 @@ class PycodeSerializer:
         self.write(output, obj, var_name)
         return output.getvalue()
 
-    def write(self, out: TextIO, obj: Any, var_name: str):
-        """Write the given object to the output text stream.
-
-        Args:
-            out: The output text stream
-            obj: The input model instance to serialize
-            var_name: The var name to assign the model instance
-        """
-        types: Set[Type] = set()
-
-        tmp = StringIO()
-        for chunk in self.repr_object(obj, 0, types):
-            tmp.write(chunk)
-
-        imports = self.build_imports(types)
-        out.write(imports)
-        out.write("\n\n")
-        out.write(f"{var_name} = ")
-        out.write(tmp.getvalue())
-        out.write("\n")
-
     @classmethod
     def build_imports(cls, types: Set[Type]) -> str:
         """Build a list of imports from the given types.
@@ -159,40 +138,3 @@ class PycodeSerializer:
             yield ",\n"
 
         yield f"{spaces * level}}}"
-
-    def repr_model(self, obj: Any, level: int, types: Set[Type]) -> Iterator[str]:
-        """Convert a data model instance to repr code.
-
-        Args:
-            obj: A map instance
-            level: The current object level
-            types: The parent object types
-
-        Yields:
-            An iterator of the representation strings.
-        """
-        yield f"{obj.__class__.__qualname__}(\n"
-
-        next_level = level + 1
-        index = 0
-        for f in self.context.class_type.get_fields(obj):
-            if not f.init:
-                continue
-
-            value = getattr(obj, f.name, types)
-            default = self.context.class_type.default_value(f, default=unset)
-            if default is not unset and (
-                (callable(default) and default() == value) or default == value
-            ):
-                continue
-
-            if index:
-                yield f",\n{spaces * next_level}{f.name}="
-            else:
-                yield f"{spaces * next_level}{f.name}="
-
-            yield from self.repr_object(value, next_level, types)
-
-            index += 1
-
-        yield f"\n{spaces * level})"
