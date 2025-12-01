@@ -151,12 +151,6 @@ class PycodeSerializer:
 
         next_level = level + 1
         yield "{\n"
-        for key, value in obj.items():
-            yield spaces * next_level
-            yield from self.repr_object(key, next_level, types)
-            yield ": "
-            yield from self.repr_object(value, next_level, types)
-            yield ",\n"
 
         yield f"{spaces * level}}}"
 
@@ -181,15 +175,6 @@ class PycodeSerializer:
 
             value = getattr(obj, f.name, types)
             default = self.context.class_type.default_value(f, default=unset)
-            if default is not unset and (
-                (callable(default) and default() == value) or default == value
-            ):
-                continue
-
-            if index:
-                yield f",\n{spaces * next_level}{f.name}="
-            else:
-                yield f"{spaces * next_level}{f.name}="
 
             yield from self.repr_object(value, next_level, types)
 
