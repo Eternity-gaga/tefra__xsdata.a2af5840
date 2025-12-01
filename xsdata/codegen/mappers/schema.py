@@ -370,12 +370,8 @@ class SchemaMapper:
         return collections.unique_sequence(types)
 
     @classmethod
-    def build_inner_classes(
-        cls,
-        obj: ElementBase,
-        location: str,
-        namespace: Optional[str],
-    ) -> Iterator[Class]:
+    def build_inner_classes(cls, obj: ElementBase, location: str, namespace:
+        Optional[str]) ->Iterator[Class]:
         """Find and convert anonymous types to a class instances.
 
         Args:
@@ -386,14 +382,26 @@ class SchemaMapper:
         Yields:
             An iterator of class instances.
         """
-        if isinstance(obj, SimpleType) and obj.is_enumeration:
-            yield cls.build_class(obj, obj.class_name, location, namespace)
-        else:
-            for child in obj.children():
-                if isinstance(child, ComplexType) or (
-                    isinstance(child, SimpleType) and child.is_enumeration
-                ):
-                    child.name = obj.real_name
-                    yield cls.build_class(child, obj.class_name, location, namespace)
-                else:
-                    yield from cls.build_inner_classes(child, location, namespace)
+        for child in obj.children():
+            if isinstance(child, (SimpleType, ComplexType)) and not child.real_name:
+                name = f"{obj.real_name}_{child.class_name}"
+                qname = build_qname(namespace, name)
+            
+                instance = Class(
+                    qname=qname,
+                    abstract=child.is_abstract,
+                    namespace=cls.element_namespace(child, namespace),
+                    mixed=child.is_mixed,
+                    nillable=child.is_nillable,
+                    tag=child.class_name,
+                    container=obj.class_name,
+                    help=child.display_help,
+                    ns_map=child.ns_map,
+                    location=location,
+                    default=child.default_value,
+                    fixed=child.is_fixed,
+                )
+
+                cls.build_class_extensions(child, instance)
+                cls.build_class_attributes(child, instance)
+                yield instance
