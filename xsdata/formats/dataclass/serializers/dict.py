@@ -23,7 +23,6 @@ def filter_none(x: Tuple) -> Dict:
 
 class DictFactory:
     """Dictionary factory types."""
-
     FILTER_NONE = filter_none
 
 
