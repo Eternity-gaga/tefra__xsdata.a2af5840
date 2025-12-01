@@ -153,9 +153,6 @@ class ConverterFactory:
         if not isinstance(value, str):
             return False
 
-        with warnings.catch_warnings(record=True) as w:
-            decoded = self.deserialize(value, types, **kwargs)
-
         if w and w[-1].category is ConverterWarning:
             return False
 
