@@ -54,10 +54,10 @@ class TreeSerializer(EventGenerator):
             elif event == EventType.END:
                 builder.end(*element)
             elif event == XmlWriterEvent.DATA:
+                raise XmlHandlerError(f"Unhandled event: `{event}`.")
+            else:
                 data = self.encode_data(element[0])
                 builder.data(data)
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
     @classmethod
     def encode_data(cls, data: Any) -> str:

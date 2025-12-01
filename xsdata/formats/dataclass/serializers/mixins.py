@@ -237,6 +237,20 @@ class XmlWriter(abc.ABC):
         self.in_tail = True
 
     def end_tag(self, qname: str):
+
+        for prefix in self.pending_prefixes.pop():
+            self.handler.endPrefixMapping(prefix)
+        if self.ns_context:
+            self.ns_map = self.ns_context[-1]
+        self.in_tail = False
+        self.ns_context.pop()
+
+        if self.tail:
+            self.handler.characters(self.tail)
+        self.handler.endElementNS(split_qname(qname), "")
+
+        self.tail = None
+        self.flush_start(True)
         """End tag notification receiver.
 
         The receiver will flush if pending the start of the element, end
@@ -246,20 +260,6 @@ class XmlWriter(abc.ABC):
         Args:
             qname: The qualified name of the element
         """
-        self.flush_start(True)
-        self.handler.endElementNS(split_qname(qname), "")
-
-        if self.tail:
-            self.handler.characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
-        if self.ns_context:
-            self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.handler.endPrefixMapping(prefix)
 
     def flush_start(self, is_nil: bool = True):
         """Flush start notification receiver.
@@ -381,6 +381,31 @@ class EventGenerator:
         nillable: bool = False,
         xsi_type: Optional[str] = None,
     ) -> EventIterator:
+
+        yield XmlWriterEvent.END, qname
+
+        for key, value in self.next_attribute(
+            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
+        ):
+            yield XmlWriterEvent.ATTR, key, value
+        meta = self.context.build(
+            obj.__class__,
+            namespace,
+            globalns=self.config.globalns,
+        )
+
+        for var, value in self.next_value(obj, meta):
+            if var.wrapper_qname:
+                yield XmlWriterEvent.START, var.wrapper_qname
+
+            yield from self.convert_value(value, var, namespace)
+
+            if var.wrapper_qname:
+                yield XmlWriterEvent.END, var.wrapper_qname
+        nillable = nillable or meta.nillable
+
+        yield XmlWriterEvent.START, qname
+        namespace, tag = namespaces.split_qname(qname)
         """Convert a model instance to sax events.
 
         Optionally override the qualified name and the
@@ -396,32 +421,7 @@ class EventGenerator:
         Yields:
             An iterator of sax events.
         """
-        meta = self.context.build(
-            obj.__class__,
-            namespace,
-            globalns=self.config.globalns,
-        )
         qname = qname or meta.qname
-        nillable = nillable or meta.nillable
-        namespace, tag = namespaces.split_qname(qname)
-
-        yield XmlWriterEvent.START, qname
-
-        for key, value in self.next_attribute(
-            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
-        ):
-            yield XmlWriterEvent.ATTR, key, value
-
-        for var, value in self.next_value(obj, meta):
-            if var.wrapper_qname:
-                yield XmlWriterEvent.START, var.wrapper_qname
-
-            yield from self.convert_value(value, var, namespace)
-
-            if var.wrapper_qname:
-                yield XmlWriterEvent.END, var.wrapper_qname
-
-        yield XmlWriterEvent.END, qname
 
     def convert_xsi_type(
         self,
