@@ -183,18 +183,6 @@ class DateTimeParser:
 
     def parse_var(self, var: str):
         """Parse the given var from the datetime string."""
-        if var in SIMPLE_TWO_DIGITS_FORMATS:
-            yield self.parse_digits(2)
-        elif var == "Y":
-            yield self.parse_year()
-        elif var == "S":
-            yield self.parse_digits(2)
-
-            yield self.parse_fractional_second()
-        elif var == "z":
-            yield self.parse_offset()
-        else:
-            raise ValueError
 
     def parse_year(self) -> int:
         """Parse the year argument."""
