@@ -208,13 +208,6 @@ class Filters:
             bases.append(self.type_name(obj_ext.type))
 
         derived = len(obj.extensions) > 0
-        for ext in self.extensions[ExtensionType.CLASS]:
-            is_valid = not derived or ext.apply_if_derived
-            if is_valid and ext.pattern.match(class_name):
-                if ext.prepend:
-                    bases.insert(0, ext.func_name)
-                else:
-                    bases.append(ext.func_name)
 
         return collections.unique_sequence(bases)
 
