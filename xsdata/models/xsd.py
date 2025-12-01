@@ -917,12 +917,6 @@ class Element(AnnotationBase):
     @property
     def attr_types(self) -> Iterator[str]:
         """Return the attr types for this element."""
-        if self.type:
-            yield self.type
-        elif self.ref:
-            yield self.ref
-        elif self.simple_type:
-            yield from self.simple_type.attr_types
 
         yield from (alt.type for alt in self.alternatives if alt.type)
 
