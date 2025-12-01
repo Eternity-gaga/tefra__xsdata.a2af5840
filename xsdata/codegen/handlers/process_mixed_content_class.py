@@ -23,15 +23,6 @@ class ProcessMixedContentClass(HandlerInterface):
 
         attrs = []
         choices = []
-        for attr in list(target.attrs):
-            if attr.is_attribute:
-                attrs.append(attr)
-            elif not attr.is_any_type:
-                choice = attr.clone()
-                choice.restrictions.min_occurs = None
-                choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
-                choices.append(choice)
 
         wildcard = Attr(
             name="content",
