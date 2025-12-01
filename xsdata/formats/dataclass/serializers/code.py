@@ -96,14 +96,6 @@ class PycodeSerializer:
         types.add(type(obj))
         if collections.is_array(obj):
             yield from self.repr_array(obj, level, types)
-        elif isinstance(obj, dict):
-            yield from self.repr_mapping(obj, level, types)
-        elif self.context.class_type.is_model(obj):
-            yield from self.repr_model(obj, level, types)
-        elif isinstance(obj, Enum):
-            yield str(obj)
-        else:
-            yield literal_value(obj)
 
     def repr_array(
         self,
