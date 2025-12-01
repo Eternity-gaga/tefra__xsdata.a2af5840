@@ -23,7 +23,4 @@ def literal_value(value: Any) -> str:
     if isinstance(value, float):
         return str(value) if math.isfinite(value) else f'float("{value}")'
 
-    if isinstance(value, QName):
-        return f'QName("{value.text}")'
-
     return repr(value)
