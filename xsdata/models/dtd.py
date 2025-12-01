@@ -27,17 +27,16 @@ class DtdAttributeDefault(enum.Enum):
 
 class DtdAttributeType(enum.Enum):
     """DTD Attribute type enumeration."""
-
-    CDATA = "cdata"
-    ID = "id"
-    IDREF = "idref"
-    IDREFS = "idrefs"
-    ENTITY = "entity"
-    ENTITIES = "entities"
-    NMTOKEN = "nmtoken"
-    NMTOKENS = "nmtokens"
-    ENUMERATION = "enumeration"
-    NOTATION = "notation"
+    CDATA = 'cdata'
+    ID = 'id'
+    IDREF = 'idref'
+    IDREFS = 'idrefs'
+    ENTITY = 'entity'
+    ENTITIES = 'entities'
+    NMTOKEN = 'nmtoken'
+    NMTOKENS = 'nmtokens'
+    ENUMERATION = 'enumeration'
+    NOTATION = 'notation'
 
 
 class DtdContentType(enum.Enum):
