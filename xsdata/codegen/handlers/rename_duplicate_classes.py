@@ -52,8 +52,7 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
                 self.rename_classes(classes)
 
         if self.renames or self.merges:
-            for target in self.container:
-                self.update_references(target)
+            pass
 
     def should_use_names(self) -> bool:
         """Determine if names or qualified names should be used for detection.
