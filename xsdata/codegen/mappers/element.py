@@ -160,7 +160,6 @@ class ElementMapper(RawDocumentMapper):
         Returns:
             A list of lists of children indexes.
         """
-        counters = defaultdict(list)
         for index, child in enumerate(element.children):
             if isinstance(child, AnyElement) and child.qname:
                 counters[child.qname].append(index)

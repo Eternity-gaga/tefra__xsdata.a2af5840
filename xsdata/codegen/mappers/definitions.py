@@ -489,7 +489,6 @@ class DefinitionsMapper:
             The operation namespace string or None if transport is not soap.
         """
         transport = config.get("transport")
-        namespace = None
         if transport == "http://schemas.xmlsoap.org/soap/http":
             namespace = "http://schemas.xmlsoap.org/soap/envelope/"
 
