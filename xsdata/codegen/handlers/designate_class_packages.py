@@ -60,21 +60,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         groups = self.group_common_paths(class_map.keys())
         modules_map = defaultdict(list)
 
-        for keys in groups:
-            if len(keys) == 1:
-                common_path = os.path.dirname(keys[0])
-            else:
-                common_path = os.path.commonpath(keys)
-
-            for key in keys:
-                items = class_map[key]
-                suffix = ".".join(Path(key).parent.relative_to(common_path).parts)
-                package_name = f"{package}.{suffix}" if suffix else package
-                mod_name = module_name(key)
-                modules_map[(package_name, mod_name)].append(key)
-
-                self.assign(items, package_name, mod_name)
-
         for locations in modules_map.values():
             if len(locations) > 1:
                 logger.warning(
