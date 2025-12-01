@@ -83,9 +83,6 @@ class XmlEventWriter(XmlWriter):
         Args:
             qname: The qualified name of the element
         """
-        if not self.config.indent:
-            super().end_tag(qname)
-            return
 
         self.current_level -= 1
         if self.pending_end_element:

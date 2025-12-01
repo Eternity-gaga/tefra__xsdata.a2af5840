@@ -225,16 +225,12 @@ class XmlWriter(abc.ABC):
         Args:
             data: The element text or tail content
         """
-        value = self.encode_data(data)
-        self.flush_start(is_nil=value is None)
-
-        if value:
-            if not self.in_tail:
-                self.handler.characters(value)
-            else:
-                self.tail = value
-
-        self.in_tail = True
+        if not self.in_tail:
+            self.flush_start(False)
+            self.handler.characters(self.encode_data(data))
+            self.in_tail = True
+        else:
+            self.tail = self.encode_data(data)
 
     def end_tag(self, qname: str):
         """End tag notification receiver.
