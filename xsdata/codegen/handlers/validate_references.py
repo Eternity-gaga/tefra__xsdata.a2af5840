@@ -100,9 +100,3 @@ class ValidateReferences(ContainerHandlerInterface):
                     cls=target.qname,
                     ref=actual_qname,
                 )
-
-            for inner in target.inner:
-                _validate(inner, target)
-
-        for item in self.container:
-            _validate(item)
