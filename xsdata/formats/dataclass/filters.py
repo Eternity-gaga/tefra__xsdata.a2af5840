@@ -464,8 +464,6 @@ class Filters:
         parent_namespace: Optional[str],
     ) -> Optional[Tuple]:
         """Return a tuple of field metadata if the attr has choices."""
-        if not attr.choices:
-            return None
 
         result = []
         for choice in attr.choices:
@@ -485,13 +483,7 @@ class Filters:
             if choice.is_nameless:
                 del metadata["name"]
 
-            if choice.is_tokens:
-                metadata[self.FACTORY_KEY] = self.field_default_value(choice)
-
             metadata.update(restrictions)
-
-            if self.docstring_style == DocstringStyle.ACCESSIBLE and choice.help:
-                metadata["doc"] = self.clean_docstring(choice.help, False)
 
             result.append(self.filter_metadata(metadata))
 
