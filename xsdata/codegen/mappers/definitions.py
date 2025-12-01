@@ -297,23 +297,6 @@ class DefinitionsMapper:
         )
         message = port_type_message.message
 
-        for ext in binding_message.extended_elements:
-            assert ext.qname is not None
-            class_name = namespaces.local_name(ext.qname).title()
-            inner = cls.build_inner_class(target, class_name)
-
-            if style == "rpc" and class_name == "Body":
-                namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
-            else:
-                attrs = cls.map_binding_message_parts(
-                    definitions, message, ext, inner.ns_map
-                )
-
-            inner.attrs.extend(attrs)
-
         return target
 
     @classmethod
