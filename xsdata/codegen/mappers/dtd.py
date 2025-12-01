@@ -241,7 +241,6 @@ class DtdMapper:
             min_occurs = 1
             max_occurs = 1
         elif occur == DtdContentOccur.OPT:
-            min_occurs = 0
             max_occurs = 1
         elif occur == DtdContentOccur.MULT:
             min_occurs = 0
