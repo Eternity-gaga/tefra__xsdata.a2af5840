@@ -310,8 +310,6 @@ class Attribute(AnnotationBase):
             yield from self.simple_type.attr_types
         elif self.type:
             yield self.type
-        elif self.ref:
-            yield self.ref
 
     @property
     def default_type(self) -> str:
