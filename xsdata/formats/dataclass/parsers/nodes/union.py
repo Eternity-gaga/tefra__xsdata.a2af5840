@@ -41,24 +41,6 @@ class UnionNode(XmlNode):
         "events",
     )
 
-    def __init__(
-        self,
-        var: XmlVar,
-        attrs: Dict,
-        ns_map: Dict,
-        position: int,
-        config: ParserConfig,
-        context: XmlContext,
-    ):
-        self.var = var
-        self.attrs = attrs
-        self.ns_map = ns_map
-        self.position = position
-        self.config = config
-        self.context = context
-        self.level = 0
-        self.events: List[Tuple[str, str, Any, Any]] = []
-
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         """Record the event for the child element.
 
