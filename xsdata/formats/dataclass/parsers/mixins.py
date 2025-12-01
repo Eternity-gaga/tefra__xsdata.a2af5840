@@ -88,12 +88,8 @@ class PushParser:
         return self.parse(io.BytesIO(source), clazz, ns_map)
 
     @abc.abstractmethod
-    def parse(
-        self,
-        source: Any,
-        clazz: Optional[Type[T]] = None,
-        ns_map: Optional[Dict[Optional[str], str]] = None,
-    ) -> T:
+    def parse(self, source: Any, clazz: Optional[Type[T]]=None, ns_map:
+        Optional[Dict[Optional[str], str]]=None) ->T:
         """Parse the input file or stream into the target class type.
 
         If no clazz is provided, the binding context will try
@@ -107,6 +103,19 @@ class PushParser:
         Returns:
             An instance of the specified class representing the parsed content.
         """
+        if ns_map is None:
+            ns_map = {}
+    
+        if isinstance(source, (str, bytes, pathlib.Path)):
+            if isinstance(source, str):
+                return self.from_string(source, clazz, ns_map)
+            elif isinstance(source, bytes):
+                return self.from_bytes(source, clazz, ns_map)
+            else:
+                return self.from_path(source, clazz, ns_map)
+    
+        handler = EventsHandler(self, clazz)
+        return handler.parse(source, ns_map)
 
     @abc.abstractmethod
     def start(
