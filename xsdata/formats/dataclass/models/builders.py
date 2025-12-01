@@ -143,22 +143,6 @@ class XmlMetaBuilder:
         wildcards = []
         text = None
 
-        for var in class_vars:
-            if var.is_attribute:
-                attributes[var.qname] = var
-            elif var.is_element:
-                elements[var.qname].append(var)
-                if var.wrapper_qname:
-                    wrappers[var.wrapper_qname] = var.qname
-            elif var.is_elements:
-                choices.append(var)
-            elif var.is_attributes:
-                any_attributes.append(var)
-            elif var.is_wildcard:
-                wildcards.append(var)
-            else:  # var.is_text
-                text = var
-
         return XmlMeta(
             clazz=clazz,
             qname=meta.qname,
