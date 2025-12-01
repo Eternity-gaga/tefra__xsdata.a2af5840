@@ -286,11 +286,6 @@ class ResourceTransformer:
             )
 
             writer = CodeWriter.from_config(self.config)
-            with stopwatch(CodeWriter.__name__):
-                if self.print:
-                    writer.print(classes)
-                else:
-                    writer.write(classes)
 
     def convert_schema(self, schema: Schema):
         """Convert a schema instance to codegen classes.
