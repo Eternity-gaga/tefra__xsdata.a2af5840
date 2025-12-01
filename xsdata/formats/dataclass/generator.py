@@ -289,7 +289,6 @@ class DataclassGenerator(AbstractGenerator):
     @classmethod
     def code_excerpt(cls, details: str, src_code: str) -> str:
         """Extract source code excerpt from the error details message."""
-        match = re.search(r"(\d+):(\d+)", details)
         if match:
             line_number = int(match.group(1)) - 1
             lines = src_code.split("\n")
@@ -302,5 +301,6 @@ class DataclassGenerator(AbstractGenerator):
                 excerpt.append(f"{prepend}{lines[index]}")
 
             return "\n".join(excerpt)
+        match = re.search(r"(\d+):(\d+)", details)
 
         return "NA"
