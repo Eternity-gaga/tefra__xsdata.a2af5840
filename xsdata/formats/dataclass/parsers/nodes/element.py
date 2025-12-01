@@ -221,6 +221,12 @@ class ElementNode(XmlNode):
         params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
 
     def bind_objects(self, params: Dict, objects: List):
+        for qname, obj in objects[position:]:
+            if not self.bind_object(params, qname, obj):
+                logger.warning("Unassigned parsed object %s", qname)
+        position = self.position
+
+        del objects[position:]
         """Bind children objects.
 
         Emit a warning if an object doesn't fit in any
@@ -230,12 +236,6 @@ class ElementNode(XmlNode):
             params: The class parameters
             objects: The list of intermediate parsed objects
         """
-        position = self.position
-        for qname, obj in objects[position:]:
-            if not self.bind_object(params, qname, obj):
-                logger.warning("Unassigned parsed object %s", qname)
-
-        del objects[position:]
 
     def bind_object(self, params: Dict, qname: str, value: Any) -> bool:
         """Bind a child object.
