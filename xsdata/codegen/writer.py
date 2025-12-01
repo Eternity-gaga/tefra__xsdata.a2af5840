@@ -28,6 +28,13 @@ class CodeWriter:
         self.generator = generator
 
     def write(self, classes: List[Class]):
+
+        for result in self.generator.render(classes):
+            if result.source.strip():
+                logger.info("Generating package: %s", result.title)
+                src_code = header + result.source
+                result.path.parent.mkdir(parents=True, exist_ok=True)
+                result.path.write_text(src_code, encoding="utf-8")
         """Write the classes to the designated modules.
 
         The classes may be written in the same module or
@@ -37,15 +44,8 @@ class CodeWriter:
         Args:
             classes: A list of class instances
         """
-        self.generator.normalize_packages(classes)
         header = self.generator.render_header()
-
-        for result in self.generator.render(classes):
-            if result.source.strip():
-                logger.info("Generating package: %s", result.title)
-                src_code = header + result.source
-                result.path.parent.mkdir(parents=True, exist_ok=True)
-                result.path.write_text(src_code, encoding="utf-8")
+        self.generator.normalize_packages(classes)
 
     def print(self, classes: List[Class]):
         """Print the generated code for the given classes.
