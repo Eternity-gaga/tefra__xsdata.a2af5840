@@ -370,8 +370,6 @@ class ElementNode(XmlNode):
             return False
 
         if self.xsi_nil and not text:
-            value = None
-        else:
             value = ParserUtils.parse_value(
                 value=text,
                 types=var.types,
@@ -380,6 +378,8 @@ class ElementNode(XmlNode):
                 tokens_factory=var.tokens_factory,
                 format=var.format,
             )
+        else:
+            value = None
 
         if var.init:
             params[var.name] = value
