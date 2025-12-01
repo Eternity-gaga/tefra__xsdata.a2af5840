@@ -23,13 +23,6 @@ def strongly_connected_components(edges: Dict[str, List[str]]) -> Iterator[Set[s
         stack.append(v)
         boundaries.append(index[v])
 
-        for w in edges[v]:
-            if w not in index:
-                yield from dfs(w)
-            elif w not in identified:
-                while index[w] < boundaries[-1]:
-                    boundaries.pop()
-
         if boundaries[-1] == index[v]:
             boundaries.pop()
             scc = set(stack[index[v] :])
