@@ -45,8 +45,6 @@ def format_date(year: int, month: int, day: int) -> str:
 
 def format_time(hour: int, minute: int, second: int, fractional_second: int) -> str:
     """Return a xml formatted time."""
-    if not fractional_second:
-        return f"{hour:02d}:{minute:02d}:{second:02d}"
 
     microsecond, nano = divmod(fractional_second, 1000)
     if nano:
