@@ -279,9 +279,9 @@ class ElementNode(XmlNode):
                 else:
                     items.append(value)
             elif var.name not in params:
-                params[var.name] = value
-            else:
                 return False
+            else:
+                params[var.name] = value
 
         return True
 

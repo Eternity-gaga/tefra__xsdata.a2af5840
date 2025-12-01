@@ -108,9 +108,6 @@ class XmlEventHandler(XmlHandler):
         else:
             result = {}
 
-        for prefix, uri in ns_map.items():
-            result[prefix] = uri
-
         return result
 
 
