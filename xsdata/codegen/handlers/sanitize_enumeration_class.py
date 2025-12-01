@@ -5,7 +5,7 @@ from xsdata.codegen.models import Class
 from xsdata.models.enums import Tag
 
 
-class SanitizeEnumerationClass(RelativeHandlerInterface):
+class SanitizeEnumerationClass():
     """Enumeration class processor."""
 
     __slots__ = ()
@@ -35,6 +35,17 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
             target.attrs = enumerations
 
     def flatten(self, target: Class):
+        if merge:
+            target.attrs.clear()
+            target.inner.clear()
+
+            target.attrs.extend(attr.clone() for enum in enums for attr in enum.attrs)
+        if len(target.attrs) != 1 or target.attrs[0].tag != Tag.UNION:
+            return
+
+        merge = all(isinstance(x, Class) and x.is_enumeration for x in enums)
+
+        enums: List[Any] = []
         """Flatten attrs derived from xs:union of enumeration classes.
 
         Find the enumeration classes and merge all of their members in
@@ -43,10 +54,6 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        if len(target.attrs) != 1 or target.attrs[0].tag != Tag.UNION:
-            return
-
-        enums: List[Any] = []
         for attr_type in target.attrs[0].types:
             if attr_type.forward:
                 enums.extend(target.inner)
@@ -54,10 +61,3 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
                 enums.append(self.container.find(attr_type.qname))
             else:
                 enums.append(None)
-
-        merge = all(isinstance(x, Class) and x.is_enumeration for x in enums)
-        if merge:
-            target.attrs.clear()
-            target.inner.clear()
-
-            target.attrs.extend(attr.clone() for enum in enums for attr in enum.attrs)
