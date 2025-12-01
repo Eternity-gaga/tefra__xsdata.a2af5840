@@ -185,8 +185,17 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             attr: The attr to remove
 
         """
-        ClassUtils.remove_attribute(target, attr)
-        ClassUtils.clean_inner_classes(target)
+        # Find and remove the attribute by reference id
+        for i, target_attr in enumerate(target.attrs):
+            if target_attr.id == attr.id:
+                target.attrs.pop(i)
+                break
+
+        # Check for forward reference and remove unused inner class
+        if attr.forward:
+            inner_class = target.find(attr.types[0].qname)
+            if inner_class and not ClassUtils.is_used(inner_class, target):
+                target.inner.remove(inner_class)
 
     @classmethod
     def resolve_conflict(cls, child_attr: Attr, parent_attr: Attr):
