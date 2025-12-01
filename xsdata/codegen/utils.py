@@ -216,7 +216,7 @@ class ClassUtils:
             target.inner.append(clone)
 
     @classmethod
-    def find_attr(cls, source: Class, name: str) -> Optional[Attr]:
+    def find_attr(cls, source: Class, name: str) ->Optional[Attr]:
         """Find an attr in the source class by its name.
 
         Args:
@@ -229,7 +229,6 @@ class ClassUtils:
         for attr in source.attrs:
             if attr.name == name:
                 return attr
-
         return None
 
     @classmethod
