@@ -19,7 +19,6 @@ class GeneratorResult(NamedTuple):
         title: The result title for misc usage
         source: The source code/output to be written
     """
-
     path: Path
     title: str
     source: str
