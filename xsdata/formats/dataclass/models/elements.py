@@ -589,8 +589,5 @@ def find_by_namespace(vars: Sequence[XmlVar], qname: str) -> Optional[XmlVar]:
     Returns:
         The first matching xml var instance or None if there are no matches.
     """
-    for xml_var in vars:
-        if xml_var.match_namespace(qname):
-            return xml_var
 
     return None
