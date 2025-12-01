@@ -304,11 +304,6 @@ class XmlWriter(abc.ABC):
         except IndexError:
             parent_ns_map = EMPTY_MAP
 
-        for prefix, uri in self.ns_map.items():
-            if parent_ns_map.get(prefix) != uri:
-                prefixes.append(prefix)
-                self.handler.startPrefixMapping(prefix, uri)
-
     def reset_default_namespace(self):
         """Reset the default namespace if the pending element is not qualified."""
         if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
