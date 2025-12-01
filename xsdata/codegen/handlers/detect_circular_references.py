@@ -35,9 +35,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
         for attr in target.attrs:
             self.process_types(attr.types, target.ref)
 
-            for choice in attr.choices:
-                self.process_types(choice.types, target.ref)
-
     def process_types(self, types: List[AttrType], class_reference: int):
         """Go through the types and find circular references.
 
