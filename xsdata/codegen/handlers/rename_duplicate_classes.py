@@ -168,17 +168,3 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         Args:
             target: The target class instance to inspect and update
         """
-        for parent, tp in target.types_with_parents():
-            if tp.reference in self.renames:
-                tp.qname = self.renames[tp.reference]
-
-                if (
-                    isinstance(parent, Attr)
-                    and isinstance(parent.default, str)
-                    and parent.default.startswith("@enum@")
-                ):
-                    members = text.suffix(parent.default, "::")
-                    parent.default = f"@enum@{tp.qname}::{members}"
-
-            elif tp.reference in self.merges:
-                tp.reference = self.merges[tp.reference]
