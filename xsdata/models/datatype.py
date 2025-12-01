@@ -166,22 +166,9 @@ class XmlDateTime(NamedTuple):
     def duration(self) -> float:
         """Calculate the instance signed duration in seconds."""
         if self.year < 0:
-            negative = True
             year = -self.year
         else:
             negative = False
-            year = self.year
-
-        total = (
-            year * DS_YEAR
-            + self.month * DS_MONTH
-            + self.day * DS_DAY
-            + self.hour * DS_HOUR
-            + self.minute * DS_MINUTE
-            + self.second
-            + self.fractional_second * DS_FRACTIONAL_SECOND
-            + (self.offset or 0) * DS_OFFSET
-        )
         return -total if negative else total
 
     @classmethod
