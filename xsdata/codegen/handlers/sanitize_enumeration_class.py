@@ -23,17 +23,6 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
         self.filter(target)
         self.flatten(target)
 
-    @classmethod
-    def filter(cls, target: Class):
-        """Remove attrs not derived from xs:enumeration.
-
-        Args:
-            target: The target class instance
-        """
-        enumerations = [attr for attr in target.attrs if attr.is_enumeration]
-        if enumerations:
-            target.attrs = enumerations
-
     def flatten(self, target: Class):
         """Flatten attrs derived from xs:union of enumeration classes.
 
