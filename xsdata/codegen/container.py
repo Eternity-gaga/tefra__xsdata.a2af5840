@@ -174,16 +174,12 @@ class ClassContainer(ContainerInterface):
 
     def process(self):
         """Run the processor and filter steps."""
-        self.validate_classes()
-        self.process_classes(Steps.UNGROUP)
-        self.remove_groups()
-        self.process_classes(Steps.FLATTEN)
-        self.filter_classes()
-        self.process_classes(Steps.SANITIZE)
-        self.process_classes(Steps.RESOLVE)
-        self.process_classes(Steps.CLEANUP)
-        self.process_classes(Steps.FINALIZE)
+        for step in sorted(self.processors.keys()):
+            self.process_classes(step)
+
         self.designate_classes()
+        self.filter_classes()
+        self.remove_groups()
 
     def validate_classes(self):
         """Merge redefined classes."""
