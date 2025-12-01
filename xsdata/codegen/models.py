@@ -654,9 +654,6 @@ class Class(CodegenModel):
         Args:
             allow_circular: Allow circular references
         """
-        for tp in set(self.types()):
-            if tp.is_dependency(allow_circular=allow_circular):
-                yield tp.qname
 
     def types(self) -> Iterator[AttrType]:
         """Yields all class types."""
