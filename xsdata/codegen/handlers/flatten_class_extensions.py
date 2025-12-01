@@ -143,7 +143,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
                     target_attr.types.append(tp.clone())
                     target_attr.restrictions.merge(source_attr.restrictions)
             else:
-                base = self.find_dependency(tp)
                 # It's impossible to have a missing reference now, the
                 # source class has passed through AttributeTypeHandler
                 # and any missing types have been reset.
