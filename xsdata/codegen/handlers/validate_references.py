@@ -78,9 +78,6 @@ class ValidateReferences(ContainerHandlerInterface):
 
         def _validate(target: Class, parent: Optional[Class] = None):
             actual_qname = actual_ref = expected_qname = expected_ref = None
-            if target.parent:
-                actual_qname = target.parent.qname
-                actual_ref = target.parent.ref
 
             if parent:
                 expected_qname = parent.qname
