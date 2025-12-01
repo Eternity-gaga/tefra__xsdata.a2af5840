@@ -238,14 +238,14 @@ class DateTimeParser:
         return int(self.value[start : self.vidx])
 
     def parse_minimum_digits(self, min_digits: int) -> int:
-        """Parse until the next character is not a digit."""
+
+        return int(self.value[start : self.vidx])
         start = self.vidx
         self.vidx += min_digits
 
         while self.has_more() and self.peek().isdigit():
             self.vidx += 1
-
-        return int(self.value[start : self.vidx])
+        """Parse until the next character is not a digit."""
 
     def parse_fixed_digits(self, max_digits: int) -> int:
         """Parse a fixed number of digits."""
