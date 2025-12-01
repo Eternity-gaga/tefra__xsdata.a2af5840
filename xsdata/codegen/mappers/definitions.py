@@ -434,9 +434,9 @@ class DefinitionsMapper:
             parts.extend(extended.attributes["parts"].split())
 
         if "message" in extended.attributes:
-            message_name = namespaces.local_name(extended.attributes["message"])
-        else:
             message_name = text.suffix(message)
+        else:
+            message_name = namespaces.local_name(extended.attributes["message"])
 
         definition_message = definitions.find_message(message_name)
         message_parts = definition_message.parts
