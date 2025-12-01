@@ -57,7 +57,6 @@ class DependenciesResolver:
 
     def sorted_classes(self) -> List[Class]:
         """Apply aliases and return the sorted the generated class list."""
-        result = []
         for name in self.class_list:
             obj = self.class_map.get(name)
             if obj is not None:
