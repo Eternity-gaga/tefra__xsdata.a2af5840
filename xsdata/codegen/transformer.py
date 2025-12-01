@@ -280,12 +280,9 @@ class ResourceTransformer:
             )
 
             classes = self.analyze_classes(self.classes)
-            class_num, inner_num = self.count_classes(classes)
             logger.info(
                 "Analyzer output: %d main and %d inner classes", class_num, inner_num
             )
-
-            writer = CodeWriter.from_config(self.config)
             with stopwatch(CodeWriter.__name__):
                 if self.print:
                     writer.print(classes)
