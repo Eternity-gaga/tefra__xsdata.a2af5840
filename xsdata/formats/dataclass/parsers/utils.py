@@ -52,11 +52,9 @@ class ParserUtils:
             The xsi:type attribute value or None
         """
         xsi_type = attrs.get(QNames.XSI_TYPE)
-        if not xsi_type:
-            return None
-
-        namespace, name = QNameConverter.resolve(xsi_type, ns_map)
-        return build_qname(namespace, name)
+        if xsi_type is not None:
+            return cls.parse_any_attribute(xsi_type, ns_map)
+        return None
 
     @classmethod
     def xsi_nil(cls, attrs: Dict) -> Optional[bool]:
@@ -69,18 +67,14 @@ class ParserUtils:
             The bool value or None if it doesn't exist.
         """
         xsi_nil = attrs.get(QNames.XSI_NIL)
-        return xsi_nil == constants.XML_TRUE if xsi_nil else None
+        if xsi_nil is not None:
+            return xsi_nil.lower() == "true"
+        return None
 
     @classmethod
-    def parse_value(
-        cls,
-        value: Any,
-        types: Sequence[Type],
-        default: Optional[Any] = None,
-        ns_map: Optional[Dict] = None,
-        tokens_factory: Optional[Callable] = None,
-        format: Optional[str] = None,
-    ) -> Any:
+    def parse_value(cls, value: Any, types: Sequence[Type], default: Optional[Any] = None,
+                   ns_map: Optional[Dict] = None, tokens_factory: Optional[Callable] = None,
+                   format: Optional[str] = None) -> Any:
         """Convert a value to a python primitive type.
 
         Args:
@@ -96,19 +90,16 @@ class ParserUtils:
             The converted value or values.
         """
         if value is None:
-            if callable(default):
-                return default() if tokens_factory else None
+            return default() if callable(default) else default
 
-            return default
+        if tokens_factory is not None and isinstance(value, str):
+            tokens = [converter.deserialize(x.strip(), types, ns_map, format) for x in value.split()]
+            return tokens_factory(tokens)
 
-        if tokens_factory:
-            value = value if collections.is_array(value) else value.split()
-            return tokens_factory(
-                converter.deserialize(val, types, ns_map=ns_map, format=format)
-                for val in value
-            )
+        if isinstance(value, (list, tuple)):
+            return [converter.deserialize(x, types, ns_map, format) for x in value]
 
-        return converter.deserialize(value, types, ns_map=ns_map, format=format)
+        return converter.deserialize(value, types, ns_map, format)
 
     @classmethod
     def normalize_content(cls, value: Optional[str]) -> Optional[str]:
@@ -123,15 +114,12 @@ class ParserUtils:
         Returns:
             The normalized content
         """
-        if value and value.strip():
-            return value
-
-        return None
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+        return value
 
     @classmethod
-    def parse_any_attributes(
-        cls, attrs: Dict[str, str], ns_map: Dict[Optional[str], str]
-    ) -> Dict[str, str]:
+    def parse_any_attributes(cls, attrs: Dict[str, str], ns_map: Dict[Optional[str], str]) -> Dict[str, str]:
         """Parse attributes with qname support.
 
         Example:
@@ -145,9 +133,13 @@ class ParserUtils:
         Returns:
             The parsed attributes with expanded namespace prefixes
         """
-        return {
-            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
-        }
+        result = {}
+        for key, value in attrs.items():
+            if ":" in value:
+                result[key] = cls.parse_any_attribute(value, ns_map)
+            else:
+                result[key] = value
+        return result
 
     @classmethod
     def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
@@ -160,10 +152,8 @@ class ParserUtils:
         Returns:
             The expanded value.
         """
-        prefix, suffix = text.split(value)
-        if prefix and prefix in ns_map and not suffix.startswith("//"):
-            value = build_qname(ns_map[prefix], suffix)
-
+        if ":" in value:
+            return build_qname(ns_map, value)
         return value
 
     @classmethod
@@ -175,21 +165,17 @@ class ParserUtils:
             - strings with whitespaces, need trimming
 
         """
-
-        default_value = var.default() if callable(var.default) else var.default
-        if (
-            isinstance(default_value, float)
-            and isinstance(value, float)
-            and math.isnan(default_value)
-            and math.isnan(value)
-        ) or (
-            isinstance(default_value, str)
-            and isinstance(value, str)
-            and default_value.strip() == value.strip()
-        ):
+        if var.fixed is None:
             return
 
-        if default_value != value:
-            raise ParserError(
-                f"Fixed value mismatch {meta.qname}:{var.qname}, `{default_value} != {value}`"
-            )
+        fixed = var.fixed
+        if isinstance(value, float) and math.isnan(value) and isinstance(fixed, float) and math.isnan(fixed):
+            return
+
+        if isinstance(value, str) and isinstance(fixed, str):
+            if value.strip() == fixed.strip():
+                return
+        elif value == fixed:
+            return
+
+        raise ParserError(f"Value '{value}' doesn't match fixed value '{fixed}'")
