@@ -262,24 +262,5 @@ class EventsHandler(XmlHandler):
         Returns:
             An instance of the class type representing the parsed content.
         """
-        for event, *args in source:
-            if event == EventType.START:
-                qname, attrs, element_ns_map = args
-                self.parser.start(
-                    self.clazz,
-                    self.queue,
-                    self.objects,
-                    qname,
-                    attrs,
-                    element_ns_map,
-                )
-            elif event == EventType.END:
-                qname, text, tail = args
-                self.parser.end(self.queue, self.objects, qname, text, tail)
-            elif event == EventType.START_NS:
-                prefix, uri = args
-                self.parser.register_namespace(ns_map, prefix or None, uri)
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
