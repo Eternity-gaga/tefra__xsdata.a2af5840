@@ -104,9 +104,6 @@ class RawDocumentMapper:
         if tag == Tag.ATTRIBUTE:
             return namespace
 
-        if namespace is None and parent_namespace is not None:
-            return ""
-
         return namespace
 
     @classmethod
