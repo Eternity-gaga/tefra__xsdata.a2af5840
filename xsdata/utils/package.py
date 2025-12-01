@@ -10,8 +10,9 @@ def package_path(package: str) -> Path:
 
 
 @functools.lru_cache(maxsize=50)
-def module_path(module: str) -> Path:
+def module_path(module: str) ->Path:
     """Join the current working path with the given module name."""
+    """TODO: Implement this function"""
     return Path.cwd().joinpath(module.replace(".", "/"))
 
 
