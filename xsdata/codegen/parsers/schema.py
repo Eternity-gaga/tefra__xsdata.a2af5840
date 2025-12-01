@@ -370,20 +370,6 @@ class SchemaParser(UserXmlParser):
             obj: A xsd model instance
             ns_map: The namespace prefix-URI map
         """
-        if hasattr(obj, "ns_map"):
-            if ns_map:
-                obj.ns_map.update(
-                    {prefix: uri for prefix, uri in ns_map.items() if uri}
-                )
-
-            ns_list = obj.ns_map.values()
-            obj.ns_map.update(
-                {
-                    ns.prefix: ns.uri
-                    for ns in Namespace.common()
-                    if ns.uri not in ns_list
-                }
-            )
 
     @classmethod
     def set_index(cls, obj: Any, index: int):
