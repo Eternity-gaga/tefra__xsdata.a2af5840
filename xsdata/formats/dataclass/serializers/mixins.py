@@ -159,23 +159,6 @@ class XmlWriter(abc.ABC):
             self.output.write(f'<?xml version="{self.config.xml_version}"')
             self.output.write(f' encoding="{self.config.encoding}"?>\n')
 
-    def start_tag(self, qname: str):
-        """Start tag notification receiver.
-
-        The receiver will flush the start of any pending element, create
-        new namespaces context and queue the current tag for generation.
-
-        Args:
-            qname: The qualified name of the starting element
-        """
-        self.flush_start(False)
-
-        self.ns_context.append(self.ns_map.copy())
-        self.ns_map = self.ns_context[-1]
-
-        self.pending_tag = split_qname(qname)
-        self.add_namespace(self.pending_tag[0])
-
     def add_attribute(self, qname: str, value: Any, root: bool = False):
         """Add attribute notification receiver.
 
