@@ -138,14 +138,6 @@ class XmlWriter(abc.ABC):
         for name, *args in events:
             if name == XmlWriterEvent.START:
                 self.start_tag(*args)
-            elif name == XmlWriterEvent.END:
-                self.end_tag(*args)
-            elif name == XmlWriterEvent.ATTR:
-                self.add_attribute(*args)
-            elif name == XmlWriterEvent.DATA:
-                self.set_data(*args)
-            else:
-                raise XmlWriterError(f"Unhandled event: `{name}`")
 
         self.handler.endDocument()
 
