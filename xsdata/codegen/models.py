@@ -444,7 +444,6 @@ class Attr(CodegenModel):
     def get_native_types(self) -> Iterator[Type]:
         """Yield an iterator of all the native attr types."""
         for tp in self.types:
-            datatype = tp.datatype
             if datatype:
                 yield datatype.type
 
