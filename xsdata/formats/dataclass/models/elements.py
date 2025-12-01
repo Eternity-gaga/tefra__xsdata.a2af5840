@@ -311,7 +311,8 @@ class XmlVar(MetaMixin):
 
         return derived
 
-    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
+    def find_primitive_choice(self, value: Any, is_tokens: bool) ->Optional[
+        'XmlVar']:
         """Match and return a choice field that matches the given primitive value.
 
         Args:
@@ -321,19 +322,16 @@ class XmlVar(MetaMixin):
         Returns:
             The choice xml var instance or None if there are no matches.
         """
-        tp = type(value) if not is_tokens else type(value[0])
         for element in self.elements.values():
-            if (element.any_type or element.clazz) or element.tokens != is_tokens:
+            if element.tokens != is_tokens:
                 continue
 
-            if tp in element.types:
-                return element
+            if element.clazz:
+                continue
 
-            if is_tokens and all(converter.test(val, element.types) for val in value):
-                return element
-
-            if converter.test(value, element.types):
-                return element
+            for tp in element.types:
+                if converter.test(value, tp):
+                    return element
 
         return None
 
