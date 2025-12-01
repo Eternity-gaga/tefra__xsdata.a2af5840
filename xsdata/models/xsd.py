@@ -140,7 +140,7 @@ class AnyAttribute(AnnotationBase):
         return True
 
     @property
-    def raw_namespace(self) -> Optional[str]:
+    def raw_namespace(self) ->Optional[str]:
         """The element explicit namespace."""
         return self.namespace
 
