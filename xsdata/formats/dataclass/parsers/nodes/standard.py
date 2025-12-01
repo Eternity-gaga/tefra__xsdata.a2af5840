@@ -71,6 +71,7 @@ class StandardNode(XmlNode):
         objects.append((qname, obj))
         return True
 
-    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
+    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int
+        ) -> XmlNode:
         """Raise an exception if there is a child element inside this node."""
-        raise XmlContextError("StandardNode node doesn't support child nodes!")
+        raise XmlContextError(f"Standard type node can't have child elements: {qname}")
