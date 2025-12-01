@@ -228,13 +228,6 @@ class ResourceTransformer:
             self.convert_schema(schema)
 
     def process_xml_documents(self, uris: List[str]):
-        """Process a list of xml resources.
-
-        Args:
-            uris: A list of xml URI strings to process
-        """
-        classes = []
-        parser = TreeParser()
         location = os.path.dirname(uris[0]) if uris else ""
         for uri in uris:
             input_stream = self.load_resource(uri)
@@ -242,8 +235,15 @@ class ResourceTransformer:
                 logger.info("Parsing document %s", uri)
                 any_element: AnyElement = parser.from_bytes(input_stream)
                 classes.extend(ElementMapper.map(any_element, location))
+        parser = TreeParser()
 
         self.classes.extend(ClassUtils.reduce_classes(classes))
+        """Process a list of xml resources.
+
+        Args:
+            uris: A list of xml URI strings to process
+        """
+        classes = []
 
     def process_json_documents(self, uris: List[str]):
         """Process a list of json resources.
