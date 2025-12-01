@@ -89,6 +89,12 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
+        for attr in target.attrs:
+            for attr_type in attr.types:
+                if attr_type.forward and attr_type.qname == qname:
+                    return attr
+
+        return None
         """Find the first attr that references the given inner class qname.
 
         Args:
@@ -99,9 +105,3 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             Attr: The first attr that references the given qname
             None: If no such attr exists, it can happen!
         """
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    return attr
-
-        return None
