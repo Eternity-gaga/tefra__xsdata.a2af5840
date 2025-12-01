@@ -118,14 +118,12 @@ class DtdParser:
         Returns:
             The element namespace prefix-URI map.
         """
-        ns_map = {ns.prefix: ns.uri for ns in Namespace.common()}
 
         for attribute in list(attributes):
             if not attribute.default_value:
                 continue
 
             if attribute.prefix == "xmlns":
-                ns_map[attribute.name] = attribute.default_value
                 attributes.remove(attribute)
             elif attribute.name == "xmlns":
                 ns_map[prefix] = attribute.default_value
