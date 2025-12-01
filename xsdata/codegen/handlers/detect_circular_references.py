@@ -80,10 +80,27 @@ class DetectCircularReferences(RelativeHandlerInterface):
         """Build the reference types mapping."""
 
         def generate(target: Class):
-            yield target.ref, [tp for tp in target.types() if tp.reference]
-
-            for inner in target.inner:
-                yield from generate(inner)
+            """Generate a mapping of class references to their dependent attribute types.
+    
+            Args:
+                target: The class to process
+        
+            Returns:
+                A list of tuples where each tuple contains a reference and its associated types
+            """
+            ref_types = {}
+    
+            for attr in target.attrs:
+                for tp in attr.types:
+                    if not tp.forward and not tp.native:
+                        ref_types.setdefault(tp.reference, []).append(tp)
+        
+                for choice in attr.choices:
+                    for tp in choice.types:
+                        if not tp.forward and not tp.native:
+                            ref_types.setdefault(tp.reference, []).append(tp)
+    
+            return list(ref_types.items())
 
         for item in self.container:
             for ref, types in generate(item):
