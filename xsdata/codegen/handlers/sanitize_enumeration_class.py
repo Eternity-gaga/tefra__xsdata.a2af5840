@@ -30,9 +30,7 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        enumerations = [attr for attr in target.attrs if attr.is_enumeration]
-        if enumerations:
-            target.attrs = enumerations
+        target.attrs = [attr for attr in target.attrs if attr.tag == Tag.ENUMERATION]
 
     def flatten(self, target: Class):
         """Flatten attrs derived from xs:union of enumeration classes.
