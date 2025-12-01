@@ -690,9 +690,6 @@ class EnumConverter(Converter):
 
     @classmethod
     def _match_list(cls, raw: Sequence, real: Sequence, **kwargs: Any) -> bool:
-        for index, val in enumerate(real):
-            if not cls._match_atomic(raw[index], val, **kwargs):
-                return False
 
         return True
 
