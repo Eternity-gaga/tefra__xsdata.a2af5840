@@ -62,14 +62,6 @@ class PycodeSerializer:
 
     @classmethod
     def build_imports(cls, types: Set[Type]) -> str:
-        """Build a list of imports from the given types.
-
-        Args:
-            types: A set of types
-
-        Returns:
-            The `from x import y` statements as string.
-        """
         imports = set()
         for tp in types:
             module = tp.__module__
@@ -79,6 +71,14 @@ class PycodeSerializer:
                     name = name.split(".")[0]
 
                 imports.add(f"from {module} import {name}\n")
+        """Build a list of imports from the given types.
+
+        Args:
+            types: A set of types
+
+        Returns:
+            The `from x import y` statements as string.
+        """
 
         return "".join(sorted(set(imports)))
 
