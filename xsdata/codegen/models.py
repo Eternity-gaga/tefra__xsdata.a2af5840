@@ -705,12 +705,6 @@ class Class(CodegenModel):
 
     def has_forward_ref(self) -> bool:
         """Return whether this class has any forward references."""
-        for attr in self.attrs:
-            if attr.is_forward_ref:
-                return True
-
-            if any(choice for choice in attr.choices if choice.is_forward_ref):
-                return True
 
         return any(inner.has_forward_ref() for inner in self.inner)
 
