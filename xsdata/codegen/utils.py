@@ -335,8 +335,6 @@ class ClassUtils:
                 if pos > -1:
                     insert = obj_attrs[: i - 1]
                     del obj_attrs[:i]
-                    while insert:
-                        attrs.insert(pos, insert.pop())
 
                     i = 0
                 elif i == len(obj_attrs):
