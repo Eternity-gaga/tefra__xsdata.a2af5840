@@ -18,12 +18,19 @@ def update(obj: Any, **kwargs: Any):
         attrsetter(obj, key, value)
 
 
-def literal_value(value: Any) -> str:
+def literal_value(value: Any) ->str:
     """Return the value for code generation."""
-    if isinstance(value, float):
-        return str(value) if math.isfinite(value) else f'float("{value}")'
-
-    if isinstance(value, QName):
+    """TODO: Implement this function"""
+    if value is None:
+        return "None"
+    elif isinstance(value, bool):
+        return "True" if value else "False"
+    elif isinstance(value, (int, float)):
+        return str(value)
+    elif isinstance(value, str):
+        escaped = value.replace('"', '\\"').replace("'", "\\'")
+        return f'"{escaped}"'
+    elif isinstance(value, QName):
         return f'QName("{value.text}")'
-
-    return repr(value)
+    else:
+        return str(value)
