@@ -118,38 +118,6 @@ class ResourceTransformer:
         self.processed: List[str] = []
         self.preloaded: Dict = {}
 
-    def process(self, uris: List[str], cache: bool = False):
-        """Process a list of resolved URI strings.
-
-        Args:
-            uris: A list of absolute URI strings to process
-            cache: Specifies whether to catch the initial parsed classes
-        """
-        cache_file = self.get_cache_file(uris) if cache else None
-        if cache_file and cache_file.exists():
-            logger.info(f"Loading from cache {cache_file}")
-
-            self.classes = pickle.loads(cache_file.read_bytes())
-        else:
-            self.process_sources(uris)
-
-        if cache_file and not cache_file.exists():
-            cache_file.write_bytes(pickle.dumps(self.classes))
-
-        try:
-            self.process_classes()
-        except ModuleNotFoundError:
-            logger.warning("Module not found on imports validation, please report it.")
-        except (CircularDependencyError, ImportError):
-            raise CodegenError(
-                "Circular Dependencies Found",
-                help="Try a different structure style and/or enable unnest classes. "
-                "Cleanup previously generated packages and modules.",
-            )
-
-        for name, times in stopwatches.items():
-            logger.debug(f"{name} - {sum(times) / 1e9}s")
-
     def process_sources(self, uris: List[str]):
         """Process a list of resolved URI strings.
 
@@ -169,24 +137,6 @@ class ResourceTransformer:
         self.process_dtds(sources[TYPE_DTD])
         self.process_xml_documents(sources[TYPE_XML])
         self.process_json_documents(sources[TYPE_JSON])
-
-    def process_definitions(self, uris: List[str]):
-        """Process a list of wsdl resources.
-
-        Args:
-            uris: A list of wsdl URI strings to process
-        """
-        definitions = None
-        for uri in uris:
-            services = self.parse_definitions(uri, namespace=None)
-            if definitions is None:
-                definitions = services
-            elif services:
-                definitions.merge(services)
-
-        if definitions is not None:
-            collections.apply(definitions.schemas, self.convert_schema)
-            self.convert_definitions(definitions)
 
     def process_schemas(self, uris: List[str]):
         """Process a list of xsd resources.
@@ -270,27 +220,6 @@ class ResourceTransformer:
                     logger.warning("JSON load failed for file: %s", uri, exc_info=exc)
 
         self.classes.extend(ClassUtils.reduce_classes(classes))
-
-    def process_classes(self):
-        """Process the generated classes and write or print the output."""
-        class_num, inner_num = self.count_classes(self.classes)
-        if class_num:
-            logger.info(
-                "Analyzer input: %d main and %d inner classes", class_num, inner_num
-            )
-
-            classes = self.analyze_classes(self.classes)
-            class_num, inner_num = self.count_classes(classes)
-            logger.info(
-                "Analyzer output: %d main and %d inner classes", class_num, inner_num
-            )
-
-            writer = CodeWriter.from_config(self.config)
-            with stopwatch(CodeWriter.__name__):
-                if self.print:
-                    writer.print(classes)
-                else:
-                    writer.write(classes)
 
     def convert_schema(self, schema: Schema):
         """Convert a schema instance to codegen classes.
