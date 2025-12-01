@@ -77,21 +77,6 @@ class Filters:
         self.extensions: Dict[ExtensionType, List[GeneratorExtension]] = defaultdict(
             list
         )
-        for ext in config.extensions.extension:
-            self.extensions[ext.type].append(ext)
-
-            is_annotation = ext.type is ExtensionType.DECORATOR
-            patterns = self.import_patterns[ext.module_path][ext.func_name]
-
-            if is_annotation:
-                patterns.add(f"@{ext.func_name}")
-            else:
-                patterns.update(
-                    [
-                        f"({ext.func_name}",
-                        f" {ext.func_name})",
-                    ]
-                )
 
         self.class_case: Callable = config.conventions.class_name.case
         self.field_case: Callable = config.conventions.field_name.case
@@ -113,8 +98,7 @@ class Filters:
 
         # Build things
         for module, imports in self.build_import_patterns().items():
-            for imp, patterns in imports.items():
-                self.import_patterns[module][imp].update(patterns)
+            pass
 
         self.default_class_annotation = self.build_class_annotation(self.format)
 
