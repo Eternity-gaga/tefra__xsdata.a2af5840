@@ -239,41 +239,36 @@ class List(AnnotationBase):
 @dataclass
 class Union(AnnotationBase):
     """XSD Union model representation."""
-
-    member_types: Optional[str] = attribute(name="memberTypes")
-    simple_types: Array[SimpleType] = array_element(name="simpleType")
+    member_types: Optional[str] = attribute(name='memberTypes')
+    simple_types: Array[SimpleType] = array_element(name='simpleType')
 
     @property
-    def bases(self) -> Iterator[str]:
+    def bases(self) ->Iterator[str]:
         """Return an iterator of all the base types."""
         if self.member_types:
             yield from self.member_types.split()
+        
+        for simple_type in self.simple_types:
+            yield from simple_type.attr_types
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
         """Specify it is qualified to be a class property."""
         return True
 
     @property
-    def real_name(self) -> str:
+    def real_name(self) ->str:
         """Return the real name for this element."""
         return DEFAULT_ATTR_NAME
 
     @property
-    def attr_types(self) -> Iterator[str]:
+    def attr_types(self) ->Iterator[str]:
         """Return the attr types for this element."""
-        for simple_type in self.simple_types:
-            yield from simple_type.attr_types
+        yield from self.bases
 
-        if self.member_types:
-            yield from self.member_types.split()
-
-    def get_restrictions(self) -> Dict[str, Anything]:
+    def get_restrictions(self) ->Dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
-        restrictions = {}
-        for simple_type in self.simple_types:
-            restrictions.update(simple_type.get_restrictions())
-        return restrictions
+        return {}
 
 
 @dataclass
