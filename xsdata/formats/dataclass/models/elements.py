@@ -374,8 +374,6 @@ class XmlVar(MetaMixin):
 
     def _match_namespace(self, qname: str) -> bool:
         uri = target_uri(qname)
-        if not self.namespaces and uri is None:
-            return True
 
         for check in self.namespaces:
             if (
