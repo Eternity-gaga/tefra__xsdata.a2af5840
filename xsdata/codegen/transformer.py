@@ -322,7 +322,7 @@ class ResourceTransformer:
 
         return classes
 
-    def parse_schema(self, uri: str, namespace: Optional[str]) -> Optional[Schema]:
+    def parse_schema(self, uri: str, namespace: Optional[str]) ->Optional[Schema]:
         """Parse the given URI and return the schema instance.
 
         Args:
@@ -333,9 +333,9 @@ class ResourceTransformer:
         if input_stream is None:
             return None
 
-        logger.info("Parsing schema %s", uri)
         parser = SchemaParser(target_namespace=namespace, location=uri)
-        return parser.from_bytes(input_stream, Schema)
+        schema = parser.from_bytes(input_stream, Schema)
+        return schema
 
     def parse_definitions(
         self,
