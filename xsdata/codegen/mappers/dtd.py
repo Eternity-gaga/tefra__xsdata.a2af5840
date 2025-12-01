@@ -21,7 +21,7 @@ class DtdMapper:
     """Maps a Dtd instance to a list of class instances."""
 
     @classmethod
-    def map(cls, dtd: Dtd) -> Iterator[Class]:
+    def map(cls, dtd: Dtd) ->Iterator[Class]:
         """Map the given Dtd instance to a list of classes.
 
         Args:
@@ -30,7 +30,7 @@ class DtdMapper:
         Yields:
             An iterator of mapped classes.
         """
-        for element in dtd.elements:
+        for element in dtd.elements.values():
             yield cls.build_class(element, dtd.location)
 
     @classmethod
