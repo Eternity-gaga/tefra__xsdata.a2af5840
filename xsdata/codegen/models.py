@@ -311,20 +311,6 @@ class Attr(CodegenModel):
             self.name = "_".join(unicodedata.name(char) for char in self.name)
 
     @property
-    def key(self) -> str:
-        """Generate a key for this attr.
-
-        Concatenate the tag/namespace/local_name.
-        This key is used to find duplicates, it's not
-        supposed to be unique.
-
-        Returns:
-            The unique key for this attr.
-
-        """
-        return f"{self.tag}.{self.namespace}.{self.local_name}"
-
-    @property
     def qname(self) -> str:
         """Return the fully qualified name of the attr."""
         return namespaces.build_qname(self.namespace, self.local_name)
@@ -375,16 +361,6 @@ class Attr(CodegenModel):
         return self.restrictions.is_list
 
     @property
-    def is_prohibited(self) -> bool:
-        """Return whether this attr is prohibited."""
-        return self.restrictions.is_prohibited
-
-    @property
-    def is_nameless(self) -> bool:
-        """Return whether this attr is a real xml node."""
-        return self.tag not in (Tag.ATTRIBUTE, Tag.ELEMENT)
-
-    @property
     def is_nillable(self) -> bool:
         """Return whether this attr supports nil values."""
         return self.restrictions.nillable is True
@@ -405,11 +381,6 @@ class Attr(CodegenModel):
         return self.namespace == Namespace.XSI.uri and self.name == "type"
 
     @property
-    def is_tokens(self) -> bool:
-        """Return whether this attr supports token values."""
-        return self.restrictions.tokens is True
-
-    @property
     def is_wildcard(self) -> bool:
         """Return whether this attr supports any content."""
         return self.tag in (Tag.ANY_ATTRIBUTE, Tag.ANY)
@@ -423,13 +394,6 @@ class Attr(CodegenModel):
     def native_types(self) -> List[Type]:
         """Return a list of all the builtin data types."""
         return list(set(self.get_native_types()))
-
-    @property
-    def user_types(self) -> Iterator[AttrType]:
-        """Yield an iterator of all the user defined types."""
-        for tp in self.types:
-            if not tp.native:
-                yield tp
 
     @property
     def slug(self) -> str:
