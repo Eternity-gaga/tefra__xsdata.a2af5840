@@ -156,20 +156,10 @@ class SchemaParser(UserXmlParser):
         Args:
             obj: The xsd complex type instance
         """
-        if not isinstance(obj, xsd.ComplexType):
-            return
 
         if obj.default_attributes_apply and self.default_attributes:
             attribute_group = xsd.AttributeGroup(ref=self.default_attributes)
             obj.attribute_groups.insert(0, attribute_group)
-
-        if (
-            obj.simple_content
-            or obj.complex_content
-            or obj.open_content
-            or not self.default_open_content
-        ):
-            return
 
         if self.default_open_content.applies_to_empty or self.has_elements(obj):
             obj.open_content = self.default_open_content
