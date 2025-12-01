@@ -269,22 +269,6 @@ class DataclassGenerator(AbstractGenerator):
                 "--exit-zero",
             ],
         ]
-        try:
-            src_code_encoded = src_code.encode()
-            for command in commands:
-                result = subprocess.run(
-                    command,
-                    input=src_code_encoded,
-                    capture_output=True,
-                    check=True,
-                )
-                src_code_encoded = result.stdout
-
-            return src_code_encoded.decode()
-        except subprocess.CalledProcessError as e:
-            details = e.stderr.decode().replace("error: ", "").strip()
-            source = self.code_excerpt(details, src_code_encoded.decode())
-            raise CodegenError("Ruff failed", details=details, source=source)
 
     @classmethod
     def code_excerpt(cls, details: str, src_code: str) -> str:
