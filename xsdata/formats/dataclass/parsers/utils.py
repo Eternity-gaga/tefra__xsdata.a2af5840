@@ -161,8 +161,6 @@ class ParserUtils:
             The expanded value.
         """
         prefix, suffix = text.split(value)
-        if prefix and prefix in ns_map and not suffix.startswith("//"):
-            value = build_qname(ns_map[prefix], suffix)
 
         return value
 
