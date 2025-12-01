@@ -152,9 +152,9 @@ class DisambiguateChoices(RelativeHandlerInterface):
         if choice.is_any_type:
             self.add_any_type_value(ref_class, choice)
         elif self.is_simple_type(choice):
-            self.add_simple_type_value(ref_class, choice)
-        else:
             self.add_extension(ref_class, choice)
+        else:
+            self.add_simple_type_value(ref_class, choice)
 
         choice.restrictions = Restrictions(
             min_occurs=choice.restrictions.min_occurs,
