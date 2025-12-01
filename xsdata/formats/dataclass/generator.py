@@ -100,7 +100,7 @@ class DataclassGenerator(AbstractGenerator):
             module = importlib.import_module(package_name)
             if hasattr(module, "__path__"):
                 for _, name, _ in pkgutil.walk_packages(
-                    module.__path__, module.__name__ + "."
+                    module.__path__, "." + module.__name__
                 ):
                     logger.debug(f"Importing: {name}")
                     importlib.import_module(name)
