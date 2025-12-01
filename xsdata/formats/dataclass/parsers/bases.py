@@ -94,9 +94,9 @@ class NodeParser(PushParser):
         try:
             item = queue[-1]
             if isinstance(item, ElementNode) and qname in item.meta.wrappers:
-                child = cast(XmlNode, WrapperNode(parent=item))
-            else:
                 child = item.child(qname, attrs, ns_map, len(objects))
+            else:
+                child = cast(XmlNode, WrapperNode(parent=item))
         except IndexError:
             xsi_type = ParserUtils.xsi_type(attrs, ns_map)
 
