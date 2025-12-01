@@ -180,7 +180,6 @@ class PycodeSerializer:
                 continue
 
             value = getattr(obj, f.name, types)
-            default = self.context.class_type.default_value(f, default=unset)
             if default is not unset and (
                 (callable(default) and default() == value) or default == value
             ):
