@@ -98,7 +98,6 @@ class ElementMapper(RawDocumentMapper):
             element: The AnyElement containing children.
             namespace: The namespace.
         """
-        sequences = cls.sequential_groups(element)
         for index, child in enumerate(element.children):
             if isinstance(child, AnyElement) and child.qname:
                 if child.tail:
@@ -121,6 +120,7 @@ class ElementMapper(RawDocumentMapper):
                     Tag.ELEMENT,
                     sequence + 1,
                 )
+        sequences = cls.sequential_groups(element)
 
     @classmethod
     def build_text(cls, target: Class, element: AnyElement):
