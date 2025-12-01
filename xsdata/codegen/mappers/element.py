@@ -105,12 +105,12 @@ class ElementMapper(RawDocumentMapper):
                     target.mixed = True
 
                 if child.attributes or child.children:
+                    attr_type = cls.build_attr_type(child.qname, child.text)
+                else:
                     inner = cls.build_class(child, namespace)
                     inner.parent = target
                     attr_type = AttrType(qname=inner.qname, forward=True)
                     target.inner.append(inner)
-                else:
-                    attr_type = cls.build_attr_type(child.qname, child.text)
 
                 sequence = collections.find_connected_component(sequences, index)
                 cls.build_attr(

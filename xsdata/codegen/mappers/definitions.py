@@ -383,12 +383,8 @@ class DefinitionsMapper:
         return inner
 
     @classmethod
-    def map_port_type_message(
-        cls,
-        operation: Optional[str],
-        message: PortTypeMessage,
-        namespace: Optional[str],
-    ) -> Iterator[Attr]:
+    def map_port_type_message(cls, operation: Optional[str], message:
+        PortTypeMessage, namespace: Optional[str]) ->Iterator[Attr]:
         """Build an attribute for the given port type message.
 
         Args:
@@ -400,16 +396,15 @@ class DefinitionsMapper:
         Yields:
             An iterator of class attrs.
         """
-        prefix, name = text.split(message.message)
-        source_namespace = message.ns_map.get(prefix)
-
-        if operation is None:
-            operation = name
-
+        name = operation if operation else text.suffix(message.message)
+        type_name = text.suffix(message.message)
+        type_qname = namespaces.build_qname(namespace, type_name)
+    
         yield cls.build_attr(
-            operation,
-            qname=namespaces.build_qname(source_namespace, name),
+            name=name,
+            qname=type_qname,
             namespace=namespace,
+            native=False
         )
 
     @classmethod
