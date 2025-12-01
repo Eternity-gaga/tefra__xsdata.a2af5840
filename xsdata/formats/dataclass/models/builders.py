@@ -250,11 +250,11 @@ class XmlMetaBuilder:
         qname = build_qname(namespace, local_name)
 
         if self.is_inner_class(clazz) or not global_type:
-            target_qname = None
-        else:
             module = sys.modules[clazz.__module__]
             target_namespace = self.target_namespace(module, meta)
             target_qname = build_qname(target_namespace, local_name)
+        else:
+            target_qname = None
 
         return ClassMeta(
             element_name_generator,
