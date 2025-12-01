@@ -74,6 +74,11 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def update_types(cls, attr: Attr, search: str, source: Class):
+        for attr_type in attr.types:
+            if attr_type.qname == search and attr_type.forward:
+                attr_type.qname = source.qname
+                attr_type.reference = source.ref
+                attr_type.forward = False
         """Update the references from an inner to a global class.
 
         Args:
@@ -81,11 +86,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             search: The current inner class qname
             source: The new global class qname
         """
-        for attr_type in attr.types:
-            if attr_type.qname == search and attr_type.forward:
-                attr_type.qname = source.qname
-                attr_type.reference = source.ref
-                attr_type.forward = False
 
     @classmethod
     def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
