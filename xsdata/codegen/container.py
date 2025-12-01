@@ -61,57 +61,6 @@ class ClassContainer(ContainerInterface):
 
     __slots__ = ("processors", "step")
 
-    def __init__(self, config: GeneratorConfig):
-        """Initialize the container and all the class processors.
-
-        The order of the steps and the processors is the secret
-        recipe of the xsdata code generator.
-
-        Args:
-            config: The generator configuration instance
-        """
-        super().__init__(config)
-        self.step: int = 0
-        self.processors: Dict[int, List] = {
-            Steps.UNGROUP: [
-                FlattenAttributeGroups(self),
-            ],
-            Steps.FLATTEN: [
-                CalculateAttributePaths(),
-                FlattenClassExtensions(self),
-                SanitizeEnumerationClass(self),
-                UpdateAttributesEffectiveChoice(),
-                UnnestInnerClasses(self),
-                AddAttributeSubstitutions(self),
-                ProcessAttributeTypes(self),
-                MergeAttributes(),
-                ProcessMixedContentClass(),
-            ],
-            Steps.SANITIZE: [
-                ResetAttributeSequences(),
-                RenameDuplicateAttributes(),
-                SanitizeAttributesDefaultValue(self),
-            ],
-            Steps.RESOLVE: [
-                ValidateAttributesOverrides(self),
-            ],
-            Steps.CLEANUP: [
-                VacuumInnerClasses(),
-            ],
-            Steps.FINALIZE: [
-                DetectCircularReferences(self),
-                CreateCompoundFields(self),
-                CreateWrapperFields(self),
-                DisambiguateChoices(self),
-                ResetAttributeSequenceNumbers(self),
-            ],
-        }
-
-    def __iter__(self) -> Iterator[Class]:
-        """Yield an iterator for the class map values."""
-        for items in list(self.data.values()):
-            yield from items
-
     def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
         """Find class that matches the given qualified name and condition callable.
 
@@ -190,17 +139,6 @@ class ClassContainer(ContainerInterface):
         with stopwatch("ClassValidator"):
             ClassValidator(self).process()
 
-    def process_classes(self, step: int):
-        """Run the given step processors for all classes.
-
-        Args:
-            step: The step reference number
-        """
-        self.step = step
-        for obj in self:
-            if obj.status < step:
-                self.process_class(obj, step)
-
     def process_class(self, target: Class, step: int):
         """Run the step processors for the given class.
 
@@ -220,18 +158,6 @@ class ClassContainer(ContainerInterface):
                 self.process_class(inner, step)
 
         target.status = Status(step + 1)
-
-    def designate_classes(self):
-        """Designate the final class names, packages and modules."""
-        designators = [
-            RenameDuplicateClasses(self),
-            ValidateReferences(self),
-            DesignateClassPackages(self),
-        ]
-
-        for designator in designators:
-            with stopwatch(designator.__class__.__name__):
-                designator.run()
 
     def filter_classes(self):
         """Filter the classes to be generated."""
