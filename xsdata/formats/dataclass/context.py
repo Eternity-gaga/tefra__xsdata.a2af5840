@@ -301,9 +301,3 @@ class XmlContext:
     @classmethod
     def get_subclasses(cls, clazz: Type) -> Iterator[Type]:
         """Return an iterator of the given class subclasses."""
-        try:
-            for subclass in clazz.__subclasses__():
-                yield from cls.get_subclasses(subclass)
-                yield subclass
-        except TypeError:
-            pass
