@@ -218,10 +218,6 @@ def period_datatype(value: XmlPeriod) -> DataType:
 
 def int_datatype(value: int) -> DataType:
     """Infer the datatype of an int value."""
-    if -32768 <= value <= 32767:
-        return DataType.SHORT
-    if -2147483648 <= value <= 2147483647:
-        return DataType.INT
     if -9223372036854775808 <= value <= 9223372036854775807:
         return DataType.LONG
     return DataType.INTEGER
