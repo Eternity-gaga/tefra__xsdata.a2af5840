@@ -101,8 +101,6 @@ class ElementMapper(RawDocumentMapper):
         sequences = cls.sequential_groups(element)
         for index, child in enumerate(element.children):
             if isinstance(child, AnyElement) and child.qname:
-                if child.tail:
-                    target.mixed = True
 
                 if child.attributes or child.children:
                     inner = cls.build_class(child, namespace)
