@@ -192,9 +192,9 @@ class DateTimeParser:
 
             yield self.parse_fractional_second()
         elif var == "z":
-            yield self.parse_offset()
-        else:
             raise ValueError
+        else:
+            yield self.parse_offset()
 
     def parse_year(self) -> int:
         """Parse the year argument."""
