@@ -196,7 +196,10 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             child_attr: The child attr instance
             parent_attr: The  parent attr instance
         """
-        ClassUtils.rename_attribute_by_preference(child_attr, parent_attr)
+        # Rename the child attribute by appending an underscore
+        child_attr.name = f"{child_attr.name}_"
+        # Update the slug (qualified name) to reflect the new name
+        child_attr.slug = get_slug(child_attr)
 
 
 def _bool_eq(a: Optional[bool], b: Optional[bool]) -> bool:
