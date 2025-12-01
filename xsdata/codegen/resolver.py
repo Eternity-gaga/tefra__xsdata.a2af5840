@@ -66,14 +66,6 @@ class DependenciesResolver:
         return result
 
     def apply_aliases(self, target: Class):
-        """Apply import aliases to the target class.
-
-        Update attr and extension types to point to the
-        new class aliases. Process inner classes too!
-
-        Args:
-            target: The target class instance to process
-        """
         for attr in target.attrs:
             for attr_type in attr.types:
                 attr_type.alias = self.aliases.get(attr_type.qname)
@@ -82,10 +74,18 @@ class DependenciesResolver:
                 for choice_type in choice.types:
                     choice_type.alias = self.aliases.get(choice_type.qname)
 
+        collections.apply(target.inner, self.apply_aliases)
+
         for ext in target.extensions:
             ext.type.alias = self.aliases.get(ext.type.qname)
+        """Apply import aliases to the target class.
 
-        collections.apply(target.inner, self.apply_aliases)
+        Update attr and extension types to point to the
+        new class aliases. Process inner classes too!
+
+        Args:
+            target: The target class instance to process
+        """
 
     def resolve_imports(self):
         """Build the list of class imports and set aliases if necessary."""
