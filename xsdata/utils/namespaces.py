@@ -106,8 +106,9 @@ def target_uri(qname: str) -> Optional[str]:
     return split_qname(qname)[0]
 
 
-def local_name(qname: str) -> str:
+def local_name(qname: str) ->str:
     """Return the local name of the qname."""
+    """TODO: Implement this function"""
     return split_qname(qname)[1]
 
 
