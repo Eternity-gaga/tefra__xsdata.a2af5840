@@ -45,15 +45,8 @@ class SchemaParser(UserXmlParser):
         default=None, init=False
     )
 
-    def start(
-        self,
-        clazz: Optional[Type[T]],
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        attrs: Dict,
-        ns_map: Dict,
-    ):
+    def start(self, clazz: Optional[Type[T]], queue: List[XmlNode], objects:
+        List[Parsed], qname: str, attrs: Dict, ns_map: Dict):
         """Build and queue the XmlNode for the starting element.
 
         Override to set the current element index and append it in
