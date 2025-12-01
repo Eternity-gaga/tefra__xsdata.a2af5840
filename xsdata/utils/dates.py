@@ -59,23 +59,17 @@ def format_time(hour: int, minute: int, second: int, fractional_second: int) -> 
     return f"{hour:02d}:{minute:02d}:{second:02d}.{milli:03d}"
 
 
-def format_offset(offset: Optional[int]) -> str:
+def format_offset(offset: Optional[int]) ->str:
     """Return a xml formatted time offset."""
     if offset is None:
         return ""
-
     if offset == 0:
         return "Z"
-
-    if offset < 0:
-        sign = "-"
-        offset = -offset
-    else:
-        sign = "+"
-
-    hh, mm = divmod(offset, 60)
-
-    return f"{sign}{hh:02d}:{mm:02d}"
+    
+    sign = "-" if offset < 0 else "+"
+    abs_offset = abs(offset)
+    hours, minutes = divmod(abs_offset, 60)
+    return f"{sign}{hours:02d}:{minutes:02d}"
 
 
 # Copied from calendar.monthlen for some reason it's not exported
