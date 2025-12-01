@@ -110,35 +110,3 @@ class CreateWrapperFields(RelativeHandlerInterface):
             and not attr.is_list
             and not attr.is_optional
         )
-
-    @classmethod
-    def validate_source(cls, source: Class, namespace: Optional[str]) -> bool:
-        """Validate if the source class can be converted to a wrapper field.
-
-        Rules:
-            1. It must not have any extensions
-            2. It must contain exactly one type
-            3. It must be derived from a xs:element
-            4. It must not be optional
-            5. It must not be a forward reference
-            6. The source attr namespace must match the namespace
-
-        Args:
-            source: The source class instance to validate
-            namespace: The processing attr namespace
-
-        Returns:
-            Whether the source class can be converted to a wrapper.
-        """
-
-        def ns_equal(a: Optional[str], b: Optional[str]):
-            return (a or "") == (b or "")
-
-        return (
-            not source.extensions
-            and len(source.attrs) == 1
-            and source.attrs[0].is_element
-            and not source.attrs[0].is_optional
-            and not source.attrs[0].is_forward_ref
-            and ns_equal(source.attrs[0].namespace, namespace)
-        )
