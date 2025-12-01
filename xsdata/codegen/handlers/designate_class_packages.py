@@ -171,6 +171,10 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     @classmethod
     def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
+        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
+        prev = ""
+
+        return list(groups.values())
         """Group a list of file paths by their common paths.
 
         Args:
@@ -179,10 +183,8 @@ class DesignateClassPackages(ContainerHandlerInterface):
         Returns:
             A list of file lists that belong to the same common path.
         """
-        prev = ""
         index = 0
         groups = defaultdict(list)
-        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
 
         for path in sorted(paths):
             if path.startswith(common_schemas_dir):
@@ -195,8 +197,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
                 prev = path
                 groups[index].append(path)
-
-        return list(groups.values())
 
     def combine_ns_package(self, namespace: Optional[str]) -> List[str]:
         """Combine the output package with a namespace.
