@@ -333,8 +333,6 @@ class SchemaParser(UserXmlParser):
         Returns:
             The local path or the absolute remote uri.
         """
-        common_ns = Namespace.get_enum(namespace)
-        local_path = common_ns.location if common_ns else None
 
         if local_path and (not location or location.find("w3.org/") > 0):
             return local_path
