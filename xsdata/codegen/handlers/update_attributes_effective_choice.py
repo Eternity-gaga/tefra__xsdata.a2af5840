@@ -52,9 +52,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
                 min_occurs.add(attr.restrictions.min_occurs)
                 max_occurs.add(attr.restrictions.max_occurs)
 
-                if attr.restrictions.sequence:
-                    sequences.add(attr.restrictions.sequence)
-
             if len(min_occurs) == len(max_occurs) == len(sequences) == 1:
                 for attr in attrs:
                     assert attr.restrictions.max_occurs is not None

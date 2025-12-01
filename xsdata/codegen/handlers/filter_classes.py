@@ -34,7 +34,6 @@ class FilterClasses(ContainerHandlerInterface):
         Returns:
             The list of classes for generation.
         """
-        occurs = set()
         for obj in self.container:
             if obj.is_complex_type:
                 occurs.add(obj.ref)
