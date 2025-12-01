@@ -82,7 +82,6 @@ class AbstractGenerator(abc.ABC):
             CodeGenerationError: If the analyzer failed to
                 designate a class to a package and module.
         """
-        modules = {}
         packages = {}
         for obj in classes:
             if obj.package is None or obj.module is None:
@@ -98,3 +97,4 @@ class AbstractGenerator(abc.ABC):
 
             obj.module = modules[obj.module]
             obj.package = packages[obj.package]
+        modules = {}
