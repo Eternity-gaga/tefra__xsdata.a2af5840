@@ -159,14 +159,20 @@ class ElementBase:
         """Return the restrictions dictionary of this element."""
         return {}
 
-    def children(self, condition: Callable = return_true) -> Iterator["ElementBase"]:
+    def children(self, condition: Callable=return_true) ->Iterator['ElementBase']:
         """Yield the children recursively that match the given condition."""
-        for f in fields(self):
-            value = getattr(self, f.name)
-            if isinstance(value, list) and value and isinstance(value[0], ElementBase):
-                yield from (val for val in value if condition(val))
-            elif isinstance(value, ElementBase) and condition(value):
-                yield value
+        for field_info in fields(self):
+            value = getattr(self, field_info.name)
+            if isinstance(value, ElementBase):
+                if condition(value):
+                    yield value
+                yield from value.children(condition)
+            elif isinstance(value, list):
+                for item in value:
+                    if isinstance(item, ElementBase):
+                        if condition(item):
+                            yield item
+                        yield from item.children(condition)
 
 
 def text_node(**kwargs: Any) -> Any:
