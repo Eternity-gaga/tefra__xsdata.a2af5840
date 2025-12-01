@@ -39,7 +39,7 @@ class ClassType(abc.ABC):
         return {field.name for field in self.get_fields(self.any_element)}
 
     @property
-    def derived_keys(self) -> Set[str]:
+    def derived_keys(self) ->Set[str]:
         """Return the field names of the DerivedElement class."""
         return {field.name for field in self.get_fields(self.derived_element)}
 
