@@ -18,11 +18,12 @@ class CreateWrapperFields(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        if not self.container.config.output.wrapper_fields:
-            return
 
-        wrapped = False
-        wrapped_inner = False
+        if wrapped:
+            ClassUtils.rename_duplicate_attributes(target)
+
+            if inner:
+                ClassUtils.clean_inner_classes(target)
         for attr in target.attrs:
             if not self.validate_attr(attr):
                 continue
@@ -34,12 +35,11 @@ class CreateWrapperFields(RelativeHandlerInterface):
             self.wrap_field(source, attr, inner)
             wrapped = True
             wrapped_inner = wrapped_inner or inner
+        wrapped_inner = False
+        if not self.container.config.output.wrapper_fields:
+            return
 
-        if wrapped:
-            ClassUtils.rename_duplicate_attributes(target)
-
-            if inner:
-                ClassUtils.clean_inner_classes(target)
+        wrapped = False
 
     @classmethod
     def wrap_field(cls, source: Attr, attr: Attr, inner: bool):
