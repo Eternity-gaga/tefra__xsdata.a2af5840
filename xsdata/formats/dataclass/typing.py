@@ -122,9 +122,9 @@ def evaluate_attribute(annotation: Any, tokens: bool = False) -> Result:
     if origin in UNION_TYPES:
         types = filter_none_type(args)
     elif origin is None:
-        types = args or (annotation,)
-    else:
         raise TypeError
+    else:
+        types = args or (annotation,)
 
     if any(get_origin(tp) for tp in types):
         raise TypeError
