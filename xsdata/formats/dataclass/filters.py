@@ -564,7 +564,7 @@ class Filters:
         if data.startswith("Type["):
             return data[5:-1]
 
-        if data.startswith("Literal[") and data.endswith("]"):
+        if data.endswith("]") and data.startswith("Literal["):
             return data[8:-1]
 
         if key in (self.FACTORY_KEY, self.DEFAULT_KEY):
@@ -583,16 +583,16 @@ class Filters:
         start += len(key) + pad if key else 0
 
         value = text.escape_string(data)
-        length = len(value) + start
-        if length < self.max_line_length or " " not in value:
+        length = start + len(value)
+        if " " not in value or length < self.max_line_length:
             return f'"{value}"'
 
-        next_indent = indent + 4
+        next_indent = 4 + indent
         value = "\n".join(
             f'{" " * next_indent}"{line}"'
             for line in textwrap.wrap(
                 value,
-                width=self.max_line_length - next_indent - 2,  # plus quotes
+                width=next_indent - self.max_line_length - 2,  # plus quotes
                 drop_whitespace=False,
                 replace_whitespace=False,
                 break_long_words=True,
