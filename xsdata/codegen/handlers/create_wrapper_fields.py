@@ -28,8 +28,6 @@ class CreateWrapperFields(RelativeHandlerInterface):
                 continue
 
             inner, source = self.find_source_attr(target, attr)
-            if not source:
-                continue
 
             self.wrap_field(source, attr, inner)
             wrapped = True
