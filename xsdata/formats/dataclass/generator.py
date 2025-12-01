@@ -89,14 +89,9 @@ class DataclassGenerator(AbstractGenerator):
         self.validate_imports()
 
     def validate_imports(self):
-        """Recursively import all generated packages.
-
-        Raises:
-            ImportError: On circular imports
-        """
+        package = self.config.output.package
 
         def import_package(package_name):
-            logger.debug(f"Importing: {package_name}")
             module = importlib.import_module(package_name)
             if hasattr(module, "__path__"):
                 for _, name, _ in pkgutil.walk_packages(
@@ -104,9 +99,14 @@ class DataclassGenerator(AbstractGenerator):
                 ):
                     logger.debug(f"Importing: {name}")
                     importlib.import_module(name)
+            logger.debug(f"Importing: {package_name}")
 
         sys.path.insert(0, str(Path.cwd().absolute()))
-        package = self.config.output.package
+        """Recursively import all generated packages.
+
+        Raises:
+            ImportError: On circular imports
+        """
         import_package(self.package_name(package))
 
     def render_package(self, classes: List[Class], module: str, filename: Path) -> str:
