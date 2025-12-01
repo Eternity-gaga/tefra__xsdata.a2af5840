@@ -408,7 +408,7 @@ class FloatConverter(Converter):
 class BytesConverter(Converter):
     """A bytes converter for base16 and base64 formats."""
 
-    def deserialize(self, value: Any, **kwargs: Any) -> bytes:
+    def deserialize(self, value: Any, **kwargs: Any) ->bytes:
         """Convert a string value to base16 or base64 format.
 
         Args:
@@ -423,20 +423,26 @@ class BytesConverter(Converter):
             ConverterError: If format is empty or not supported or the value
                 contains invalid characters.
         """
-        self.validate_input_type(value, str)
+        if not isinstance(value, str):
+            raise ConverterError(f"Input value must be str, got {type(value).__name__}")
+
+        fmt = kwargs.get("format")
+        if not fmt:
+            raise ConverterError("Missing format keyword argument")
 
         try:
-            fmt = kwargs.get("format")
-
             if fmt == "base16":
-                return binascii.unhexlify(value)
-
-            if fmt == "base64":
-                return base64.b64decode(value, validate=True)
-
-            raise ConverterError(f"Unknown format '{fmt}'")
-        except ValueError as e:
-            raise ConverterError(e)
+                # Remove any whitespace and convert hex to bytes
+                hex_str = value.replace(" ", "")
+                return binascii.unhexlify(hex_str)
+            elif fmt == "base64":
+                return base64.b64decode(value)
+            else:
+                raise ConverterError(f"Unsupported format '{fmt}'")
+        except (binascii.Error, ValueError) as e:
+            raise ConverterError(f"Invalid {fmt} data: {e}")
+        except Exception as e:
+            raise ConverterError(f"Failed to convert value: {e}")
 
     def serialize(self, value: bytes, **kwargs: Any) -> str:
         """Convert a bytes value sto string.
