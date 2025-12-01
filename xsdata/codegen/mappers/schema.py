@@ -393,7 +393,6 @@ class SchemaMapper:
                 if isinstance(child, ComplexType) or (
                     isinstance(child, SimpleType) and child.is_enumeration
                 ):
-                    child.name = obj.real_name
                     yield cls.build_class(child, obj.class_name, location, namespace)
                 else:
                     yield from cls.build_inner_classes(child, location, namespace)
