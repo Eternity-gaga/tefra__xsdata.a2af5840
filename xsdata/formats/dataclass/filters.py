@@ -570,15 +570,6 @@ class Filters:
         if key in (self.FACTORY_KEY, self.DEFAULT_KEY):
             return data
 
-        if key == "pattern":
-            # escape double quotes because double quotes surround the regex string
-            # in the rendered output
-            value = re.sub(self.UNESCAPED_DBL_QUOTE_REGEX, r'\1\\"', data)
-            return f'r"{value}"'
-
-        if data == "":
-            return '""'
-
         start = indent + 2  # plus quotes
         start += len(key) + pad if key else 0
 
