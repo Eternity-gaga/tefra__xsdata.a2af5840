@@ -309,18 +309,29 @@ class Definitions(ExtensibleElement):
         """Find a port type by name or raise an error."""
         return find_or_die(self.port_types, name, "PortType")
 
-    def merge(self, source: "Definitions"):
+    def merge(self, source: 'Definitions'):
         """Merge the source instance with this instance."""
-        if not self.types:
-            self.types = source.types
-        elif source.types:
-            self.types.schemas.extend(source.types.schemas)
+        if self.target_namespace is None:
+            self.target_namespace = source.target_namespace
 
+        if self.types is None:
+            self.types = source.types
+        elif source.types is not None:
+            self.types.schemas.extend(source.types.schemas)
+            if self.types.documentation is None:
+                self.types.documentation = source.types.documentation
+
+        self.imports.extend(source.imports)
         self.messages.extend(source.messages)
         self.port_types.extend(source.port_types)
         self.bindings.extend(source.bindings)
         self.services.extend(source.services)
         self.extended.extend(source.extended)
+    
+        if self.documentation is None:
+            self.documentation = source.documentation
+        
+        self.ns_map.update(source.ns_map)
 
     def included(self) -> Iterator[Import]:
         """Yield all imports."""
