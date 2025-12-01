@@ -683,8 +683,6 @@ class EnumConverter(Converter):
         if isinstance(real, (tuple, list)) and not hasattr(real, "_fields"):
             if len(real) == length and cls._match_list(values, real, **kwargs):
                 return True
-        elif length == 1 and cls._match_atomic(value, real, **kwargs):
-            return True
 
         return False
 
