@@ -67,7 +67,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             target: The target class instance
             extension: The class extension instance
         """
-        source = self.find_dependency(extension.type)
         if not source:
             logger.warning("Missing extension type: %s", extension.type.name)
             target.extensions.remove(extension)
