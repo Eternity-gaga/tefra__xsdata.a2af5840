@@ -390,9 +390,9 @@ class Attr(CodegenModel):
         return self.restrictions.nillable is True
 
     @property
-    def is_optional(self) -> bool:
+    def is_optional(self) ->bool:
         """Return whether this attr is not required."""
-        return self.restrictions.is_optional
+        return self.restrictions.is_optional or self.is_nillable
 
     @property
     def is_suffix(self) -> bool:
