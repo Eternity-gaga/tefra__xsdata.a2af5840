@@ -290,18 +290,19 @@ class Attribute(AnnotationBase):
     simple_type: Optional[SimpleType] = element(name="simpleType")
     use: Optional[UseType] = attribute(default=UseType.OPTIONAL)
 
-    @property
-    def bases(self) -> Iterator[str]:
-        """Return an iterator of all the base types."""
-        if self.type:
-            yield self.type
-        elif not self.has_children:
-            yield DataType.STRING.prefixed(self.xs_prefix)
+    def get_restrictions(self) -> Dict[str, Anything]:
+        """Return the restrictions dictionary of this element."""
+        if self.use == UseType.REQUIRED:
+            restrictions = {"min_occurs": 1, "max_occurs": 1}
+        elif self.use == UseType.PROHIBITED:
+            restrictions = {"max_occurs": 0, "min_occurs": 0}
+        else:
+            restrictions = {"max_occurs": 1, "min_occurs": 0}
 
-    @property
-    def is_property(self) -> bool:
-        """Specify it is qualified to be a class property."""
-        return True
+        if self.simple_type:
+            restrictions.update(self.simple_type.get_restrictions())
+
+        return restrictions
 
     @property
     def attr_types(self) -> Iterator[str]:
@@ -319,19 +320,18 @@ class Attribute(AnnotationBase):
         datatype = DataType.STRING if self.fixed else DataType.ANY_SIMPLE_TYPE
         return datatype.prefixed(self.xs_prefix)
 
-    def get_restrictions(self) -> Dict[str, Anything]:
-        """Return the restrictions dictionary of this element."""
-        if self.use == UseType.REQUIRED:
-            restrictions = {"min_occurs": 1, "max_occurs": 1}
-        elif self.use == UseType.PROHIBITED:
-            restrictions = {"max_occurs": 0, "min_occurs": 0}
-        else:
-            restrictions = {"max_occurs": 1, "min_occurs": 0}
+    @property
+    def is_property(self) -> bool:
+        """Specify it is qualified to be a class property."""
+        return True
 
-        if self.simple_type:
-            restrictions.update(self.simple_type.get_restrictions())
-
-        return restrictions
+    @property
+    def bases(self) -> Iterator[str]:
+        """Return an iterator of all the base types."""
+        if self.type:
+            yield self.type
+        elif not self.has_children:
+            yield DataType.STRING.prefixed(self.xs_prefix)
 
 
 @dataclass
