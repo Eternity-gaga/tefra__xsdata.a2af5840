@@ -23,20 +23,6 @@ class LxmlEventHandler(XmlHandler):
         Returns:
             An instance of the class type representing the parsed content.
         """
-        if isinstance(source, (etree._ElementTree, etree._Element)):
-            ctx = etree.iterwalk(source, EVENTS)
-        elif self.parser.config.process_xinclude:
-            tree = etree.parse(source, base_url=self.parser.config.base_url)  # nosec
-            tree.xinclude()
-            ctx = etree.iterwalk(tree, EVENTS)
-        else:
-            ctx = etree.iterparse(
-                source,
-                EVENTS,
-                recover=True,
-                remove_comments=True,
-                load_dtd=self.parser.config.load_dtd,
-            )
 
         return self.process_context(ctx, ns_map)
 
