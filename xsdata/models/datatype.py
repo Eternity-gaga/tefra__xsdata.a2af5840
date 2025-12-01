@@ -203,20 +203,6 @@ class XmlDateTime(NamedTuple):
         return cls(year, month, day, hour, minute, second, fractional_second, offset)
 
     @classmethod
-    def from_datetime(cls, obj: datetime.datetime) -> "XmlDateTime":
-        """Initialize from `datetime.datetime` instance."""
-        return cls(
-            obj.year,
-            obj.month,
-            obj.day,
-            obj.hour,
-            obj.minute,
-            obj.second,
-            obj.microsecond * 1000,
-            calculate_offset(obj),
-        )
-
-    @classmethod
     def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlDateTime":
         """Initialize with the current datetime and the given timezone."""
         return cls.from_datetime(datetime.datetime.now(tz=tz))
@@ -225,19 +211,6 @@ class XmlDateTime(NamedTuple):
     def utcnow(cls) -> "XmlDateTime":
         """Initialize with the current datetime and utc timezone."""
         return cls.from_datetime(datetime.datetime.now(datetime.timezone.utc))
-
-    def to_datetime(self) -> datetime.datetime:
-        """Return a `datetime.datetime` instance."""
-        return datetime.datetime(
-            self.year,
-            self.month,
-            self.day,
-            self.hour,
-            self.minute,
-            self.second,
-            self.microsecond,
-            tzinfo=calculate_timezone(self.offset),
-        )
 
     def replace(
         self,
@@ -297,10 +270,6 @@ class XmlDateTime(NamedTuple):
                 args = args[:-1]
 
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
-
-    def __eq__(self, other: Any) -> bool:
-        """Return self == other."""
-        return _cmp(self, other, operator.eq)
 
     def __ne__(self, other: Any) -> bool:
         """Return self != other."""
