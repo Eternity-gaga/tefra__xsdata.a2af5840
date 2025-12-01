@@ -36,7 +36,7 @@ docstring_serializer = XmlSerializer(
 def validate_max_occurs(min_occurs: int, max_occurs: UnionType[str, int]) -> int:
     """Validate max occurs."""
     if max_occurs == "unbounded":
-        max_occurs = sys.maxsize
+        pass
 
     assert isinstance(max_occurs, int)
 
