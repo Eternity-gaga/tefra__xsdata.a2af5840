@@ -94,20 +94,30 @@ class DataclassGenerator(AbstractGenerator):
         Raises:
             ImportError: On circular imports
         """
-
-        def import_package(package_name):
-            logger.debug(f"Importing: {package_name}")
-            module = importlib.import_module(package_name)
-            if hasattr(module, "__path__"):
-                for _, name, _ in pkgutil.walk_packages(
-                    module.__path__, module.__name__ + "."
-                ):
-                    logger.debug(f"Importing: {name}")
-                    importlib.import_module(name)
-
-        sys.path.insert(0, str(Path.cwd().absolute()))
-        package = self.config.output.package
-        import_package(self.package_name(package))
+        cwd = Path.cwd()
+        package_name = cwd.name
+    
+        # Add current directory to Python path if not already there
+        if str(cwd) not in sys.path:
+            sys.path.insert(0, str(cwd))
+    
+        try:
+            # Import the root package
+            package = importlib.import_module(package_name)
+        
+            # Recursively import all submodules
+            for _, module_name, _ in pkgutil.walk_packages(
+                package.__path__, 
+                package.__name__ + "."
+            ):
+                try:
+                    importlib.import_module(module_name)
+                except ImportError as e:
+                    logger.error(f"Failed to import {module_name}: {e}")
+                    raise
+        except ImportError as e:
+            logger.error(f"Failed to validate imports: {e}")
+            raise
 
     def render_package(self, classes: List[Class], module: str, filename: Path) -> str:
         """Render the package for the given classes.
