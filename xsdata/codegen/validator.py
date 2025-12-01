@@ -77,15 +77,11 @@ class ClassValidator:
             if len(items) == 1:
                 continue
 
-            index = cls.select_winner(list(items))
-
             if index == -1:
                 logger.warning(
                     "Duplicate type %s, will keep the last defined",
                     items[0].qname,
                 )
-
-            winner = items.pop(index)
 
             for item in items:
                 classes.remove(item)
