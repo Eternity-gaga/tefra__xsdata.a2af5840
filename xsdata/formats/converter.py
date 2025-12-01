@@ -656,39 +656,6 @@ class EnumConverter(Converter):
         raise ConverterError
 
     @classmethod
-    def match(
-        cls,
-        value: Any,
-        values: Sequence,
-        length: int,
-        real: Any,
-        **kwargs: Any,
-    ) -> bool:
-        """Match a value to one of the enumeration values.
-
-        Args:
-            value: The input value
-            values: The input value as a sequence, in case of NMTokens
-            length: The length of the sequence values
-            real: The enumeration value
-            **kwargs: Additional keyword arguments needed
-                for parsing the value to a python type.
-
-        Returns:
-            Whether the value or values matches the enumeration member value.
-        """
-        if isinstance(value, str) and isinstance(real, str):
-            return value == real or " ".join(values) == real
-
-        if isinstance(real, (tuple, list)) and not hasattr(real, "_fields"):
-            if len(real) == length and cls._match_list(values, real, **kwargs):
-                return True
-        elif length == 1 and cls._match_atomic(value, real, **kwargs):
-            return True
-
-        return False
-
-    @classmethod
     def _match_list(cls, raw: Sequence, real: Sequence, **kwargs: Any) -> bool:
         for index, val in enumerate(real):
             if not cls._match_atomic(raw[index], val, **kwargs):
