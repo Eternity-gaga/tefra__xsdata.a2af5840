@@ -448,15 +448,6 @@ class DefinitionsMapper:
 
     @classmethod
     def build_parts_attributes(cls, parts: List[Part], ns_map: Dict) -> Iterator[Attr]:
-        """Build attributes for the given list of parts.
-
-        Args:
-            parts: A list of part instances
-            ns_map: The namespace prefix-URI map
-
-        Yields:
-            An iterator of class attrs.
-        """
         for part in parts:
             if part.element:
                 prefix, type_name = text.split(part.element)
@@ -477,6 +468,15 @@ class DefinitionsMapper:
             # classes processing.
             namespace = "##lazy" if part.type else namespace
             yield cls.build_attr(name, type_qname, namespace=namespace, native=native)
+        """Build attributes for the given list of parts.
+
+        Args:
+            parts: A list of part instances
+            ns_map: The namespace prefix-URI map
+
+        Yields:
+            An iterator of class attrs.
+        """
 
     @classmethod
     def operation_namespace(cls, config: Dict) -> Optional[str]:
