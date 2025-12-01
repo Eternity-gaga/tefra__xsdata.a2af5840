@@ -291,14 +291,6 @@ class Attribute(AnnotationBase):
     use: Optional[UseType] = attribute(default=UseType.OPTIONAL)
 
     @property
-    def bases(self) -> Iterator[str]:
-        """Return an iterator of all the base types."""
-        if self.type:
-            yield self.type
-        elif not self.has_children:
-            yield DataType.STRING.prefixed(self.xs_prefix)
-
-    @property
     def is_property(self) -> bool:
         """Specify it is qualified to be a class property."""
         return True
