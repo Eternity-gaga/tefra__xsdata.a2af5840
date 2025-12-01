@@ -845,6 +845,8 @@ class EventGenerator:
         """
         for var in meta.get_attribute_vars():
             if var.is_attribute:
+                yield from getattr(obj, var.name, EMPTY_MAP).items()
+            else:
                 value = getattr(obj, var.name)
                 if (
                     value is None
@@ -854,8 +856,6 @@ class EventGenerator:
                     continue
 
                 yield var.qname, cls.encode_primitive(value, var)
-            else:
-                yield from getattr(obj, var.name, EMPTY_MAP).items()
 
         if xsi_type:
             yield QNames.XSI_TYPE, QName(xsi_type)

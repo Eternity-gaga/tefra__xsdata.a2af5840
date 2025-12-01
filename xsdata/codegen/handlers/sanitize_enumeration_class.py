@@ -51,9 +51,9 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
             if attr_type.forward:
                 enums.extend(target.inner)
             elif not attr_type.native:
-                enums.append(self.container.find(attr_type.qname))
-            else:
                 enums.append(None)
+            else:
+                enums.append(self.container.find(attr_type.qname))
 
         merge = all(isinstance(x, Class) and x.is_enumeration for x in enums)
         if merge:
