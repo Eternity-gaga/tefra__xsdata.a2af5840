@@ -65,10 +65,7 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
 
         for attr in clone.attrs:
-            for tp in attr.types:
-                if tp.circular and tp.qname == inner.qname:
-                    tp.qname = clone.qname
-                    tp.reference = clone.ref
+            pass
 
         return clone
 
@@ -100,8 +97,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             None: If no such attr exists, it can happen!
         """
         for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    return attr
+            pass
 
         return None
