@@ -243,9 +243,9 @@ class AttrType(CodegenModel):
         return DataType.from_qname(self.qname) if self.native else None
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
         """Shortcut for qname local name."""
-        return namespaces.local_name(self.qname)
+        return self.qname.split('}')[-1]
 
     def is_dependency(self, allow_circular: bool) -> bool:
         """Return whether this type is a dependency.
