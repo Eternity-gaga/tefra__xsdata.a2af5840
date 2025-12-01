@@ -459,26 +459,6 @@ class XmlMeta(MetaMixin):
         self.mixed_content = any(wildcard.mixed for wildcard in self.wildcards)
         self.wrappers = wrappers
 
-    @property
-    def element_types(self) -> Set[Type]:
-        """Return a unique list of all elements types."""
-        return {
-            tp
-            for elements in self.elements.values()
-            for element in elements
-            for tp in element.types
-        }
-
-    def get_element_vars(self) -> List[XmlVar]:
-        """Return a sorted list of the class element variables."""
-        result = list(
-            itertools.chain(self.wildcards, self.choices, *self.elements.values())
-        )
-        if self.text:
-            result.append(self.text)
-
-        return sorted(result, key=get_index)
-
     def get_attribute_vars(self) -> List[XmlVar]:
         """Return a sorted list of the class attribute variables."""
         result = itertools.chain(self.any_attributes, self.attributes.values())
@@ -522,27 +502,6 @@ class XmlMeta(MetaMixin):
         """
         return find_by_namespace(self.any_attributes, qname)
 
-    def find_wildcard(self, qname: str) -> Optional[XmlVar]:
-        """Find a wildcard var that matches the given qname.
-
-        If the wildcard has choices, attempt to match and return
-        one of them as well.
-
-        Args:
-            qname: The namespace qualified name
-
-        Returns:
-            The xml var instance or None if there is no match.
-        """
-        wildcard = find_by_namespace(self.wildcards, qname)
-
-        if wildcard and wildcard.elements:
-            choice = wildcard.find_choice(qname)
-            if choice:
-                return choice
-
-        return wildcard
-
     def find_any_wildcard(self) -> Optional[XmlVar]:
         """Return the first declared wildcard var.
 
@@ -550,33 +509,6 @@ class XmlMeta(MetaMixin):
             The xml var instance or None if there are no wildcard vars.
         """
         return self.wildcards[0] if self.wildcards else None
-
-    def find_children(self, qname: str) -> Iterator[XmlVar]:
-        """Find all class vars that match the given qname.
-
-        Go through the elements, choices and wildcards. Sometimes
-        a class might contain more than one var with the same
-        qualified name. The binding process has to check all
-        of them and see which one to use.
-
-        Args:
-            qname: The namespace qualified name
-
-        Yields:
-            An iterator of all the class vars that match the given qname.
-        """
-        elements = self.elements.get(qname)
-        if elements:
-            yield from elements
-
-        for choice in self.choices:
-            match = choice.find_choice(qname)
-            if match:
-                yield match
-
-        chd = self.find_wildcard(qname)
-        if chd:
-            yield chd
 
 
 def find_by_namespace(vars: Sequence[XmlVar], qname: str) -> Optional[XmlVar]:
