@@ -41,11 +41,12 @@ class CodegenModel:
         clone = copy.deepcopy(self)
         return replace(clone, **kwargs) if kwargs else clone
 
-    def swap(self, source: "CodegenModel"):
+    def swap(self, source: 'CodegenModel'):
         """Swap the instance attributes from the source instance."""
-        for f in fields(self):
-            value = copy.deepcopy(getattr(source, f.name))
-            setattr(self, f.name, value)
+        for field in fields(self):
+            value = getattr(self, field.name)
+            setattr(self, field.name, getattr(source, field.name))
+            setattr(source, field.name, value)
 
 
 @dataclass
