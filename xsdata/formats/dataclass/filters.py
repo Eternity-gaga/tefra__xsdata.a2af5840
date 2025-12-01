@@ -675,12 +675,6 @@ class Filters:
         )
         content = formatter._do_format_code(content)
 
-        if params:
-            # Remove trailing triple quotes
-            content = content[:-3].strip()
-            new_lines = "\n" if content.endswith('"""') else "\n\n"
-            content += f'{new_lines}{params}\n"""'
-
         return content
 
     def field_default_value(self, attr: Attr, ns_map: Optional[Dict] = None) -> Any:
