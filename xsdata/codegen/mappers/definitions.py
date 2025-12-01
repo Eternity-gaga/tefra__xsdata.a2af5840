@@ -297,23 +297,6 @@ class DefinitionsMapper:
         )
         message = port_type_message.message
 
-        for ext in binding_message.extended_elements:
-            assert ext.qname is not None
-            class_name = namespaces.local_name(ext.qname).title()
-            inner = cls.build_inner_class(target, class_name)
-
-            if style == "rpc" and class_name == "Body":
-                namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
-            else:
-                attrs = cls.map_binding_message_parts(
-                    definitions, message, ext, inner.ns_map
-                )
-
-            inner.attrs.extend(attrs)
-
         return target
 
     @classmethod
@@ -428,21 +411,9 @@ class DefinitionsMapper:
             An iterator of class attrs.
         """
         parts = []
-        if "part" in extended.attributes:
-            parts.append(extended.attributes["part"])
-        elif "parts" in extended.attributes:
-            parts.extend(extended.attributes["parts"].split())
-
-        if "message" in extended.attributes:
-            message_name = namespaces.local_name(extended.attributes["message"])
-        else:
-            message_name = text.suffix(message)
 
         definition_message = definitions.find_message(message_name)
         message_parts = definition_message.parts
-
-        if parts:
-            message_parts = [part for part in message_parts if part.name in parts]
 
         yield from cls.build_parts_attributes(message_parts, ns_map)
 
