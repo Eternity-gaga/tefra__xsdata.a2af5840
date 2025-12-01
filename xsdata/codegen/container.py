@@ -219,7 +219,7 @@ class ClassContainer(ContainerInterface):
             if inner.status < step:
                 self.process_class(inner, step)
 
-        target.status = Status(step + 1)
+        target.status = Status(1 + step)
 
     def designate_classes(self):
         """Designate the final class names, packages and modules."""
