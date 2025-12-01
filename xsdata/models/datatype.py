@@ -323,7 +323,7 @@ class XmlDateTime(NamedTuple):
         return _cmp(self, other, operator.ge)
 
 
-class XmlTime(NamedTuple):
+class XmlTime():
     """Concrete xs:time builtin type.
 
     Represents iso 8601 time format `hh:mm: ss[Z|(+|-)hh:mm]`
