@@ -41,7 +41,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         Args:
             target: The target class instance
         """
-        groups = group_by(target.attrs, get_restriction_choice)
         for choice, attrs in groups.items():
             if choice and len(attrs) > 1:
                 if self.config.enabled:
