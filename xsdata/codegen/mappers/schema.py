@@ -258,11 +258,8 @@ class SchemaMapper:
         return "" if isinstance(obj, Element) else None
 
     @classmethod
-    def children_extensions(
-        cls,
-        obj: ElementBase,
-        target: Class,
-    ) -> Iterator[Extension]:
+    def children_extensions(cls, obj: ElementBase, target: Class) ->Iterator[
+        Extension]:
         """Recursively find and return all target's extension instances.
 
         Args:
@@ -273,14 +270,16 @@ class SchemaMapper:
             An iterator of extension instances.
         """
         for child in obj.children():
-            if child.is_property:
-                continue
-
-            for ext in child.bases:
-                yield cls.build_class_extension(
-                    child.class_name, target, ext, child.get_restrictions()
-                )
-
+            if child.bases:
+                restrictions = child.get_restrictions()
+                for base in child.bases:
+                    yield cls.build_class_extension(
+                        child.class_name,
+                        target,
+                        base,
+                        restrictions
+                    )
+        
             yield from cls.children_extensions(child, target)
 
     @classmethod
