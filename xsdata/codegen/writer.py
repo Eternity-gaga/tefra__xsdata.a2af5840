@@ -57,7 +57,6 @@ class CodeWriter:
         header = self.generator.render_header()
         for result in self.generator.render(classes):
             if result.source.strip():
-                src_code = header + result.source
                 print(src_code, end="")
 
     @classmethod
