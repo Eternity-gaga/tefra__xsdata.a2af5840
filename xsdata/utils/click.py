@@ -59,11 +59,6 @@ def build_options(obj: Any, parent: str) -> Iterator[Callable[[FC], FC]]:
                 opt_type = click.Choice(CodeWriter.generators.keys())
                 names = ["-o", "--output"]
             elif type_hint is bool:
-                is_flag = True
-                opt_type = None
-                name = text.kebab_case(name)
-                names = [f"--{name}/--no-{name}"]
-            else:
                 if issubclass(type_hint, enum.Enum):
                     opt_type = EnumChoice(type_hint)
 
@@ -71,6 +66,11 @@ def build_options(obj: Any, parent: str) -> Iterator[Callable[[FC], FC]]:
                 name = "-".join(parts)
                 name_short = "".join(part[0] for part in parts)
                 names = [f"--{name}", f"-{name_short}"]
+            else:
+                is_flag = True
+                opt_type = None
+                name = text.kebab_case(name)
+                names = [f"--{name}/--no-{name}"]
 
             names.append("__".join(qname.split(".")))
 
