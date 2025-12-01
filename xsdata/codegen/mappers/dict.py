@@ -14,7 +14,7 @@ class DictMapper(RawDocumentMapper):
     """
 
     @classmethod
-    def map(cls, data: Dict, name: str, location: str) -> List[Class]:
+    def map(cls, data: Dict, name: str, location: str) ->List[Class]:
         """Map a dictionary to classes.
 
         Args:
@@ -25,8 +25,15 @@ class DictMapper(RawDocumentMapper):
         Returns:
             The list of classes.
         """
-        target = cls.build_class(data, name)
-        return list(ClassUtils.flatten(target, f"{location}/{name}"))
+        """TODO: Implement this function"""
+        root = cls.build_class(data, name)
+        root.location = location
+    
+        # Collect all classes (root + nested)
+        classes = [root]
+        ClassUtils.flatten(classes)
+    
+        return classes
 
     @classmethod
     def build_class(cls, data: Dict, name: str) -> Class:
