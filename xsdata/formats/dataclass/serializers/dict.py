@@ -91,15 +91,3 @@ class DictEncoder:
         """
         ignore_optionals = self.config.ignore_default_attributes
         meta = self.context.build(obj.__class__, globalns=self.config.globalns)
-
-        for var in meta.get_all_vars():
-            value = getattr(obj, var.name)
-            if (
-                not var.is_attribute
-                or not ignore_optionals
-                or not var.is_optional(value)
-            ):
-                if var.wrapper:
-                    yield var.wrapper, self.encode(value, var)
-                else:
-                    yield var.local_name, self.encode(value, var)
