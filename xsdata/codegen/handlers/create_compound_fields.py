@@ -114,7 +114,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             attrs: A list of attrs that belong to the same choice
         """
         pos = target.attrs.index(attrs[0])
-        choice = attrs[0].restrictions.choice
 
         assert choice is not None
 
