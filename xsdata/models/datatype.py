@@ -407,7 +407,7 @@ class XmlTime(NamedTuple):
         return cls.from_time(datetime.datetime.now(tz=tz).time())
 
     @classmethod
-    def utcnow(cls) -> "XmlTime":
+    def utcnow(cls) ->'XmlTime':
         """Initialize with the current time and utc timezone."""
         return cls.from_time(datetime.datetime.now(datetime.timezone.utc).time())
 
