@@ -113,46 +113,6 @@ class DictDecoder:
 
         raise ParserError(f"Unable to locate model with properties({list(keys)})")
 
-    def bind_dataclass(self, data: Dict, clazz: Type[T]) -> T:
-        """Create a new instance of the given class type with the given data.
-
-        Args:
-            data: The loaded data
-            clazz: The target class type to bind the input data
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
-        if set(data.keys()) == self.context.class_type.derived_keys:
-            return self.bind_derived_dataclass(data, clazz)
-
-        meta = self.context.build(clazz)
-        xml_vars = meta.get_all_vars()
-
-        params = {}
-        for key, value in data.items():
-            var = self.find_var(xml_vars, key, value)
-
-            if var is None:
-                if self.config.fail_on_unknown_properties:
-                    raise ParserError(f"Unknown property {clazz.__qualname__}.{key}")
-                else:
-                    continue
-
-            if var.wrapper:
-                value = value[var.local_name]
-
-            value = self.bind_value(meta, var, value)
-            if var.init:
-                params[var.name] = value
-            else:
-                ParserUtils.validate_fixed_value(meta, var, value)
-
-        try:
-            return self.config.class_factory(clazz, params)
-        except TypeError as e:
-            raise ParserError(e)
-
     def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) -> Any:
         """Bind the input data to the given class type.
 
@@ -192,38 +152,6 @@ class DictDecoder:
             value = self.bind_dataclass(params, clazz)
 
         return generic(qname=qname, type=xsi_type, value=value)
-
-    def bind_best_dataclass(self, data: Dict, classes: Iterable[Type[T]]) -> T:
-        """Bind the input data to all the given classes and return best match.
-
-        Args:
-            data: The derived element dictionary
-            classes: The target class types to try
-
-        Returns:
-            An instance of one of the class types representing the parsed content.
-        """
-        obj = None
-        keys = set(data.keys())
-        max_score = -1.0
-        for clazz in classes:
-            if not self.context.class_type.is_model(clazz):
-                continue
-
-            if self.context.local_names_match(keys, clazz):
-                candidate = self.bind_optional_dataclass(data, clazz)
-                score = self.context.class_type.score_object(candidate)
-                if score > max_score:
-                    max_score = score
-                    obj = candidate
-
-        if obj:
-            return obj
-
-        raise ParserError(
-            f"Failed to bind object with properties({list(data.keys())}) "
-            f"to any of the {[cls.__qualname__ for cls in classes]}"
-        )
 
     def bind_optional_dataclass(self, data: Dict, clazz: Type[T]) -> Optional[T]:
         """Bind the input data to the given class type.
