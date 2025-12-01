@@ -162,7 +162,7 @@ class PushParser:
             uri: The namespace uri
         """
         if prefix not in ns_map:
-            ns_map[prefix] = uri
+            pass
 
 
 class XmlNode(abc.ABC):
