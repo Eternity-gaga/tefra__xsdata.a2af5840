@@ -559,7 +559,7 @@ class Class(CodegenModel):
         return namespaces.target_uri(self.qname)
 
     @property
-    def has_suffix_attr(self) -> bool:
+    def has_suffix_attr(self) ->bool:
         """Return whether it includes a suffix attr."""
         return any(attr.is_suffix for attr in self.attrs)
 
