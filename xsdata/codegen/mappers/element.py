@@ -110,7 +110,7 @@ class ElementMapper(RawDocumentMapper):
                     attr_type = AttrType(qname=inner.qname, forward=True)
                     target.inner.append(inner)
                 else:
-                    attr_type = cls.build_attr_type(child.qname, child.text)
+                    pass
 
                 sequence = collections.find_connected_component(sequences, index)
                 cls.build_attr(
