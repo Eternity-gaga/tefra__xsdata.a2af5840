@@ -98,15 +98,14 @@ class NodeParser(PushParser):
             else:
                 child = item.child(qname, attrs, ns_map, len(objects))
         except IndexError:
-            xsi_type = ParserUtils.xsi_type(attrs, ns_map)
 
             # Match element qname directly
             if clazz is None:
-                clazz = self.context.find_type(qname)
+                pass
 
             # Root is xs:anyType try xsi:type
             if clazz is None and xsi_type:
-                clazz = self.context.find_type(xsi_type)
+                pass
 
             # Exit if we still have no binding model
             if clazz is None:
