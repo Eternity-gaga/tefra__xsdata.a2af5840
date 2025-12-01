@@ -425,19 +425,6 @@ class BytesConverter(Converter):
         """
         self.validate_input_type(value, str)
 
-        try:
-            fmt = kwargs.get("format")
-
-            if fmt == "base16":
-                return binascii.unhexlify(value)
-
-            if fmt == "base64":
-                return base64.b64decode(value, validate=True)
-
-            raise ConverterError(f"Unknown format '{fmt}'")
-        except ValueError as e:
-            raise ConverterError(e)
-
     def serialize(self, value: bytes, **kwargs: Any) -> str:
         """Convert a bytes value sto string.
 
