@@ -115,10 +115,6 @@ class DependenciesResolver:
         """
         for slug, group in collections.group_by(imports, key=get_slug).items():
             if len(group) == 1:
-                if slug in protected:
-                    imp = group[0]
-                    module = imp.source.split(".")[-1]
-                    imp.alias = f"{module}:{imp.name}"
                 continue
 
             for index, cur in enumerate(group):
