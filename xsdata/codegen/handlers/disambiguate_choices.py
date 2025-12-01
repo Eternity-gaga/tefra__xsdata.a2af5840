@@ -9,7 +9,7 @@ from xsdata.utils.constants import DEFAULT_ATTR_NAME
 from xsdata.utils.namespaces import build_qname
 
 
-class DisambiguateChoices(RelativeHandlerInterface):
+class DisambiguateChoices():
     """Process choices with the same types and disambiguate them.
 
     Essentially, this handler creates intermediate simple and complex
