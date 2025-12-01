@@ -10,7 +10,7 @@ from xsdata.utils import collections
 from xsdata.utils.namespaces import build_qname, split_qname
 
 
-class ElementMapper(RawDocumentMapper):
+class ElementMapper():
     """Map a generic element to classes.
 
     This mapper is used to build classes from raw xml documents.
