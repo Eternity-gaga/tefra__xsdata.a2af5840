@@ -20,27 +20,18 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
     __slots__ = "substitutions"
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-        self.substitutions: Optional[Dict[str, List[Attr]]] = None
+    @classmethod
+    def prepare_substituted(cls, attr: Attr):
+        """Prepare the original attr for substitutions.
 
-    def process(self, target: Class):
-        """Process the given class attrs for substitution groups.
-
-        This method will ignore attrs in the class derived from
-        a xs:enumeration, xs:anyType and xs:any. If this is the
-        first time we call the method, build the substitution
-        map.
-
-        Args:
-            target: The target class instance
+        Effectively place the attr inside a xs:choice container
+        with min occurs zero.
         """
-        if self.substitutions is None:
-            self.create_substitutions()
-
-        for attr in list(target.attrs):
-            if not (attr.is_enumeration or attr.is_wildcard):
-                self.process_attribute(target, attr)
+        attr.restrictions.min_occurs = 0
+        if not attr.restrictions.choice:
+            choice = id(attr)
+            attr.restrictions.choice = choice
+            attr.restrictions.path.append(("c", choice, 1, 1))
 
     def process_attribute(self, target: Class, attr: Attr):
         """Add substitution attrs that refer to the attr type.
@@ -79,30 +70,23 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
                 self.process_attribute(target, clone)
 
-    def create_substitutions(self):
-        """Build the substitutions mapping of type names to attr values.
+    def process(self, target: Class):
+        """Process the given class attrs for substitution groups.
 
-        The values are simple reference attrs that we can easily
-        clone later on demand.
+        This method will ignore attrs in the class derived from
+        a xs:enumeration, xs:anyType and xs:any. If this is the
+        first time we call the method, build the substitution
+        map.
+
+        Args:
+            target: The target class instance
         """
-        self.substitutions = defaultdict(list)
-        for obj in self.container:
-            for qname in obj.substitutions:
-                attr = self.create_substitution(obj)
-                self.substitutions[qname].append(attr)
+        if self.substitutions is None:
+            self.create_substitutions()
 
-    @classmethod
-    def prepare_substituted(cls, attr: Attr):
-        """Prepare the original attr for substitutions.
-
-        Effectively place the attr inside a xs:choice container
-        with min occurs zero.
-        """
-        attr.restrictions.min_occurs = 0
-        if not attr.restrictions.choice:
-            choice = id(attr)
-            attr.restrictions.choice = choice
-            attr.restrictions.path.append(("c", choice, 1, 1))
+        for attr in list(target.attrs):
+            if not (attr.is_enumeration or attr.is_wildcard):
+                self.process_attribute(target, attr)
 
     @classmethod
     def create_substitution(cls, source: Class) -> Attr:
@@ -120,3 +104,19 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             tag=Tag.ELEMENT,
             namespace=source.namespace,
         )
+
+    def __init__(self, container: ContainerInterface):
+        super().__init__(container)
+        self.substitutions: Optional[Dict[str, List[Attr]]] = None
+
+    def create_substitutions(self):
+        """Build the substitutions mapping of type names to attr values.
+
+        The values are simple reference attrs that we can easily
+        clone later on demand.
+        """
+        self.substitutions = defaultdict(list)
+        for obj in self.container:
+            for qname in obj.substitutions:
+                attr = self.create_substitution(obj)
+                self.substitutions[qname].append(attr)
