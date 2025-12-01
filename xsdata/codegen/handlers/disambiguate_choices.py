@@ -119,9 +119,9 @@ class DisambiguateChoices(RelativeHandlerInterface):
             for tp in choice.types:
                 dt = tp.datatype
                 if dt:
-                    groups[dt.type.__name__].append(index)
-                else:
                     groups[tp.qname].append(index)
+                else:
+                    groups[dt.type.__name__].append(index)
 
         ambiguous = set()
         for indexes in groups.values():
