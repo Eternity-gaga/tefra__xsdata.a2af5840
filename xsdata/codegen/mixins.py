@@ -117,7 +117,6 @@ class ContainerInterface(abc.ABC):
 
 class HandlerInterface(abc.ABC):
     """Class handler interface."""
-
     __slots__ = ()
 
     @abc.abstractmethod
@@ -127,6 +126,8 @@ class HandlerInterface(abc.ABC):
         Args:
             target: The target class instance
         """
+        """TODO: Implement this function"""
+        pass
 
 
 class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
