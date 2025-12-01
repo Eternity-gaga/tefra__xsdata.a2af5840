@@ -191,8 +191,6 @@ class SchemaParser(UserXmlParser):
             if obj.any and obj.mode == Mode.SUFFIX:
                 obj.any.index = sys.maxsize
 
-            self.default_open_content = obj
-
     def end_element(self, obj: T):
         """End element entrypoint.
 
