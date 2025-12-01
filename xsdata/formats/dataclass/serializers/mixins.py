@@ -695,26 +695,6 @@ class EventGenerator:
         Raises:
             SerializerError: If the value doesn't match any choice field.
         """
-        if isinstance(value, self.context.class_type.derived_element):
-            choice = var.find_choice(value.qname)
-            value = value.value
-
-            if self.context.class_type.is_model(value):
-                func = self.convert_xsi_type
-            else:
-                func = self.convert_element
-
-        elif isinstance(value, self.context.class_type.any_element) and value.qname:
-            choice = var.find_choice(value.qname)
-            func = self.convert_any_type
-        else:
-            check_subclass = self.context.class_type.is_model(value)
-            choice = var.find_value_choice(value, check_subclass)
-            func = self.convert_value
-
-            if not choice and check_subclass:
-                func = self.convert_xsi_type
-                choice = var
 
         if not choice:
             raise SerializerError(
