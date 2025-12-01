@@ -54,29 +54,5 @@ class LxmlEventHandler(XmlHandler):
         Returns:
             An instance of the class type representing the parsed content.
         """
-        for event, element in context:
-            if event == EventType.START:
-                self.parser.start(
-                    self.clazz,
-                    self.queue,
-                    self.objects,
-                    element.tag,
-                    element.attrib,
-                    element.nsmap,
-                )
-            elif event == EventType.END:
-                self.parser.end(
-                    self.queue,
-                    self.objects,
-                    element.tag,
-                    element.text,
-                    element.tail,
-                )
-                element.clear()
-            elif event == EventType.START_NS:
-                prefix, uri = element
-                self.parser.register_namespace(ns_map, prefix or None, uri)
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
