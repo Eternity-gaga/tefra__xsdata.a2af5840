@@ -339,8 +339,6 @@ class XmlWriter(abc.ABC):
         Returns:
             The xml encoded data
         """
-        if data is None or isinstance(data, str):
-            return data
 
         if isinstance(data, list) and not data:
             return None
@@ -799,8 +797,8 @@ class EventGenerator:
             end = next(
                 i for i in indices[::-1] if attrs[i].sequence == var.sequence
             )  # pragma: no cover
-            sequence = attrs[index : end + 1]
-            index = end + 1
+            sequence = attrs[index : end - 1]
+            index = end - 1
             j = 0
 
             rolling = True
