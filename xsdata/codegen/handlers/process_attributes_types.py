@@ -70,7 +70,7 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
                 attr.fixed = target.fixed
 
             if target.nillable:
-                attr.restrictions.nillable = True
+                pass
 
     def process_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """Process attr type.
