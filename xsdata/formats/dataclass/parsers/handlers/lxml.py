@@ -12,34 +12,6 @@ EVENTS = (EventType.START, EventType.END, EventType.START_NS)
 class LxmlEventHandler(XmlHandler):
     """An lxml event handler."""
 
-    def parse(self, source: Any, ns_map: Dict[Optional[str], str]) -> Any:
-        """Parse the source XML document.
-
-        Args:
-            source: The xml source, can be a file resource or an input stream,
-                or a lxml tree/element.
-            ns_map: A namespace prefix-URI recorder map
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
-        if isinstance(source, (etree._ElementTree, etree._Element)):
-            ctx = etree.iterwalk(source, EVENTS)
-        elif self.parser.config.process_xinclude:
-            tree = etree.parse(source, base_url=self.parser.config.base_url)  # nosec
-            tree.xinclude()
-            ctx = etree.iterwalk(tree, EVENTS)
-        else:
-            ctx = etree.iterparse(
-                source,
-                EVENTS,
-                recover=True,
-                remove_comments=True,
-                load_dtd=self.parser.config.load_dtd,
-            )
-
-        return self.process_context(ctx, ns_map)
-
     def process_context(
         self,
         context: Iterable[Tuple[str, Any]],
@@ -80,3 +52,31 @@ class LxmlEventHandler(XmlHandler):
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
+
+    def parse(self, source: Any, ns_map: Dict[Optional[str], str]) -> Any:
+        """Parse the source XML document.
+
+        Args:
+            source: The xml source, can be a file resource or an input stream,
+                or a lxml tree/element.
+            ns_map: A namespace prefix-URI recorder map
+
+        Returns:
+            An instance of the class type representing the parsed content.
+        """
+        if isinstance(source, (etree._ElementTree, etree._Element)):
+            ctx = etree.iterwalk(source, EVENTS)
+        elif self.parser.config.process_xinclude:
+            tree = etree.parse(source, base_url=self.parser.config.base_url)  # nosec
+            tree.xinclude()
+            ctx = etree.iterwalk(tree, EVENTS)
+        else:
+            ctx = etree.iterparse(
+                source,
+                EVENTS,
+                recover=True,
+                remove_comments=True,
+                load_dtd=self.parser.config.load_dtd,
+            )
+
+        return self.process_context(ctx, ns_map)
