@@ -70,7 +70,7 @@ class NameCase(Enum):
         return self.callback(string, **kwargs)
 
     @property
-    def callback(self) -> Callable:
+    def callback(self) ->Callable:
         """Return the actual callable of the scheme."""
         return __name_case_func__[self.value]
 
