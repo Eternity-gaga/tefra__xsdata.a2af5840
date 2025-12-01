@@ -455,7 +455,7 @@ class ClassUtils:
             attr.types = cls.filter_types(attr.types)
 
     @classmethod
-    def filter_types(cls, types: List[AttrType]) -> List[AttrType]:
+    def filter_types(cls, types: List[AttrType]) ->List[AttrType]:
         """Remove duplicate and invalid types.
 
         Invalid:
@@ -468,19 +468,23 @@ class ClassUtils:
         Returns:
             The new list of unique and valid attr type instances.
         """
-        types = collections.unique_sequence(types, key="qname")
-        types = collections.remove(types, lambda x: x.datatype == DataType.ERROR)
-
-        if len(types) > 1:
-            types = collections.remove(
-                types,
-                lambda x: x.datatype in (DataType.ANY_TYPE, DataType.ANY_SIMPLE_TYPE),
-            )
-
-        if not types:
-            types.append(AttrType(qname=str(DataType.STRING), native=True))
-
-        return types
+        # First remove duplicates by creating a dict with qname as key
+        unique_types = {t.qname: t for t in types}
+    
+        # Get the list of types without duplicates
+        filtered = list(unique_types.values())
+    
+        # Check for xs:error and remove if present
+        filtered = [t for t in filtered if t.qname != DataType.ERROR.qname]
+    
+        # Check for xs:anyType or xs:anySimpleType when other types exist
+        if len(filtered) > 1:
+            filtered = [
+                t for t in filtered 
+                if t.qname not in (DataType.ANY_TYPE.qname, DataType.ANY_SIMPLE_TYPE.qname)
+            ]
+    
+        return filtered
 
     @classmethod
     def find_nested(cls, target: Class, qname: str) -> Class:
