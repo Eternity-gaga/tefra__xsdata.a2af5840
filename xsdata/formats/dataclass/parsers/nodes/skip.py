@@ -11,9 +11,13 @@ class SkipNode(XmlNode):
     def __init__(self):
         self.ns_map = {}
 
-    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
+    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int
+        ) ->XmlNode:
         """Skip nodes children are skipped as well."""
-        return self
+        """TODO: Implement this function"""
+        node = SkipNode()
+        node.ns_map = ns_map
+        return node
 
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
