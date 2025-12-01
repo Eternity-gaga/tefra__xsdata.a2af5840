@@ -258,9 +258,6 @@ class SchemaParser(UserXmlParser):
         for child_element in obj.elements:
             child_element.form = FormType.QUALIFIED
 
-        for child_attribute in obj.attributes:
-            child_attribute.form = FormType.QUALIFIED
-
     def set_schema_namespaces(self, obj: xsd.Schema):
         """Set the schema target namespace.
 
