@@ -367,7 +367,6 @@ class XmlVar(MetaMixin):
 
         matches = self.namespace_matches.get(qname)
         if matches is None:
-            matches = self._match_namespace(qname)
             self.namespace_matches[qname] = matches
 
         return matches
