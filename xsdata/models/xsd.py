@@ -277,7 +277,7 @@ class Union(AnnotationBase):
 
 
 @dataclass
-class Attribute(AnnotationBase):
+class Attribute():
     """XSD Attribute model representation."""
 
     default: Optional[str] = attribute()
