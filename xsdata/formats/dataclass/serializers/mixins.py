@@ -353,6 +353,19 @@ class EventGenerator:
     context: XmlContext = field(default_factory=XmlContext)
     config: SerializerConfig = field(default_factory=SerializerConfig)
 
+    @classmethod
+    def convert_data(cls, value: Any, var: XmlVar) -> EventIterator:
+        """Convert a value assigned to a text field to sax events.
+
+        Args:
+            value: A list instance of mixed type values
+            var: The field metadata instance
+
+        Yields:
+            An iterator of sax events.
+        """
+        yield XmlWriterEvent.DATA, cls.encode_primitive(value, var)
+
     def generate(self, obj: Any) -> EventIterator:
         """Convert a user model, or derived element instance to sax events.
 
@@ -372,6 +385,96 @@ class EventGenerator:
             xsi_type = self.real_xsi_type(qname, meta.target_qname)
 
         yield from self.convert_dataclass(obj, qname=qname, xsi_type=xsi_type)
+
+    @classmethod
+    def real_xsi_type(cls, qname: str, target_qname: Optional[str]) -> Optional[str]:
+        """Compare the qname with the target qname and return the real xsi:type.
+
+        Args:
+            qname: The field type qualified name
+            target_qname: The value type qualified name
+
+        Returns:
+            None if the qname and target qname match, otherwise
+            return the target qname.
+        """
+        return target_qname if target_qname != qname else None
+
+    def convert_choice(
+        self, value: Any, var: XmlVar, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert a single value assigned to a compound field to sax events.
+
+        Args:
+            value: A list instance of mixed type values
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+
+        Raises:
+            SerializerError: If the value doesn't match any choice field.
+        """
+        if isinstance(value, self.context.class_type.derived_element):
+            choice = var.find_choice(value.qname)
+            value = value.value
+
+            if self.context.class_type.is_model(value):
+                func = self.convert_xsi_type
+            else:
+                func = self.convert_element
+
+        elif isinstance(value, self.context.class_type.any_element) and value.qname:
+            choice = var.find_choice(value.qname)
+            func = self.convert_any_type
+        else:
+            check_subclass = self.context.class_type.is_model(value)
+            choice = var.find_value_choice(value, check_subclass)
+            func = self.convert_value
+
+            if not choice and check_subclass:
+                func = self.convert_xsi_type
+                choice = var
+
+        if not choice:
+            raise SerializerError(
+                f"XmlElements undefined choice: `{var.name}` for `{type(value)}`"
+            )
+
+        yield from func(value, choice, namespace)
+
+    @classmethod
+    def encode_primitive(cls, value: Any, var: XmlVar) -> Any:
+        """Encode a value for xml serialization.
+
+        Converts values to strings. QName instances is an exception,
+        those values need to wait until the XmlWriter assigns prefixes
+        to namespaces per element node. Enums and Tokens may contain
+        QName(s) so they also get a special treatment.
+
+        We can't do all the conversions in the writer because we would
+        need to carry the xml vars inside the writer. Instead of that we
+        do the easy encoding here and leave the qualified names for
+        later.
+
+        Args:
+            value: The simple type vale to encode
+            var: The field metadata instance
+
+        Returns:
+            The encoded value.
+        """
+        if isinstance(value, (str, QName)) or var is None:
+            return value
+
+        if collections.is_array(value):
+            return [cls.encode_primitive(v, var) for v in value]
+
+        if isinstance(value, Enum):
+            return cls.encode_primitive(value.value, var)
+
+        return converter.serialize(value, format=var.format)
 
     def convert_dataclass(
         self,
@@ -423,306 +526,6 @@ class EventGenerator:
 
         yield XmlWriterEvent.END, qname
 
-    def convert_xsi_type(
-        self,
-        value: Any,
-        var: XmlVar,
-        namespace: Optional[str],
-    ) -> EventIterator:
-        """Convert a xsi:type value to sax events.
-
-        The value can be assigned to wildcard, element or compound fields
-
-        Args:
-            value: A model instance
-            var: The field metadata instance
-            namespace: The field namespace URI
-
-        Yields:
-            An iterator of sax events.
-        """
-        if var.is_wildcard:
-            choice = var.find_value_choice(value, True)
-            if choice:
-                yield from self.convert_value(value, choice, namespace)
-            else:
-                yield from self.convert_dataclass(value, namespace)
-        elif var.is_element:
-            xsi_type = self.xsi_type(var, value, namespace)
-            yield from self.convert_dataclass(
-                value,
-                namespace,
-                var.qname,
-                var.nillable,
-                xsi_type,
-            )
-        else:
-            # var elements/compound
-            meta = self.context.fetch(value.__class__, namespace)
-            yield from self.convert_dataclass(value, qname=meta.target_qname)
-
-    def convert_value(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert any value to sax events according to the var instance.
-
-        The order of the checks is important as more than one condition
-        can be true.
-
-        Args:
-            value: The input value
-            var: The field metadata instance
-            namespace: The class namespace URI
-
-        Yields:
-            An iterator of sax events.
-        """
-        if var.mixed:
-            yield from self.convert_mixed_content(value, var, namespace)
-        elif var.is_text:
-            yield from self.convert_data(value, var)
-        elif var.tokens:
-            yield from self.convert_tokens(value, var, namespace)
-        elif var.is_elements:
-            yield from self.convert_elements(value, var, namespace)
-        elif var.list_element and collections.is_array(value):
-            yield from self.convert_list(value, var, namespace)
-        else:
-            yield from self.convert_any_type(value, var, namespace)
-
-    def convert_list(
-        self,
-        values: Iterable,
-        var: XmlVar,
-        namespace: Optional[str],
-    ) -> EventIterator:
-        """Convert an array of values to sax events.
-
-        Args:
-            values: A list, set, tuple instance
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        for value in values:
-            yield from self.convert_value(value, var, namespace)
-
-    def convert_tokens(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert an array of token values to sax events.
-
-        Args:
-            value: A list, set, tuple instance
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        if value or var.nillable or var.required:
-            if value and collections.is_array(value[0]):
-                for val in value:
-                    yield from self.convert_element(val, var, namespace)
-            else:
-                yield from self.convert_element(value, var, namespace)
-
-    def convert_mixed_content(
-        self,
-        values: List,
-        var: XmlVar,
-        namespace: Optional[str],
-    ) -> EventIterator:
-        """Convert mixed content values to sax events.
-
-        Args:
-            values: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        for value in values:
-            yield from self.convert_any_type(value, var, namespace)
-
-    def convert_any_type(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert a value assigned to a xs:anyType field to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        if isinstance(value, self.context.class_type.any_element):
-            yield from self.convert_any_element(value, var, namespace)
-        elif isinstance(value, self.context.class_type.derived_element):
-            yield from self.convert_derived_element(value, namespace)
-        elif self.context.class_type.is_model(value):
-            yield from self.convert_xsi_type(value, var, namespace)
-        elif var.is_element:
-            yield from self.convert_element(value, var, namespace)
-        else:
-            yield from self.convert_data(value, var)
-
-    def convert_derived_element(
-        self, value: Any, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert a derived element instance to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        if self.context.class_type.is_model(value.value):
-            meta = self.context.fetch(value.value.__class__)
-            qname = value.qname
-            xsi_type = self.real_xsi_type(qname, meta.target_qname)
-
-            yield from self.convert_dataclass(
-                value.value, namespace, qname=qname, xsi_type=xsi_type
-            )
-        else:
-            datatype = DataType.from_value(value.value)
-
-            yield XmlWriterEvent.START, value.qname
-            yield XmlWriterEvent.ATTR, QNames.XSI_TYPE, QName(str(datatype))
-            yield XmlWriterEvent.DATA, value.value
-            yield XmlWriterEvent.END, value.qname
-
-    def convert_any_element(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert a generic any element instance to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        if value.qname:
-            namespace, tag = namespaces.split_qname(value.qname)
-            yield XmlWriterEvent.START, value.qname
-
-        for key, val in value.attributes.items():
-            yield XmlWriterEvent.ATTR, key, val
-
-        yield XmlWriterEvent.DATA, value.text
-
-        for child in value.children:
-            yield from self.convert_any_type(child, var, namespace)
-
-        if value.qname:
-            yield XmlWriterEvent.END, value.qname
-
-        if value.tail:
-            yield XmlWriterEvent.DATA, value.tail
-
-    def xsi_type(
-        self, var: XmlVar, value: Any, namespace: Optional[str]
-    ) -> Optional[str]:
-        """Return the xsi:type for the given value and field metadata instance.
-
-        If the value type is either a child or parent for one of the var types,
-        we need to declare it as n xsi:type.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Raises:
-            SerializerError: If the value type is completely unrelated to
-                the field types.
-        """
-        if not value or value.__class__ in var.types:
-            return None
-
-        clazz = var.clazz
-        if clazz is None or self.context.is_derived(value, clazz):
-            meta = self.context.fetch(value.__class__, namespace)
-            return self.real_xsi_type(var.qname, meta.target_qname)
-
-        raise SerializerError(
-            f"{value.__class__.__name__} is not derived from {clazz.__name__}"
-        )
-
-    def convert_elements(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert the value assigned to a compound field to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-        """
-        if collections.is_array(value):
-            for val in value:
-                yield from self.convert_choice(val, var, namespace)
-        else:
-            yield from self.convert_choice(value, var, namespace)
-
-    def convert_choice(
-        self, value: Any, var: XmlVar, namespace: Optional[str]
-    ) -> EventIterator:
-        """Convert a single value assigned to a compound field to sax events.
-
-        Args:
-            value: A list instance of mixed type values
-            var: The field metadata instance
-            namespace: The class namespace
-
-        Yields:
-            An iterator of sax events.
-
-        Raises:
-            SerializerError: If the value doesn't match any choice field.
-        """
-        if isinstance(value, self.context.class_type.derived_element):
-            choice = var.find_choice(value.qname)
-            value = value.value
-
-            if self.context.class_type.is_model(value):
-                func = self.convert_xsi_type
-            else:
-                func = self.convert_element
-
-        elif isinstance(value, self.context.class_type.any_element) and value.qname:
-            choice = var.find_choice(value.qname)
-            func = self.convert_any_type
-        else:
-            check_subclass = self.context.class_type.is_model(value)
-            choice = var.find_value_choice(value, check_subclass)
-            func = self.convert_value
-
-            if not choice and check_subclass:
-                func = self.convert_xsi_type
-                choice = var
-
-        if not choice:
-            raise SerializerError(
-                f"XmlElements undefined choice: `{var.name}` for `{type(value)}`"
-            )
-
-        yield from func(value, choice, namespace)
-
     def convert_element(
         self,
         value: Any,
@@ -752,18 +555,29 @@ class EventGenerator:
         yield XmlWriterEvent.DATA, self.encode_primitive(value, var)
         yield XmlWriterEvent.END, var.qname
 
-    @classmethod
-    def convert_data(cls, value: Any, var: XmlVar) -> EventIterator:
-        """Convert a value assigned to a text field to sax events.
+    def convert_any_type(
+        self, value: Any, var: XmlVar, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert a value assigned to a xs:anyType field to sax events.
 
         Args:
             value: A list instance of mixed type values
             var: The field metadata instance
+            namespace: The class namespace
 
         Yields:
             An iterator of sax events.
         """
-        yield XmlWriterEvent.DATA, cls.encode_primitive(value, var)
+        if isinstance(value, self.context.class_type.any_element):
+            yield from self.convert_any_element(value, var, namespace)
+        elif isinstance(value, self.context.class_type.derived_element):
+            yield from self.convert_derived_element(value, namespace)
+        elif self.context.class_type.is_model(value):
+            yield from self.convert_xsi_type(value, var, namespace)
+        elif var.is_element:
+            yield from self.convert_element(value, var, namespace)
+        else:
+            yield from self.convert_data(value, var)
 
     @classmethod
     def next_value(cls, obj: Any, meta: XmlMeta) -> Iterator[Tuple[XmlVar, Any]]:
@@ -821,6 +635,209 @@ class EventGenerator:
 
                 j += 1
 
+    def convert_list(
+        self,
+        values: Iterable,
+        var: XmlVar,
+        namespace: Optional[str],
+    ) -> EventIterator:
+        """Convert an array of values to sax events.
+
+        Args:
+            values: A list, set, tuple instance
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+        """
+        for value in values:
+            yield from self.convert_value(value, var, namespace)
+
+    def convert_xsi_type(
+        self,
+        value: Any,
+        var: XmlVar,
+        namespace: Optional[str],
+    ) -> EventIterator:
+        """Convert a xsi:type value to sax events.
+
+        The value can be assigned to wildcard, element or compound fields
+
+        Args:
+            value: A model instance
+            var: The field metadata instance
+            namespace: The field namespace URI
+
+        Yields:
+            An iterator of sax events.
+        """
+        if var.is_wildcard:
+            choice = var.find_value_choice(value, True)
+            if choice:
+                yield from self.convert_value(value, choice, namespace)
+            else:
+                yield from self.convert_dataclass(value, namespace)
+        elif var.is_element:
+            xsi_type = self.xsi_type(var, value, namespace)
+            yield from self.convert_dataclass(
+                value,
+                namespace,
+                var.qname,
+                var.nillable,
+                xsi_type,
+            )
+        else:
+            # var elements/compound
+            meta = self.context.fetch(value.__class__, namespace)
+            yield from self.convert_dataclass(value, qname=meta.target_qname)
+
+    def convert_tokens(
+        self, value: Any, var: XmlVar, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert an array of token values to sax events.
+
+        Args:
+            value: A list, set, tuple instance
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+        """
+        if value or var.nillable or var.required:
+            if value and collections.is_array(value[0]):
+                for val in value:
+                    yield from self.convert_element(val, var, namespace)
+            else:
+                yield from self.convert_element(value, var, namespace)
+
+    def convert_elements(
+        self, value: Any, var: XmlVar, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert the value assigned to a compound field to sax events.
+
+        Args:
+            value: A list instance of mixed type values
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+        """
+        if collections.is_array(value):
+            for val in value:
+                yield from self.convert_choice(val, var, namespace)
+        else:
+            yield from self.convert_choice(value, var, namespace)
+
+    def xsi_type(
+        self, var: XmlVar, value: Any, namespace: Optional[str]
+    ) -> Optional[str]:
+        """Return the xsi:type for the given value and field metadata instance.
+
+        If the value type is either a child or parent for one of the var types,
+        we need to declare it as n xsi:type.
+
+        Args:
+            value: A list instance of mixed type values
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Raises:
+            SerializerError: If the value type is completely unrelated to
+                the field types.
+        """
+        if not value or value.__class__ in var.types:
+            return None
+
+        clazz = var.clazz
+        if clazz is None or self.context.is_derived(value, clazz):
+            meta = self.context.fetch(value.__class__, namespace)
+            return self.real_xsi_type(var.qname, meta.target_qname)
+
+        raise SerializerError(
+            f"{value.__class__.__name__} is not derived from {clazz.__name__}"
+        )
+
+    def convert_any_element(
+        self, value: Any, var: XmlVar, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert a generic any element instance to sax events.
+
+        Args:
+            value: A list instance of mixed type values
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+        """
+        if value.qname:
+            namespace, tag = namespaces.split_qname(value.qname)
+            yield XmlWriterEvent.START, value.qname
+
+        for key, val in value.attributes.items():
+            yield XmlWriterEvent.ATTR, key, val
+
+        yield XmlWriterEvent.DATA, value.text
+
+        for child in value.children:
+            yield from self.convert_any_type(child, var, namespace)
+
+        if value.qname:
+            yield XmlWriterEvent.END, value.qname
+
+        if value.tail:
+            yield XmlWriterEvent.DATA, value.tail
+
+    def convert_derived_element(
+        self, value: Any, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert a derived element instance to sax events.
+
+        Args:
+            value: A list instance of mixed type values
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+        """
+        if self.context.class_type.is_model(value.value):
+            meta = self.context.fetch(value.value.__class__)
+            qname = value.qname
+            xsi_type = self.real_xsi_type(qname, meta.target_qname)
+
+            yield from self.convert_dataclass(
+                value.value, namespace, qname=qname, xsi_type=xsi_type
+            )
+        else:
+            datatype = DataType.from_value(value.value)
+
+            yield XmlWriterEvent.START, value.qname
+            yield XmlWriterEvent.ATTR, QNames.XSI_TYPE, QName(str(datatype))
+            yield XmlWriterEvent.DATA, value.value
+            yield XmlWriterEvent.END, value.qname
+
+    def convert_mixed_content(
+        self,
+        values: List,
+        var: XmlVar,
+        namespace: Optional[str],
+    ) -> EventIterator:
+        """Convert mixed content values to sax events.
+
+        Args:
+            values: A list instance of mixed type values
+            var: The field metadata instance
+            namespace: The class namespace
+
+        Yields:
+            An iterator of sax events.
+        """
+        for value in values:
+            yield from self.convert_any_type(value, var, namespace)
+
     @classmethod
     def next_attribute(
         cls,
@@ -863,48 +880,31 @@ class EventGenerator:
         if nillable:
             yield QNames.XSI_NIL, "true"
 
-    @classmethod
-    def encode_primitive(cls, value: Any, var: XmlVar) -> Any:
-        """Encode a value for xml serialization.
+    def convert_value(
+        self, value: Any, var: XmlVar, namespace: Optional[str]
+    ) -> EventIterator:
+        """Convert any value to sax events according to the var instance.
 
-        Converts values to strings. QName instances is an exception,
-        those values need to wait until the XmlWriter assigns prefixes
-        to namespaces per element node. Enums and Tokens may contain
-        QName(s) so they also get a special treatment.
-
-        We can't do all the conversions in the writer because we would
-        need to carry the xml vars inside the writer. Instead of that we
-        do the easy encoding here and leave the qualified names for
-        later.
+        The order of the checks is important as more than one condition
+        can be true.
 
         Args:
-            value: The simple type vale to encode
+            value: The input value
             var: The field metadata instance
+            namespace: The class namespace URI
 
-        Returns:
-            The encoded value.
+        Yields:
+            An iterator of sax events.
         """
-        if isinstance(value, (str, QName)) or var is None:
-            return value
-
-        if collections.is_array(value):
-            return [cls.encode_primitive(v, var) for v in value]
-
-        if isinstance(value, Enum):
-            return cls.encode_primitive(value.value, var)
-
-        return converter.serialize(value, format=var.format)
-
-    @classmethod
-    def real_xsi_type(cls, qname: str, target_qname: Optional[str]) -> Optional[str]:
-        """Compare the qname with the target qname and return the real xsi:type.
-
-        Args:
-            qname: The field type qualified name
-            target_qname: The value type qualified name
-
-        Returns:
-            None if the qname and target qname match, otherwise
-            return the target qname.
-        """
-        return target_qname if target_qname != qname else None
+        if var.mixed:
+            yield from self.convert_mixed_content(value, var, namespace)
+        elif var.is_text:
+            yield from self.convert_data(value, var)
+        elif var.tokens:
+            yield from self.convert_tokens(value, var, namespace)
+        elif var.is_elements:
+            yield from self.convert_elements(value, var, namespace)
+        elif var.list_element and collections.is_array(value):
+            yield from self.convert_list(value, var, namespace)
+        else:
+            yield from self.convert_any_type(value, var, namespace)

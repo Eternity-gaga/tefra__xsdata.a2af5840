@@ -151,12 +151,6 @@ class PycodeSerializer:
 
         next_level = level + 1
         yield "{\n"
-        for key, value in obj.items():
-            yield spaces * next_level
-            yield from self.repr_object(key, next_level, types)
-            yield ": "
-            yield from self.repr_object(value, next_level, types)
-            yield ",\n"
 
         yield f"{spaces * level}}}"
 
