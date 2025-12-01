@@ -134,9 +134,6 @@ class ElementMapper(RawDocumentMapper):
             attr_type = cls.build_attr_type("value", element.text)
             cls.build_attr(target, "value", attr_type, None, Tag.SIMPLE_TYPE)
 
-            if any(attr.tag == Tag.ELEMENT for attr in target.attrs):
-                target.mixed = True
-
     @classmethod
     def sequential_groups(cls, element: AnyElement) -> List[List[int]]:
         """Identify sequential groups of repeating attributes.
