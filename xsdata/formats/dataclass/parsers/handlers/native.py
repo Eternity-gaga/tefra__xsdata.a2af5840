@@ -43,6 +43,32 @@ class XmlEventHandler(XmlHandler):
 
         return self.process_context(ctx, ns_map)
 
+    def merge_parent_namespaces(self, ns_map: Dict[Optional[str], str]) -> Dict:
+        """Merge the given prefix-URI map with the parent node map.
+
+        This method also registers new prefixes with the parser.
+
+        Args:
+            ns_map: The current element namespace prefix-URI map
+
+        Returns:
+            The new merged namespace prefix-URI map.
+        """
+        if self.queue:
+            parent_ns_map = self.queue[-1].ns_map
+
+            if not ns_map:
+                return parent_ns_map
+
+            result = parent_ns_map.copy() if parent_ns_map else {}
+        else:
+            result = {}
+
+        for prefix, uri in ns_map.items():
+            result[prefix] = uri
+
+        return result
+
     def process_context(
         self, context: Iterable[Tuple[str, Any]], ns_map: Dict[Optional[str], str]
     ) -> Any:
@@ -86,32 +112,6 @@ class XmlEventHandler(XmlHandler):
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
-
-    def merge_parent_namespaces(self, ns_map: Dict[Optional[str], str]) -> Dict:
-        """Merge the given prefix-URI map with the parent node map.
-
-        This method also registers new prefixes with the parser.
-
-        Args:
-            ns_map: The current element namespace prefix-URI map
-
-        Returns:
-            The new merged namespace prefix-URI map.
-        """
-        if self.queue:
-            parent_ns_map = self.queue[-1].ns_map
-
-            if not ns_map:
-                return parent_ns_map
-
-            result = parent_ns_map.copy() if parent_ns_map else {}
-        else:
-            result = {}
-
-        for prefix, uri in ns_map.items():
-            result[prefix] = uri
-
-        return result
 
 
 def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
