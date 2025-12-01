@@ -34,31 +34,6 @@ class AbstractGenerator(abc.ABC):
 
     __slots__ = "config"
 
-    def __init__(self, config: GeneratorConfig):
-        self.config = config
-
-    def module_name(self, module: str) -> str:
-        """Convert the given module name to match the generator conventions."""
-        return module
-
-    def package_name(self, package: str) -> str:
-        """Convert the given module name to match the generator conventions."""
-        return package
-
-    @abc.abstractmethod
-    def render(self, classes: List[Class]) -> Iterator[GeneratorResult]:
-        """Return an iterator of the generated results."""
-
-    @classmethod
-    def group_by_package(cls, classes: List[Class]) -> Dict[Path, List[Class]]:
-        """Group the given list of classes by the target package directory."""
-        return group_by(classes, lambda x: package_path(x.target_module))
-
-    @classmethod
-    def group_by_module(cls, classes: List[Class]) -> Dict[Path, List[Class]]:
-        """Group the given list of classes by the target module directory."""
-        return group_by(classes, lambda x: module_path(x.target_module))
-
     def render_header(self) -> str:
         """Generate a header for the writer to prepend on the output files."""
         if not self.config.output.include_header:
@@ -71,6 +46,31 @@ class AbstractGenerator(abc.ABC):
             f"See: https://xsdata.readthedocs.io/\n"
             '"""\n'
         )
+
+    def package_name(self, package: str) -> str:
+        """Convert the given module name to match the generator conventions."""
+        return package
+
+    def module_name(self, module: str) -> str:
+        """Convert the given module name to match the generator conventions."""
+        return module
+
+    @classmethod
+    def group_by_package(cls, classes: List[Class]) -> Dict[Path, List[Class]]:
+        """Group the given list of classes by the target package directory."""
+        return group_by(classes, lambda x: package_path(x.target_module))
+
+    @classmethod
+    def group_by_module(cls, classes: List[Class]) -> Dict[Path, List[Class]]:
+        """Group the given list of classes by the target module directory."""
+        return group_by(classes, lambda x: module_path(x.target_module))
+
+    def __init__(self, config: GeneratorConfig):
+        self.config = config
+
+    @abc.abstractmethod
+    def render(self, classes: List[Class]) -> Iterator[GeneratorResult]:
+        """Return an iterator of the generated results."""
 
     def normalize_packages(self, classes: List[Class]):
         """Normalize the classes module and package names.
