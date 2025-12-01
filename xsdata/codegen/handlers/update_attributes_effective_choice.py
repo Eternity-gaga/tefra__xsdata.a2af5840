@@ -103,10 +103,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         for index, attr in enumerate(target.attrs):
             group = collections.find_connected_component(groups, index)
 
-            if group == -1:
-                attrs.append(attr)
-                continue
-
             pos = collections.find(attrs, attr)
             if pos == -1:
                 attr.restrictions.choice = (group * -1) - 1
