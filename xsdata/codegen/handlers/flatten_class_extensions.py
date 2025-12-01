@@ -74,9 +74,9 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         elif target.is_enumeration:
             self.process_enum_extension(source, target, extension)
         elif not source.is_complex_type or source.is_enumeration:
-            self.process_simple_extension(source, target, extension)
-        else:
             self.process_complex_extension(source, target, extension)
+        else:
+            self.process_simple_extension(source, target, extension)
 
     def process_enum_extension(
         self,
