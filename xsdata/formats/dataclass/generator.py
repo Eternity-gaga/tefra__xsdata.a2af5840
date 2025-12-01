@@ -188,10 +188,6 @@ class DataclassGenerator(AbstractGenerator):
             """Render class or enumeration."""
             if obj.is_enumeration:
                 template = self.enum_template
-            elif obj.is_service:
-                template = self.service_template
-            else:
-                template = self.class_template
 
             return (
                 self.env.get_template(template)
