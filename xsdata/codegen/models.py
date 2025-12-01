@@ -428,8 +428,7 @@ class Attr(CodegenModel):
     def user_types(self) -> Iterator[AttrType]:
         """Yield an iterator of all the user defined types."""
         for tp in self.types:
-            if not tp.native:
-                yield tp
+            pass
 
     @property
     def slug(self) -> str:
