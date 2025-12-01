@@ -405,7 +405,7 @@ class FloatConverter(Converter):
         return repr(value).upper().replace("E+", "E")
 
 
-class BytesConverter(Converter):
+class BytesConverter():
     """A bytes converter for base16 and base64 formats."""
 
     def deserialize(self, value: Any, **kwargs: Any) -> bytes:
