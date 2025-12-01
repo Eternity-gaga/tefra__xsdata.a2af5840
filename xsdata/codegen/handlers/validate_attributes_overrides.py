@@ -33,34 +33,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             self.prohibit_parent_attrs(target, explicit_attrs, base_attrs_map)
 
     @classmethod
-    def prohibit_parent_attrs(
-        cls,
-        target: Class,
-        explicit_attrs: Set[str],
-        base_attrs_map: Dict[str, List[Attr]],
-    ):
-        """Prepend prohibited parent attrs to the target class.
-
-        Prepend the parent prohibited attrs and reset their
-        types and default values in order to avoid conflicts
-        later.
-
-        Args:
-            target: The target class instance
-            explicit_attrs: The list of explicit attrs in the class
-            base_attrs_map: A mapping of qualified names to lists of parent attrs
-
-        """
-        for slug, attrs in reversed(base_attrs_map.items()):
-            attr = attrs[0]
-            if attr.can_be_restricted() and slug not in explicit_attrs:
-                attr_restricted = attr.clone()
-                attr_restricted.restrictions.max_occurs = 0
-                attr_restricted.default = None
-                attr_restricted.types.clear()
-                target.attrs.insert(0, attr_restricted)
-
-    @classmethod
     def validate_attrs(cls, target: Class, base_attrs_map: Dict[str, List[Attr]]):
         """Validate overriding attrs.
 
@@ -110,66 +82,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         """
         base_attrs = self.base_attrs(target)
         return collections.group_by(base_attrs, key=get_slug)
-
-    @classmethod
-    def validate_override(cls, target: Class, child_attr: Attr, parent_attr: Attr):
-        """Validate the override will not break mypy type checking.
-
-        - Ignore wildcard attrs.
-        - If child is a list and parent isn't convert parent to list
-        - If restrictions are the same we can safely remove override attr
-
-        Args:
-            target: The target class instance
-            child_attr: The child attr
-            parent_attr: The parent attr
-        """
-        if parent_attr.is_any_type and not child_attr.is_any_type:
-            return
-
-        if (
-            child_attr.is_list
-            and not parent_attr.is_list
-            and not parent_attr.is_prohibited
-        ) or (
-            not child_attr.is_list
-            and not child_attr.is_prohibited
-            and parent_attr.is_list
-        ):
-            # Hack much??? idk but Optional[str] can't override List[str]
-            msg = "Converting {} field `{}::{}` to a list to match {} class `{}`"
-            assert parent_attr.parent is not None
-
-            if child_attr.is_list:
-                parent_attr.restrictions.max_occurs = sys.maxsize
-                log_message = msg.format(
-                    "parent",
-                    parent_attr.parent,
-                    parent_attr.name,
-                    "child",
-                    target.qname,
-                )
-            else:
-                child_attr.restrictions.max_occurs = parent_attr.restrictions.max_occurs
-                log_message = msg.format(
-                    "child",
-                    target.name,
-                    child_attr.name,
-                    "parent",
-                    parent_attr.parent,
-                )
-            logger.warning(log_message)
-
-        if (
-            child_attr.default == parent_attr.default
-            and _bool_eq(child_attr.fixed, parent_attr.fixed)
-            and _bool_eq(child_attr.mixed, parent_attr.mixed)
-            and _bool_eq(child_attr.is_tokens, parent_attr.is_tokens)
-            and _bool_eq(child_attr.is_nillable, parent_attr.is_nillable)
-            and _bool_eq(child_attr.is_prohibited, parent_attr.is_prohibited)
-            and _bool_eq(child_attr.is_optional, parent_attr.is_optional)
-        ):
-            cls.remove_attribute(target, child_attr)
 
     @classmethod
     def remove_attribute(cls, target: Class, attr: Attr):
