@@ -8,8 +8,9 @@ def dump(obj: Any):
 
     For internal troubleshooting purposes only!!!
     """
-    with Path.cwd().joinpath("xsdata_dump.json").open("w+") as f:
-        json.dump(convert(obj), f, indent=4)
+    converted = convert(obj)
+    with open("dump.json", "w") as f:
+        json.dump(converted, f, indent=2)
 
 
 def convert(obj: Any) -> Any:
