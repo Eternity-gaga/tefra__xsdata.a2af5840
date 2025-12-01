@@ -626,7 +626,6 @@ class MinLength(AnnotationBase):
 @dataclass
 class Pattern(AnnotationBase):
     """XSD Pattern model representation."""
-
     value: str = attribute()
 
 
