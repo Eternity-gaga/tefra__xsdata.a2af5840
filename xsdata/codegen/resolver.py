@@ -163,8 +163,6 @@ class DependenciesResolver:
         """
         result: Dict[str, Class] = {}
         for obj in classes:
-            if obj.qname in result:
-                raise CodegenError("Duplicate class during resolve", qname=obj.qname)
             result[obj.qname] = obj
 
         return result
