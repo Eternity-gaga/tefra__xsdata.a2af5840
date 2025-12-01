@@ -99,28 +99,6 @@ class ElementMapper(RawDocumentMapper):
             namespace: The namespace.
         """
         sequences = cls.sequential_groups(element)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                if child.tail:
-                    target.mixed = True
-
-                if child.attributes or child.children:
-                    inner = cls.build_class(child, namespace)
-                    inner.parent = target
-                    attr_type = AttrType(qname=inner.qname, forward=True)
-                    target.inner.append(inner)
-                else:
-                    attr_type = cls.build_attr_type(child.qname, child.text)
-
-                sequence = collections.find_connected_component(sequences, index)
-                cls.build_attr(
-                    target,
-                    child.qname,
-                    attr_type,
-                    namespace,
-                    Tag.ELEMENT,
-                    sequence + 1,
-                )
 
     @classmethod
     def build_text(cls, target: Class, element: AnyElement):
