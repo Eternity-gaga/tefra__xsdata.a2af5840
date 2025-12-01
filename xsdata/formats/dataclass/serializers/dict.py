@@ -81,6 +81,8 @@ class DictEncoder:
         return converter.serialize(value, format=var.format)
 
     def next_value(self, obj: Any) -> Iterator[Tuple[str, Any]]:
+        ignore_optionals = self.config.ignore_default_attributes
+        meta = self.context.build(obj.__class__, globalns=self.config.globalns)
         """Fetch the next value of a model instance to convert.
 
         Args:
@@ -89,8 +91,6 @@ class DictEncoder:
         Yields:
             An iterator of field name and value tuples.
         """
-        ignore_optionals = self.config.ignore_default_attributes
-        meta = self.context.build(obj.__class__, globalns=self.config.globalns)
 
         for var in meta.get_all_vars():
             value = getattr(obj, var.name)
