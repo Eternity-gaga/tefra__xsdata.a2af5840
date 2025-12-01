@@ -783,8 +783,6 @@ class Filters:
         Returns:
             The string representation of the type hint.
         """
-        results = []
-        iterable_fmt = self._get_iterable_format()
         for choice in attr.choices:
             names = self._field_type_names(obj, choice, choice=False)
             if choice.is_tokens:
