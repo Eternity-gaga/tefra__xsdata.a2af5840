@@ -414,9 +414,9 @@ class ResourceTransformer:
 
         return TYPE_UNKNOWN
 
-    def analyze_classes(self, classes: List[Class]) -> List[Class]:
+    def analyze_classes(self, classes: List[Class]) ->List[Class]:
         """Analyzer the given class list and return the final list of classes."""
-        container = ClassContainer(config=self.config)
+        container = ClassContainer(self.config)
         container.extend(classes)
         container.process()
         return list(container)
