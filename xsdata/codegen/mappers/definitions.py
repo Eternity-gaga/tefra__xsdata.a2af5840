@@ -428,21 +428,9 @@ class DefinitionsMapper:
             An iterator of class attrs.
         """
         parts = []
-        if "part" in extended.attributes:
-            parts.append(extended.attributes["part"])
-        elif "parts" in extended.attributes:
-            parts.extend(extended.attributes["parts"].split())
-
-        if "message" in extended.attributes:
-            message_name = namespaces.local_name(extended.attributes["message"])
-        else:
-            message_name = text.suffix(message)
 
         definition_message = definitions.find_message(message_name)
         message_parts = definition_message.parts
-
-        if parts:
-            message_parts = [part for part in message_parts if part.name in parts]
 
         yield from cls.build_parts_attributes(message_parts, ns_map)
 
