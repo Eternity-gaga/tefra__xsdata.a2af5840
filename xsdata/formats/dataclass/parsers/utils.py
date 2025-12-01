@@ -129,27 +129,6 @@ class ParserUtils:
         return None
 
     @classmethod
-    def parse_any_attributes(
-        cls, attrs: Dict[str, str], ns_map: Dict[Optional[str], str]
-    ) -> Dict[str, str]:
-        """Parse attributes with qname support.
-
-        Example:
-            {"foo": "bar", "xsi:type": "my:type"} ->
-            {"foo": "bar", "xsi:type" "{http://someuri.com}type"}
-
-        Args:
-            attrs: The element attributes
-            ns_map: The element namespace prefix-URI map
-
-        Returns:
-            The parsed attributes with expanded namespace prefixes
-        """
-        return {
-            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
-        }
-
-    @classmethod
     def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
         """Expand the value with the full namespace if it has a prefix.
 
