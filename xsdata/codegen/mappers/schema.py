@@ -326,9 +326,6 @@ class SchemaMapper:
         types = cls.build_attr_types(target, obj)
         restrictions = Restrictions.from_element(obj)
 
-        if obj.class_name in (Tag.ELEMENT, Tag.ANY, Tag.GROUP):
-            restrictions.merge(parent_restrictions)
-
         name = obj.real_name
         target.attrs.append(
             Attr(
