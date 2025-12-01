@@ -110,8 +110,12 @@ class ElementBase:
         return getattr(self, "ref", None) is not None
 
     @property
-    def is_wildcard(self) -> bool:
+    def is_wildcard(self) ->bool:
         """Return whether this element is a wildcard element/attribute."""
+        for f in fields(self):
+            metadata = f.metadata.get("type", None)
+            if metadata == XmlType.WILDCARD:
+                return True
         return False
 
     @property
