@@ -356,17 +356,6 @@ class ResourceTransformer:
         definitions = parser.from_bytes(input_stream, Definitions)
         namespace = definitions.target_namespace
 
-        for imp in definitions.imports:
-            if not imp.location:
-                continue
-
-            if imp.location.endswith("wsdl"):
-                sub_definition = self.parse_definitions(imp.location, namespace)
-                if sub_definition:
-                    definitions.merge(sub_definition)
-            else:
-                self.process_schema(imp.location)
-
         return definitions
 
     def load_resource(self, uri: str) -> Optional[bytes]:
