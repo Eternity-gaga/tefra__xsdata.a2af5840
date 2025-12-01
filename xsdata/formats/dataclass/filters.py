@@ -713,7 +713,6 @@ class Filters:
 
         qname, reference = attr.default[6:].split("::", 1)
         qname = next(x.alias or qname for x in attr.types if x.qname == qname)
-        name = namespaces.local_name(qname)
         class_name = self.class_name(name)
 
         if attr.is_tokens:
