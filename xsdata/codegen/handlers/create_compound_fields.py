@@ -31,42 +31,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         super().__init__(container)
         self.config = container.config.output.compound_fields
 
-    def process(self, target: Class):
-        """Process the attrs of class that belong in the same choice.
-
-        If the compound fields configuration is enabled replace the
-        attrs with a compound attr, otherwise recalculate the min
-        occurs restriction for each of them.
-
-        Args:
-            target: The target class instance
-        """
-        groups = group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice and len(attrs) > 1:
-                if self.config.enabled:
-                    self.group_fields(target, attrs)
-                else:
-                    self.calculate_choice_min_occurs(attrs)
-
-    @classmethod
-    def calculate_choice_min_occurs(cls, attrs: List[Attr]):
-        """Calculate the min occurs restriction of the attrs.
-
-        If that attr has a path that includes a xs:choice
-        with min occurs less than 1, update the attr min
-        occurs restriction to zero, effectively marking
-        it as optional.
-
-        Args:
-            attrs: A list of attrs that belong in the same xs:choice.
-        """
-        for attr in attrs:
-            for path in attr.restrictions.path:
-                name, index, mi, ma = path
-                if name == CHOICE and mi <= 1:
-                    attr.restrictions.min_occurs = 0
-
     @classmethod
     def update_counters(cls, attr: Attr, counters: Dict):
         """Update the counters dictionary with the attr min/max restrictions.
@@ -208,26 +172,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
         reserved = self.build_reserved_names(target, names)
         return ClassUtils.unique_name(name, reserved)
-
-    def build_reserved_names(self, target: Class, names: List[str]) -> Set[str]:
-        """Build a set of reserved attr names.
-
-        The method will also check parent attrs.
-
-        Args:
-            target: The target class instance
-            names: The potential names for the compound attr
-        """
-        names_counter = Counter(names)
-        all_attrs = self.base_attrs(target)
-        all_attrs.extend(target.attrs)
-
-        return {
-            attr.slug
-            for attr in all_attrs
-            if attr.xml_type != XmlType.ELEMENTS
-            or Counter([x.local_name for x in attr.choices]) != names_counter
-        }
 
     @classmethod
     def build_attr_choice(cls, attr: Attr) -> Attr:
