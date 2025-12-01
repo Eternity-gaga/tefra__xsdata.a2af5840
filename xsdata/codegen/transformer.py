@@ -159,16 +159,27 @@ class ResourceTransformer:
         Args:
             uris: A list of absolute URI strings to process
         """
-        sources = defaultdict(list)
+        groups = defaultdict(list)
+    
         for uri in uris:
-            tp = self.classify_resource(uri)
-            sources[tp].append(uri)
-
-        self.process_definitions(sources[TYPE_DEFINITION])
-        self.process_schemas(sources[TYPE_SCHEMA])
-        self.process_dtds(sources[TYPE_DTD])
-        self.process_xml_documents(sources[TYPE_XML])
-        self.process_json_documents(sources[TYPE_JSON])
+            resource_type = self.classify_resource(uri)
+            if resource_type != TYPE_UNKNOWN:
+                groups[resource_type].append(uri)
+    
+        if TYPE_DEFINITION in groups:
+            self.process_definitions(groups[TYPE_DEFINITION])
+    
+        if TYPE_SCHEMA in groups:
+            self.process_schemas(groups[TYPE_SCHEMA])
+    
+        if TYPE_DTD in groups:
+            self.process_dtds(groups[TYPE_DTD])
+    
+        if TYPE_XML in groups:
+            self.process_xml_documents(groups[TYPE_XML])
+    
+        if TYPE_JSON in groups:
+            self.process_json_documents(groups[TYPE_JSON])
 
     def process_definitions(self, uris: List[str]):
         """Process a list of wsdl resources.
