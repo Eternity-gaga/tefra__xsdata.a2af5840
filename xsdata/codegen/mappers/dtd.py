@@ -130,9 +130,6 @@ class DtdMapper:
         Returns:
             The mapped attr type instance.
         """
-        if attribute.type == DtdAttributeType.ENUMERATION:
-            cls.build_enumeration(target, attribute.name, attribute.values)
-            return AttrType(qname=attribute.name, forward=True)
 
         return AttrType(qname=str(attribute.data_type), native=True)
 
