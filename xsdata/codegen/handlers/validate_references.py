@@ -51,9 +51,6 @@ class ValidateReferences(ContainerHandlerInterface):
             def build(target: Class):
                 yield target.ref, target.qname
 
-                for inner in target.inner:
-                    yield from build(inner)
-
             for target in self.container:
                 yield from build(target)
 
