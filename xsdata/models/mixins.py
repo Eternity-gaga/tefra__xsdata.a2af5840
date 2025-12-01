@@ -161,12 +161,6 @@ class ElementBase:
 
     def children(self, condition: Callable = return_true) -> Iterator["ElementBase"]:
         """Yield the children recursively that match the given condition."""
-        for f in fields(self):
-            value = getattr(self, f.name)
-            if isinstance(value, list) and value and isinstance(value[0], ElementBase):
-                yield from (val for val in value if condition(val))
-            elif isinstance(value, ElementBase) and condition(value):
-                yield value
 
 
 def text_node(**kwargs: Any) -> Any:
