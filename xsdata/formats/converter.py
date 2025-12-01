@@ -764,7 +764,7 @@ class DateTimeBase(Converter, metaclass=abc.ABCMeta):
 class TimeConverter(DateTimeBase):
     """A datetime.time converter."""
 
-    def deserialize(self, value: Any, **kwargs: Any) -> time:
+    def deserialize(self, value: Any, **kwargs: Any) ->time:
         """Convert the input str to a time instance.
 
         Args:
