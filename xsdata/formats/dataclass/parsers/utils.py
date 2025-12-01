@@ -59,19 +59,6 @@ class ParserUtils:
         return build_qname(namespace, name)
 
     @classmethod
-    def xsi_nil(cls, attrs: Dict) -> Optional[bool]:
-        """Return whether xsi:nil attribute value.
-
-        Args:
-            attrs: The element attributes
-
-        Returns:
-            The bool value or None if it doesn't exist.
-        """
-        xsi_nil = attrs.get(QNames.XSI_NIL)
-        return xsi_nil == constants.XML_TRUE if xsi_nil else None
-
-    @classmethod
     def parse_value(
         cls,
         value: Any,
@@ -111,22 +98,45 @@ class ParserUtils:
         return converter.deserialize(value, types, ns_map=ns_map, format=format)
 
     @classmethod
-    def normalize_content(cls, value: Optional[str]) -> Optional[str]:
-        """Normalize element text or tail content.
+    def validate_fixed_value(cls, meta: XmlMeta, var: XmlVar, value: Any):
+        """Validate if the parsed value matches the fixed value.
 
-        If content is just whitespace return None, otherwise preserve
-        the original content.
+        Special cases
+            - float nans are never equal in python
+            - strings with whitespaces, need trimming
+
+        """
+
+        default_value = var.default() if callable(var.default) else var.default
+        if (
+            isinstance(default_value, float)
+            and isinstance(value, float)
+            and math.isnan(default_value)
+            and math.isnan(value)
+        ) or (
+            isinstance(default_value, str)
+            and isinstance(value, str)
+            and default_value.strip() == value.strip()
+        ):
+            return
+
+        if default_value != value:
+            raise ParserError(
+                f"Fixed value mismatch {meta.qname}:{var.qname}, `{default_value} != {value}`"
+            )
+
+    @classmethod
+    def xsi_nil(cls, attrs: Dict) -> Optional[bool]:
+        """Return whether xsi:nil attribute value.
 
         Args:
-            value: The element content
+            attrs: The element attributes
 
         Returns:
-            The normalized content
+            The bool value or None if it doesn't exist.
         """
-        if value and value.strip():
-            return value
-
-        return None
+        xsi_nil = attrs.get(QNames.XSI_NIL)
+        return xsi_nil == constants.XML_TRUE if xsi_nil else None
 
     @classmethod
     def parse_any_attributes(
@@ -167,29 +177,19 @@ class ParserUtils:
         return value
 
     @classmethod
-    def validate_fixed_value(cls, meta: XmlMeta, var: XmlVar, value: Any):
-        """Validate if the parsed value matches the fixed value.
+    def normalize_content(cls, value: Optional[str]) -> Optional[str]:
+        """Normalize element text or tail content.
 
-        Special cases
-            - float nans are never equal in python
-            - strings with whitespaces, need trimming
+        If content is just whitespace return None, otherwise preserve
+        the original content.
 
+        Args:
+            value: The element content
+
+        Returns:
+            The normalized content
         """
+        if value and value.strip():
+            return value
 
-        default_value = var.default() if callable(var.default) else var.default
-        if (
-            isinstance(default_value, float)
-            and isinstance(value, float)
-            and math.isnan(default_value)
-            and math.isnan(value)
-        ) or (
-            isinstance(default_value, str)
-            and isinstance(value, str)
-            and default_value.strip() == value.strip()
-        ):
-            return
-
-        if default_value != value:
-            raise ParserError(
-                f"Fixed value mismatch {meta.qname}:{var.qname}, `{default_value} != {value}`"
-            )
+        return None
