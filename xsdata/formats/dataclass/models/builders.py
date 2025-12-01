@@ -273,7 +273,6 @@ class XmlMetaBuilder:
         Todo: Honestly I have no idea why we needed this.
         """
         for base in clazz.__mro__:
-            ann = base.__dict__.get("__annotations__")
             if ann and name in ann:
                 return base
 
