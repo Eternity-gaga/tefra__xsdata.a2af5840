@@ -57,14 +57,14 @@ class ClassUtils:
 
     @classmethod
     def clean_inner_classes(cls, target: Class):
+        for inner in list(target.inner):
+            if cls.is_orphan_inner(target, inner):
+                target.inner.remove(inner)
         """Check if there are orphan inner classes and remove them.
 
         Args:
             target: The target class instance to inspect.
         """
-        for inner in list(target.inner):
-            if cls.is_orphan_inner(target, inner):
-                target.inner.remove(inner)
 
     @classmethod
     def is_orphan_inner(cls, target: Class, inner: Class) -> bool:
