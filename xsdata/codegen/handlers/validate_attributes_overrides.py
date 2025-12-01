@@ -62,6 +62,17 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
 
     @classmethod
     def validate_attrs(cls, target: Class, base_attrs_map: Dict[str, List[Attr]]):
+        for attr in list(target.attrs):
+            base_attrs = base_attrs_map.get(attr.slug)
+
+            if base_attrs:
+                base_attr = base_attrs[0]
+                if cls.overrides(attr, base_attr):
+                    cls.validate_override(target, attr, base_attr)
+                else:
+                    cls.resolve_conflict(attr, base_attr)
+            elif attr.is_prohibited:
+                cls.remove_attribute(target, attr)
         """Validate overriding attrs.
 
         Cases:
@@ -74,17 +85,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             target: The target class instance
             base_attrs_map: A mapping of qualified names to lists of parent attrs
         """
-        for attr in list(target.attrs):
-            base_attrs = base_attrs_map.get(attr.slug)
-
-            if base_attrs:
-                base_attr = base_attrs[0]
-                if cls.overrides(attr, base_attr):
-                    cls.validate_override(target, attr, base_attr)
-                else:
-                    cls.resolve_conflict(attr, base_attr)
-            elif attr.is_prohibited:
-                cls.remove_attribute(target, attr)
 
     @classmethod
     def overrides(cls, a: Attr, b: Attr) -> bool:
