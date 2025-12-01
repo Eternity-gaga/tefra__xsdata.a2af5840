@@ -194,7 +194,6 @@ class DtdMapper:
         """
         content_type = content.type
         if content_type == DtdContentType.ELEMENT:
-            restrictions = cls.build_restrictions(content.occur, **kwargs)
             cls.build_element(target, content.name, restrictions)
         elif content_type == DtdContentType.SEQ:
             cls.build_content_tree(target, content, **kwargs)
