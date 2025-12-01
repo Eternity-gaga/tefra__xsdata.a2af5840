@@ -821,7 +821,6 @@ class Filters:
         result = self._field_type_names(obj, choice, choice=True)
 
         if choice.is_tokens:
-            iterable_fmt = self._get_iterable_format()
             result = iterable_fmt.format(result)
 
         if result.startswith('"'):
