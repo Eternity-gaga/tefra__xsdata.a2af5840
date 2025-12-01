@@ -59,26 +59,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         index = target.attrs.index(attr)
         assert self.substitutions is not None
 
-        for attr_type in attr.types:
-            if attr_type.substituted:
-                continue
-
-            attr_type.substituted = True
-            for substitution in self.substitutions.get(attr_type.qname, []):
-                self.prepare_substituted(attr)
-
-                clone = ClassUtils.clone_attribute(substitution, attr.restrictions)
-                clone.restrictions.min_occurs = 0
-                clone.restrictions.max_occurs = attr.restrictions.max_occurs
-
-                attr.substitution = clone.substitution = attr_type.name
-
-                pos = collections.find(target.attrs, clone)
-                index = pos + 1 if pos > -1 else index
-                target.attrs.insert(index, clone)
-
-                self.process_attribute(target, clone)
-
     def create_substitutions(self):
         """Build the substitutions mapping of type names to attr values.
 
