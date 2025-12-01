@@ -118,7 +118,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             self.assign(classes, package, module)
 
     def group_by_namespace_clusters(self):
-        """Group strongly connected classes together by namespaces."""
         for group in self.strongly_connected_classes():
             classes = self.sort_classes(group)
             namespaces = set(map(get_target_namespace, classes))
@@ -131,6 +130,7 @@ class DesignateClassPackages(ContainerHandlerInterface):
             parts = self.combine_ns_package(classes[0].target_namespace)
             module = classes[0].name
             self.assign(classes, ".".join(parts), module)
+        """Group strongly connected classes together by namespaces."""
 
     def sort_classes(self, qnames: Set[str]) -> List[Class]:
         """Sort classes by their dependencies graph.
