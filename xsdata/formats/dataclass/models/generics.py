@@ -40,7 +40,6 @@ class DerivedElement(Generic[T]):
         value: The wrapped value
         type: The real xsi:type
     """
-
     qname: str
     value: T
     type: Optional[str] = None
