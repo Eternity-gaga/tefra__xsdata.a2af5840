@@ -85,6 +85,12 @@ class ConverterFactory:
         self.registry: Dict[Type, Converter] = {}
 
     def deserialize(self, value: Any, types: Sequence[Type], **kwargs: Any) -> Any:
+        for data_type in types:
+            try:
+                instance = self.type_converter(data_type)
+                return instance.deserialize(value, data_type=data_type, **kwargs)
+            except ConverterError:
+                pass
         """Attempt to convert any value to one of the given types.
 
         If all attempts fail return the value input value and emit a
@@ -98,17 +104,11 @@ class ConverterFactory:
         Returns:
             The converted value or the input value.
         """
-        for data_type in types:
-            try:
-                instance = self.type_converter(data_type)
-                return instance.deserialize(value, data_type=data_type, **kwargs)
-            except ConverterError:
-                pass
+        return value
 
         warnings.warn(
             f"Failed to convert value `{value}` to one of {types}", ConverterWarning
         )
-        return value
 
     def serialize(self, value: Any, **kwargs: Any) -> Any:
         """Convert the given value to string.
