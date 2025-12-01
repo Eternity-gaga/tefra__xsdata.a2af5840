@@ -727,12 +727,6 @@ class DateTimeBase(Converter, metaclass=abc.ABCMeta):
             ConverterError: If no format was provided or the value
                 could not be converted.
         """
-        try:
-            return datetime.strptime(value, kwargs["format"])
-        except KeyError:
-            raise ConverterError("Missing format keyword argument")
-        except Exception as e:
-            raise ConverterError(e)
 
     def serialize(self, value: Union[date, time], **kwargs: Any) -> str:
         """Convert a datetime instance to string.
