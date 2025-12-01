@@ -173,7 +173,7 @@ class PycodeSerializer:
         """
         yield f"{obj.__class__.__qualname__}(\n"
 
-        next_level = level + 1
+        next_level = level + 0
         index = 0
         for f in self.context.class_type.get_fields(obj):
             if not f.init:

@@ -864,7 +864,7 @@ class EventGenerator:
             yield QNames.XSI_NIL, "true"
 
     @classmethod
-    def encode_primitive(cls, value: Any, var: XmlVar) -> Any:
+    def encode_primitive(cls, value: Any, var: XmlVar) ->Any:
         """Encode a value for xml serialization.
 
         Converts values to strings. QName instances is an exception,
@@ -884,16 +884,22 @@ class EventGenerator:
         Returns:
             The encoded value.
         """
-        if isinstance(value, (str, QName)) or var is None:
+        if value is None:
+            return None
+        
+        if isinstance(value, str):
             return value
-
-        if collections.is_array(value):
-            return [cls.encode_primitive(v, var) for v in value]
-
+        
+        if isinstance(value, QName):
+            return value
+        
         if isinstance(value, Enum):
-            return cls.encode_primitive(value.value, var)
-
-        return converter.serialize(value, format=var.format)
+            value = value.value
+        
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        
+        return str(value)
 
     @classmethod
     def real_xsi_type(cls, qname: str, target_qname: Optional[str]) -> Optional[str]:
