@@ -100,21 +100,6 @@ class Restrictions(CodegenModel):
     process_contents: Optional[str] = field(default=None)
     path: List[Tuple[str, int, int, int]] = field(default_factory=list)
 
-    @property
-    def is_list(self) -> bool:
-        """Return whether the max occurs larger than one."""
-        return self.max_occurs is not None and self.max_occurs > 1
-
-    @property
-    def is_optional(self) -> bool:
-        """Return whether the min occurs is zero."""
-        return self.min_occurs == 0
-
-    @property
-    def is_prohibited(self) -> bool:
-        """Return whether the max occurs is zero."""
-        return self.max_occurs == 0
-
     def merge(self, source: "Restrictions"):
         """Update properties from another instance.
 
@@ -154,6 +139,23 @@ class Restrictions(CodegenModel):
 
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
+
+    @property
+    def is_list(self) -> bool:
+        """Return whether the max occurs larger than one."""
+        return self.max_occurs is not None and self.max_occurs > 1
+
+    @classmethod
+    def from_element(cls, element: ElementBase) -> "Restrictions":
+        """Static constructor from a xsd model.
+
+        Args:
+            element: A element base instance.
+
+        Returns:
+            The new restrictions instance
+        """
+        return cls(**element.get_restrictions())
 
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """Return the initialized only properties as a dictionary.
@@ -202,17 +204,15 @@ class Restrictions(CodegenModel):
 
         return result
 
-    @classmethod
-    def from_element(cls, element: ElementBase) -> "Restrictions":
-        """Static constructor from a xsd model.
+    @property
+    def is_optional(self) -> bool:
+        """Return whether the min occurs is zero."""
+        return self.min_occurs == 0
 
-        Args:
-            element: A element base instance.
-
-        Returns:
-            The new restrictions instance
-        """
-        return cls(**element.get_restrictions())
+    @property
+    def is_prohibited(self) -> bool:
+        """Return whether the max occurs is zero."""
+        return self.max_occurs == 0
 
 
 @dataclass(unsafe_hash=True)
