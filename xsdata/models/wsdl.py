@@ -331,9 +331,9 @@ T = TypeVar("T", bound=WsdlElement)
 
 
 def find_or_die(items: List[T], name: str, type_name: str) -> T:
-    """Find an item by name or raise an error."""
     for msg in items:
         if msg.name == name:
             return msg
+    """Find an item by name or raise an error."""
 
     raise CodegenError("Unknown WSDL Type", type=type_name, name=name)
