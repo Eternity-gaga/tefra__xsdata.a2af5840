@@ -518,7 +518,4 @@ class ClassUtils:
                 if inner.ref not in visited:
                     queue.append(inner)
 
-            if len(queue) == 0 and item.parent:
-                queue.append(item.parent)
-
         raise CodegenError("Missing inner class", parent=target, qname=qname)
