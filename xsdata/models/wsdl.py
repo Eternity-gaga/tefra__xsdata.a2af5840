@@ -312,7 +312,7 @@ class Definitions(ExtensibleElement):
     def merge(self, source: "Definitions"):
         """Merge the source instance with this instance."""
         if not self.types:
-            self.types = source.types
+            pass
         elif source.types:
             self.types.schemas.extend(source.types.schemas)
 
