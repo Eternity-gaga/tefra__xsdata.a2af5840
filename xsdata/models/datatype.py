@@ -625,11 +625,6 @@ class XmlPeriod(UserString):
         """Period day."""
         return self._period.day
 
-    @property
-    def offset(self) -> Optional[int]:
-        """Period timezone offset in minutes."""
-        return self._period.offset
-
     @classmethod
     def _parse_period(cls, value: str) -> TimePeriod:
         year = month = day = offset = None
