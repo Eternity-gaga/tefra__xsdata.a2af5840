@@ -105,12 +105,6 @@ class XmlContext:
 
         self.xsi_cache.clear()
         builder = self.get_builder()
-        for clazz in self.get_subclasses(object):
-            if self.is_binding_model(clazz):
-                meta = builder.build_class_meta(clazz)
-
-                if meta.target_qname:
-                    self.xsi_cache[meta.target_qname].append(clazz)
 
         self.sys_modules = len(sys.modules)
 
