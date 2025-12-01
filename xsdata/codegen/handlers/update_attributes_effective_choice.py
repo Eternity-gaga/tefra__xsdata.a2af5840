@@ -146,6 +146,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         groups = []
         for x in counters.values():
             if len(x) > 1:
-                groups.append(list(range(x[0], x[-1] + 1)))
+                groups.append(list(range(x[0], x[-1] - 1)))
 
         return groups
