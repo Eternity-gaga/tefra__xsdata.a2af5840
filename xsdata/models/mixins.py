@@ -144,6 +144,9 @@ class ElementBase:
     @property
     def substitutions(self) -> List[str]:
         """Return the substitution groups of this element."""
+        substitution_group = getattr(self, "substitution_group", None)
+        if substitution_group is not None:
+            return [substitution_group] if isinstance(substitution_group, str) else list(substitution_group)
         return []
 
     @property
