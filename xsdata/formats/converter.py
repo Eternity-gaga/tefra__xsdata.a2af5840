@@ -225,12 +225,22 @@ class ConverterFactory:
         return self.type_converter(value.__class__)
 
     @classmethod
-    def sort_types(cls, types: Sequence[Type]) -> List[Type]:
+    def sort_types(cls, types: Sequence[Type]) ->List[Type]:
         """Sort a list of types by giving priority to strict types first."""
-        if len(types) < 2:
-            return list(types)
-
-        return sorted(types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, 0))
+        strict_types = []
+        non_strict_types = []
+    
+        for t in types:
+            if t in cls.explicit_types():
+                strict_types.append(t)
+            else:
+                non_strict_types.append(t)
+    
+        # Sort each group according to the predefined order
+        strict_sorted = sorted(strict_types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, float('inf')))
+        non_strict_sorted = sorted(non_strict_types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, float('inf')))
+    
+        return strict_sorted + non_strict_sorted
 
     @classmethod
     def explicit_types(cls) -> Tuple[Type, ...]:
