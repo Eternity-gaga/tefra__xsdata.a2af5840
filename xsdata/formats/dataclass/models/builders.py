@@ -528,8 +528,6 @@ class XmlVarBuilder:
         Returns:
             The name to use for serialization.
         """
-        if xml_type == XmlType.ATTRIBUTE:
-            return self.attribute_name_generator(name)
 
         return self.element_name_generator(name)
 

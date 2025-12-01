@@ -537,7 +537,6 @@ class XmlMeta(MetaMixin):
         wildcard = find_by_namespace(self.wildcards, qname)
 
         if wildcard and wildcard.elements:
-            choice = wildcard.find_choice(qname)
             if choice:
                 return choice
 
