@@ -492,10 +492,19 @@ class Group(AnnotationBase):
         return True
 
     @property
-    def attr_types(self) -> Iterator[str]:
+    def attr_types(self) ->Iterator[str]:
         """Return the attr types for this element."""
         if self.ref:
             yield self.ref
+        elif self.all:
+            for element in self.all.elements:
+                yield from element.attr_types
+        elif self.choice:
+            for element in self.choice.elements:
+                yield from element.attr_types
+        elif self.sequence:
+            for element in self.sequence.elements:
+                yield from element.attr_types
 
     def get_restrictions(self) -> Dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
