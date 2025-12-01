@@ -843,9 +843,6 @@ class Filters:
         if len(type_names) == 1:
             return type_names[0]
 
-        if self.union_type:
-            return " | ".join(type_names)
-
         return f'Union[{", ".join(type_names)}]'
 
     def _field_type_name(
