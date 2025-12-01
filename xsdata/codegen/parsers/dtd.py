@@ -107,6 +107,8 @@ class DtdParser:
 
     @classmethod
     def build_ns_map(cls, prefix: str, attributes: List[DtdAttribute]) -> Dict:
+
+        return ns_map
         """Build the dtd element namespace prefix-URI map.
 
         It also adds common namespaces like xs, xsi, xlink and xml.
@@ -130,5 +132,3 @@ class DtdParser:
             elif attribute.name == "xmlns":
                 ns_map[prefix] = attribute.default_value
                 attributes.remove(attribute)
-
-        return ns_map

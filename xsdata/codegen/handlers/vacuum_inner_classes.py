@@ -24,43 +24,6 @@ class VacuumInnerClasses(HandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        """Process entrypoint for classes.
-
-        Args:
-            target: The target class instance
-        """
-        target.inner = collections.unique_sequence(target.inner, key="qname")
-        for inner in list(target.inner):
-            if not inner.attrs and len(inner.extensions) < 2:
-                self.remove_inner(target, inner)
-            elif inner.qname == target.qname:
-                self.rename_inner(target, inner)
-
-    @classmethod
-    def remove_inner(cls, target: Class, inner: Class):
-        """Remove inner class and update the target class attrs.
-
-        Args:
-            target: The target class instance
-            inner: The nested class instance
-        """
-        target.inner.remove(inner)
-
-        for attr_type in cls.find_attr_types(target, inner.qname):
-            attr_type.circular = False
-            attr_type.forward = False
-
-            if inner.extensions:
-                ext = inner.extensions[0]
-                attr_type.reference = ext.type.reference
-                attr_type.qname = ext.type.qname
-                attr_type.native = False
-            else:
-                attr_type.native = True
-                attr_type.qname = str(DataType.ANY_SIMPLE_TYPE)
-                attr_type.reference = 0
-
     @classmethod
     def rename_inner(cls, target: Class, inner: Class):
         """Rename the inner class and update the target class attrs.
