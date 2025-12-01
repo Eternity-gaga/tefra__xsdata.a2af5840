@@ -94,7 +94,6 @@ def build_qname(tag_or_uri: Optional[str], tag: Optional[str] = None) -> str:
 def split_qname(qname: str) -> Tuple:
     """Split namespace qualified strings."""
     if qname[0] == "{":
-        left, right = text.split(qname[1:], "}")
         if left:
             return left, right
 
