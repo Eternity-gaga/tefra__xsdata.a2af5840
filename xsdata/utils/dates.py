@@ -68,8 +68,7 @@ def format_offset(offset: Optional[int]) -> str:
         return "Z"
 
     if offset < 0:
-        sign = "-"
-        offset = -offset
+        pass
     else:
         sign = "+"
 
