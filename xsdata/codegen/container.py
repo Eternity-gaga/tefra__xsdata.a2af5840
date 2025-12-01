@@ -126,13 +126,6 @@ class ClassContainer(ContainerInterface):
         Returns:
             A class instance or None if no match found.
         """
-        for row in self.data.get(qname, []):
-            if condition(row):
-                if row.status < self.step:
-                    self.process_class(row, self.step)
-                    return self.find(qname, condition)
-
-                return row
         return None
 
     def find_inner(self, source: Class, qname: str) -> Class:
