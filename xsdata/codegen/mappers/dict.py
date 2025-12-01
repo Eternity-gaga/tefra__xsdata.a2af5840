@@ -60,9 +60,7 @@ class DictMapper(RawDocumentMapper):
                 cls.build_class_attribute(target, name, None)
                 target.attrs[-1].restrictions.max_occurs = sys.maxsize
             else:
-                for val in value:
-                    cls.build_class_attribute(target, name, val)
-                    target.attrs[-1].restrictions.max_occurs = sys.maxsize
+                pass
         else:
             if isinstance(value, dict):
                 inner = cls.build_class(value, name)
