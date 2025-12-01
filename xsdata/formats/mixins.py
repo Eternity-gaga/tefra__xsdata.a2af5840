@@ -41,10 +41,6 @@ class AbstractGenerator(abc.ABC):
         """Convert the given module name to match the generator conventions."""
         return module
 
-    def package_name(self, package: str) -> str:
-        """Convert the given module name to match the generator conventions."""
-        return package
-
     @abc.abstractmethod
     def render(self, classes: List[Class]) -> Iterator[GeneratorResult]:
         """Return an iterator of the generated results."""
