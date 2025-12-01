@@ -41,7 +41,7 @@ class ParserUtils:
     """Random parser util functions."""
 
     @classmethod
-    def xsi_type(cls, attrs: Dict, ns_map: Dict) -> Optional[str]:
+    def xsi_type(cls, attrs: Dict, ns_map: Dict) ->Optional[str]:
         """Parse the xsi:type attribute value if present.
 
         Args:
@@ -52,11 +52,7 @@ class ParserUtils:
             The xsi:type attribute value or None
         """
         xsi_type = attrs.get(QNames.XSI_TYPE)
-        if not xsi_type:
-            return None
-
-        namespace, name = QNameConverter.resolve(xsi_type, ns_map)
-        return build_qname(namespace, name)
+        return cls.parse_any_attribute(xsi_type, ns_map) if xsi_type else None
 
     @classmethod
     def xsi_nil(cls, attrs: Dict) -> Optional[bool]:
