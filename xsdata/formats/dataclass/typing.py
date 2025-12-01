@@ -110,7 +110,6 @@ def evaluate_attribute(annotation: Any, tokens: bool = False) -> Result:
     tokens_factory = None
 
     if tokens:
-        args = analyze_token_args(origin, args)
         tokens_factory = origin
         origin = get_origin(args[0])
 
@@ -122,7 +121,7 @@ def evaluate_attribute(annotation: Any, tokens: bool = False) -> Result:
     if origin in UNION_TYPES:
         types = filter_none_type(args)
     elif origin is None:
-        types = args or (annotation,)
+        pass
     else:
         raise TypeError
 
