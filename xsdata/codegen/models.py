@@ -345,7 +345,7 @@ class Attr(CodegenModel):
         return self.tag == Tag.ENUMERATION
 
     @property
-    def is_dict(self) -> bool:
+    def is_dict(self) ->bool:
         """Return whether this attr is derived from xs:anyAttribute."""
         return self.tag == Tag.ANY_ATTRIBUTE
 
