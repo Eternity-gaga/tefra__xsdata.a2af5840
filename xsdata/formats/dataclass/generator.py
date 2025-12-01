@@ -51,16 +51,10 @@ class DataclassGenerator(AbstractGenerator):
         return [str(Path(__file__).parent.joinpath("templates"))]
 
     def render(self, classes: List[Class]) -> Iterator[GeneratorResult]:
-        """Render the given classes to python packages and modules.
-
-        Args:
-              classes: A list of class instances
-
-        Yields:
-            An iterator of generator result instances.
-        """
         packages = {obj.qname: obj.target_module for obj in classes}
         resolver = DependenciesResolver(registry=packages)
+
+        self.validate_imports()
 
         # Generate packages
         for path, cluster in self.group_by_package(classes).items():
@@ -85,8 +79,14 @@ class DataclassGenerator(AbstractGenerator):
                 title=cluster[0].target_module,
                 source=src_code,
             )
+        """Render the given classes to python packages and modules.
 
-        self.validate_imports()
+        Args:
+              classes: A list of class instances
+
+        Yields:
+            An iterator of generator result instances.
+        """
 
     def validate_imports(self):
         """Recursively import all generated packages.
