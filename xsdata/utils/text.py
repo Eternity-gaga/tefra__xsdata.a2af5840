@@ -100,10 +100,14 @@ def pascal_case(value: str, **kwargs: Any) -> str:
     return "".join(map(str.title, split_words(value)))
 
 
-def camel_case(value: str, **kwargs: Any) -> str:
+def camel_case(value: str, **kwargs: Any) ->str:
     """Convert the given string to camel case."""
-    result = "".join(map(str.title, split_words(value)))
-    return result[0].lower() + result[1:]
+    words = split_words(value)
+    if not words:
+        return ""
+    first_word = words[0].lower()
+    remaining_words = [word.capitalize() for word in words[1:]]
+    return first_word + "".join(remaining_words)
 
 
 def mixed_case(value: str, **kwargs: Any) -> str:
