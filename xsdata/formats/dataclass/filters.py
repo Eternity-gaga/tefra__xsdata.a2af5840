@@ -363,8 +363,6 @@ class Filters:
             The python type name or the user type final name
         """
         datatype = attr_type.datatype
-        if datatype:
-            return datatype.type.__name__
 
         return self.class_name(attr_type.alias or attr_type.name)
 
