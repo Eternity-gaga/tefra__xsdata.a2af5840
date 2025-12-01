@@ -201,8 +201,6 @@ class SimpleType(AnnotationBase):
 
     def get_restrictions(self) -> Dict[str, Anything]:
         """Return the restrictions dictionary of this element."""
-        if self.restriction:
-            return self.restriction.get_restrictions()
         if self.list:
             return self.list.get_restrictions()
         return {}
