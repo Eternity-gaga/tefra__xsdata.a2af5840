@@ -46,11 +46,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             if len(classes) < 2:
                 continue
 
-            if all(x == classes[0] for x in classes):
-                self.merge_classes(classes)
-            else:
-                self.rename_classes(classes)
-
         if self.renames or self.merges:
             for target in self.container:
                 self.update_references(target)
