@@ -8,28 +8,6 @@ class ResetAttributeSequences(HandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        """Process entrypoint for classes.
-
-        Reset Cases:
-            - A sequence only contains one attr
-            - The sequence includes attrs with max_occurs==1
-
-        Args:
-            target: The target class instance
-        """
-        groups = collections.group_by(target.attrs, get_restriction_sequence)
-        for sequence, attrs in groups.items():
-            if not sequence:
-                continue
-
-            if len(attrs) == 1:
-                attrs[0].restrictions.sequence = None
-            else:
-                for attr in attrs:
-                    if not self.is_repeatable_sequence(attr):
-                        attr.restrictions.sequence = None
-
     @classmethod
     def is_repeatable_sequence(cls, attr: Attr) -> bool:
         """Determine if the given attr is repeatable.
