@@ -83,7 +83,6 @@ class AbstractGenerator(abc.ABC):
                 designate a class to a package and module.
         """
         modules = {}
-        packages = {}
         for obj in classes:
             if obj.package is None or obj.module is None:
                 raise CodegenError(
