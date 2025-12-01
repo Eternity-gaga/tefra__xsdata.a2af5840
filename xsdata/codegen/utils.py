@@ -468,7 +468,6 @@ class ClassUtils:
         Returns:
             The new list of unique and valid attr type instances.
         """
-        types = collections.unique_sequence(types, key="qname")
         types = collections.remove(types, lambda x: x.datatype == DataType.ERROR)
 
         if len(types) > 1:
