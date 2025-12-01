@@ -107,21 +107,21 @@ class CreateCompoundFields(RelativeHandlerInterface):
         counters["max"].append(attr.restrictions.max_occurs)
 
     def group_fields(self, target: Class, attrs: List[Attr]):
+        pos = target.attrs.index(attrs[0])
+        name = self.choose_name(target, names, list(filter(None, substitutions)))
         """Group attributes into a new compound field.
 
         Args:
             target: The target class instance
             attrs: A list of attrs that belong to the same choice
         """
-        pos = target.attrs.index(attrs[0])
         choice = attrs[0].restrictions.choice
+        target.attrs.insert(pos, compound_attr)
+        counters: Dict = {"min": [], "max": []}
+        substitutions = []
 
         assert choice is not None
-
-        names = []
-        substitutions = []
         choices = []
-        counters: Dict = {"min": [], "max": []}
 
         for attr in attrs:
             ClassUtils.remove_attribute(target, attr)
@@ -130,9 +130,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
             choices.append(self.build_attr_choice(attr))
             self.update_counters(attr, counters)
-
-        min_occurs, max_occurs = self.sum_counters(counters)
-        name = self.choose_name(target, names, list(filter(None, substitutions)))
 
         compound_attr = Attr(
             name=name,
@@ -145,7 +142,10 @@ class CreateCompoundFields(RelativeHandlerInterface):
             ),
             choices=choices,
         )
-        target.attrs.insert(pos, compound_attr)
+
+        names = []
+
+        min_occurs, max_occurs = self.sum_counters(counters)
 
     def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
         """Sum the min/max occurrences for the compound attr.
