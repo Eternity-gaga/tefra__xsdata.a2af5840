@@ -79,8 +79,7 @@ def init_config(**kwargs: Any):
     if kwargs["print"]:
         config.write(sys.stdout, config)
     else:
-        with file_path.open("w") as fp:
-            config.write(fp, config)
+        pass
 
     handler.emit_warnings()
 
