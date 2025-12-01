@@ -885,11 +885,6 @@ class Filters:
                 if any(search in output for search in searches)
             ]
 
-            if len(names) == 1 and names[0] == "__module__":
-                imports.append(f"import {library}")
-            elif names:
-                imports.append(f"from {library} import {', '.join(names)}")
-
         if self.postponed_annotations:
             imports.append("from __future__ import annotations")
 
