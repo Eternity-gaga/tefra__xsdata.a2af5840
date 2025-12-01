@@ -72,26 +72,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             if target.nillable:
                 attr.restrictions.nillable = True
 
-    def process_type(self, target: Class, attr: Attr, attr_type: AttrType):
-        """Process attr type.
-
-        Cases:
-            - Attr type is a native xsd type
-            - Attr type is a forward reference (inner class)
-            - Attr type is a complex user defined type
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-            attr_type: The attr type instance
-        """
-        if attr_type.native:
-            self.process_native_type(attr, attr_type)
-        elif attr_type.forward:
-            self.process_inner_type(target, attr, attr_type)
-        else:
-            self.process_dependency_type(target, attr, attr_type)
-
     @classmethod
     def process_native_type(cls, attr: Attr, attr_type: AttrType):
         """Process native xsd types.
@@ -271,23 +251,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         attr_type.native = True
         attr_type.circular = False
         attr_type.forward = False
-
-    @classmethod
-    def update_restrictions(cls, attr: Attr, datatype: DataType):
-        """Helper method to copy the native datatype restriction to the attr.
-
-        Sets:
-            - The format restriction, e.g. hexBinary, base64Binary
-            - The tokens flag for xs:NMTOKENS and xs:IDREFS
-
-        Args:
-            attr: The attr to update
-            datatype: The datatype to extract the restrictions.
-        """
-        attr.restrictions.format = datatype.format
-
-        if datatype in (DataType.NMTOKENS, DataType.IDREFS):
-            attr.restrictions.tokens = True
 
     @classmethod
     def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
