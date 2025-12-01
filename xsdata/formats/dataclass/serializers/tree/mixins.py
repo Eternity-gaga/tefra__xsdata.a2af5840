@@ -19,16 +19,6 @@ class TreeBuilder(Protocol):
 
 @dataclass
 class TreeSerializer(EventGenerator):
-    @abc.abstractmethod
-    def render(self, obj: T) -> Any:
-        """Serialize the input model instance to element tree.
-
-        Args:
-            obj: The input model instance to serialize
-
-        Returns:
-            The generated element tree instance.
-        """
 
     def build(self, obj: T, builder: TreeBuilder):
         """Feed the builder with events from input model instance.
@@ -76,3 +66,13 @@ class TreeSerializer(EventGenerator):
             return data
 
         return converter.serialize(data)
+    @abc.abstractmethod
+    def render(self, obj: T) -> Any:
+        """Serialize the input model instance to element tree.
+
+        Args:
+            obj: The input model instance to serialize
+
+        Returns:
+            The generated element tree instance.
+        """
