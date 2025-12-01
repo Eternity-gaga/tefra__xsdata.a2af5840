@@ -88,7 +88,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
                 break
 
     @classmethod
-    def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
+    def merge_attrs(cls, target: Class, groups: List[List[int]]) ->List[Attr]:
         """Merge same name/tag/namespace attrs.
 
         Args:
@@ -98,28 +98,47 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         Returns:
             The final list of target class attrs
         """
-        attrs = []
-
-        for index, attr in enumerate(target.attrs):
-            group = collections.find_connected_component(groups, index)
-
-            if group == -1:
-                attrs.append(attr)
+        result = []
+        processed = set()
+    
+        for group in groups:
+            if not group:
                 continue
-
-            pos = collections.find(attrs, attr)
-            if pos == -1:
-                attr.restrictions.choice = (group * -1) - 1
-                attrs.append(attr)
-            else:
-                existing = attrs[pos]
-                assert existing.restrictions.min_occurs is not None
-                assert existing.restrictions.max_occurs is not None
-
-                existing.restrictions.min_occurs += attr.restrictions.min_occurs or 0
-                existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
-
-        return attrs
+            
+            # Get the first attribute as the base
+            base_attr = target.attrs[group[0]]
+            processed.add(group[0])
+        
+            # Calculate total min and max occurs
+            min_occurs = base_attr.restrictions.min_occurs or 0
+            max_occurs = base_attr.restrictions.max_occurs or 0
+        
+            for index in group[1:]:
+                attr = target.attrs[index]
+                processed.add(index)
+            
+                # Sum min occurs
+                min_occurs += attr.restrictions.min_occurs or 0
+            
+                # Sum max occurs if not unbounded (None means unbounded)
+                if max_occurs is not None:
+                    if attr.restrictions.max_occurs is None:
+                        max_occurs = None
+                    else:
+                        max_occurs += attr.restrictions.max_occurs
+        
+            # Update the base attribute's restrictions
+            base_attr.restrictions.min_occurs = min_occurs
+            base_attr.restrictions.max_occurs = max_occurs
+        
+            result.append(base_attr)
+    
+        # Add remaining attributes that weren't in any group
+        for index, attr in enumerate(target.attrs):
+            if index not in processed:
+                result.append(attr)
+    
+        return result
 
     @classmethod
     def group_repeating_attrs(cls, target: Class) -> List[List[int]]:
