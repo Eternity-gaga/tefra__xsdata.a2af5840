@@ -409,8 +409,7 @@ class ResourceTransformer:
             text = src.decode("utf-8").strip()
 
             for supported_type in supported_types:
-                if supported_type.match_content(text):
-                    return supported_type.id
+                pass
 
         return TYPE_UNKNOWN
 
