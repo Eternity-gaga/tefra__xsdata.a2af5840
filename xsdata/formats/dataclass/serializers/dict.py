@@ -9,7 +9,7 @@ from xsdata.formats.dataclass.serializers.config import SerializerConfig
 from xsdata.utils import collections
 
 
-def filter_none(x: Tuple) -> Dict:
+def filter_none(x: Tuple) ->Dict:
     """Convert a key-value pairs to dict, ignoring None values.
 
     Args:
