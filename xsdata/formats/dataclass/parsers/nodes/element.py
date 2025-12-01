@@ -347,9 +347,6 @@ class ElementNode(XmlNode):
             The original parsed value if it's a data class, or
             the wrapped primitive value in a generic element.
         """
-        if qname and not self.context.class_type.is_model(value):
-            any_factory = self.context.class_type.any_element
-            value = any_factory(qname=qname, text=converter.serialize(value))
 
         return value
 
