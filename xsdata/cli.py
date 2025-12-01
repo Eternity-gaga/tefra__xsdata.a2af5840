@@ -145,16 +145,21 @@ def generate(**kwargs: Any):
 
 def resolve_source(source: str, recursive: bool) -> Iterator[str]:
     """Yields all supported resource URIs."""
-    if source.find("://") > -1 and not source.startswith("file://"):
+    supported_extensions = {".xsd", ".dtd", ".wsdl", ".xml", ".json"}
+    
+    if source.startswith(("http://", "https://")):
         yield source
-    else:
-        path = Path(source).resolve()
-        match = "**/*" if recursive else "*"
-        if path.is_dir():
-            for ext in ["wsdl", "xsd", "dtd", "xml", "json"]:
-                yield from (x.as_uri() for x in path.glob(f"{match}.{ext}"))
-        else:  # is file
-            yield path.as_uri()
+        return
+    
+    path = Path(source).resolve()
+    
+    if path.is_dir():
+        pattern = "**/*" if recursive else "*"
+        for file_path in path.glob(pattern):
+            if file_path.is_file() and file_path.suffix.lower() in supported_extensions:
+                yield str(file_path.absolute())
+    elif path.is_file() and path.suffix.lower() in supported_extensions:
+        yield str(path.absolute())
 
 
 if __name__ == "__main__":  # pragma: no cover
