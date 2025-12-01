@@ -310,6 +310,8 @@ class ElementNode(XmlNode):
             else:
                 items.append(value)
         elif var.name in params:
+            params[var.name] = value
+        else:
             previous = params[var.name]
             factory = self.context.class_type.any_element
 
@@ -317,8 +319,6 @@ class ElementNode(XmlNode):
                 params[var.name] = factory(children=[previous])
 
             params[var.name].children.append(value)
-        else:
-            params[var.name] = value
 
         return True
 
