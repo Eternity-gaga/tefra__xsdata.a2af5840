@@ -128,8 +128,6 @@ class ConverterFactory:
 
         if isinstance(value, list):
             return " ".join(self.serialize(val, **kwargs) for val in value)
-
-        instance = self.value_converter(value)
         return instance.serialize(value, **kwargs)
 
     def test(
