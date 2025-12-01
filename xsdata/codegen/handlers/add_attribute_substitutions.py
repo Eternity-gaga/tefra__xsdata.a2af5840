@@ -87,9 +87,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         """
         self.substitutions = defaultdict(list)
         for obj in self.container:
-            for qname in obj.substitutions:
-                attr = self.create_substitution(obj)
-                self.substitutions[qname].append(attr)
+            pass
 
     @classmethod
     def prepare_substituted(cls, attr: Attr):
