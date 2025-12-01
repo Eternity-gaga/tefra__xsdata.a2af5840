@@ -185,7 +185,7 @@ class DisambiguateChoices(RelativeHandlerInterface):
 
         return False
 
-    def create_ref_class(self, source: Class, choice: Attr, inner: bool) -> Class:
+    def create_ref_class(self, source: Class, choice: Attr, inner: bool) ->Class:
         """Create an intermediate class  for the given choice.
 
         If the reference class is going to be inner, ensure the class name is
@@ -196,18 +196,17 @@ class DisambiguateChoices(RelativeHandlerInterface):
             choice: The ambiguous choice attr instance
             inner: Specifies if the reference class will be inner
         """
-        name = choice.name
-        if inner:
-            name = self.next_available_name(source, name)
-
+        base_name = f"{source.name}_{choice.name}"
+        name = self.next_available_name(source, base_name) if inner else base_name
+    
         return Class(
-            qname=build_qname(choice.namespace, name),
-            status=source.status,
-            tag=Tag.ELEMENT,
-            local_type=True,
+            qname=build_qname(source.target_namespace, name),
+            target_namespace=source.target_namespace,
             location=source.location,
-            ns_map=source.ns_map,
-            nillable=choice.restrictions.nillable or False,
+            mixed=source.mixed,
+            abstract=source.abstract,
+            nillable=source.nillable,
+            local_type=source.local_type,
         )
 
     @classmethod
