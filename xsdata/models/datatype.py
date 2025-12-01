@@ -589,7 +589,7 @@ class TimePeriod(NamedTuple):
     offset: Optional[int]
 
 
-class XmlPeriod(UserString):
+class XmlPeriod():
     """Concrete xs:gYear/Month/Day builtin type.
 
     Represents iso 8601 period formats with rich comparisons and hashing.
