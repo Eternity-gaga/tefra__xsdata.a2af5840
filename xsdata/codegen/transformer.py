@@ -184,10 +184,6 @@ class ResourceTransformer:
             elif services:
                 definitions.merge(services)
 
-        if definitions is not None:
-            collections.apply(definitions.schemas, self.convert_schema)
-            self.convert_definitions(definitions)
-
     def process_schemas(self, uris: List[str]):
         """Process a list of xsd resources.
 
