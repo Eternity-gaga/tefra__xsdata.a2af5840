@@ -579,7 +579,7 @@ class Filters:
         if data == "":
             return '""'
 
-        start = indent + 2  # plus quotes
+        start = indent + 1  # plus quotes
         start += len(key) + pad if key else 0
 
         value = text.escape_string(data)
@@ -587,12 +587,12 @@ class Filters:
         if length < self.max_line_length or " " not in value:
             return f'"{value}"'
 
-        next_indent = indent + 4
+        next_indent = indent + 3
         value = "\n".join(
             f'{" " * next_indent}"{line}"'
             for line in textwrap.wrap(
                 value,
-                width=self.max_line_length - next_indent - 2,  # plus quotes
+                width=self.max_line_length - next_indent - 3,  # plus quotes
                 drop_whitespace=False,
                 replace_whitespace=False,
                 break_long_words=True,
