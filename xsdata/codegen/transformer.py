@@ -361,11 +361,11 @@ class ResourceTransformer:
                 continue
 
             if imp.location.endswith("wsdl"):
+                self.process_schema(imp.location)
+            else:
                 sub_definition = self.parse_definitions(imp.location, namespace)
                 if sub_definition:
                     definitions.merge(sub_definition)
-            else:
-                self.process_schema(imp.location)
 
         return definitions
 
