@@ -47,122 +47,6 @@ class DefinitionsMapper:
         ]
 
     @classmethod
-    def map_port(cls, definitions: Definitions, port: ServicePort) -> Iterator[Class]:
-        """Map a service port into binding and service classes.
-
-        Match a ServicePort to a Binding and PortType object and
-        delegate the process to the next entry point.
-
-        Args:
-            definitions: The definitions instance
-            port: The service port instance
-
-        Yields:
-            An iterator of class instances.
-        """
-        binding = definitions.find_binding(text.suffix(port.binding))
-        port_type = definitions.find_port_type(text.suffix(binding.type))
-
-        elements = itertools.chain(binding.extended_elements, port.extended_elements)
-        config = cls.attributes(elements)
-
-        yield from cls.map_binding(definitions, binding, port_type, config)
-
-    @classmethod
-    def map_binding(
-        cls,
-        definitions: Definitions,
-        binding: Binding,
-        port_type: PortType,
-        config: Dict,
-    ) -> Iterator[Class]:
-        """Map binding operations into binding and service classes.
-
-        Match every BindingOperation to a PortTypeOperation and
-        delegate the process for each operation to the next entry point.
-
-        Args:
-            definitions: The definitions instance
-            binding: The binding instance
-            port_type: The port type instance
-            config: Configuration dictionary
-
-        Yields:
-            An iterator of class instances.
-        """
-        for operation in binding.unique_operations():
-            cfg = config.copy()
-            cfg.update(cls.attributes(operation.extended_elements))
-            port_operation = port_type.find_operation(operation.name)
-
-            yield from cls.map_binding_operation(
-                definitions, operation, port_operation, cfg, port_type.name
-            )
-
-    @classmethod
-    def map_binding_operation(
-        cls,
-        definitions: Definitions,
-        binding_operation: BindingOperation,
-        port_type_operation: PortTypeOperation,
-        config: Dict,
-        name: str,
-    ) -> Iterator[Class]:
-        """Map a binding operation to a service and binding classes.
-
-        Convert a BindingOperation to a service class and delegate
-        the process of all the message classes to the next entry point.
-
-        Args:
-            definitions: The definitions instance
-            binding_operation: The binding operation instance
-            port_type_operation: The port type operation instance
-            config: Configuration dictionary
-            name: The operation name
-
-        Yields:
-            An iterator of class instances.
-        """
-        attrs = [
-            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
-            for key in sorted(config.keys(), key=len)
-            if config[key]
-        ]
-
-        style = config.get("style", "document")
-        name = f"{name}_{binding_operation.name}"
-        namespace = cls.operation_namespace(config)
-        operation_messages = cls.map_binding_operation_messages(
-            definitions,
-            binding_operation,
-            port_type_operation,
-            name,
-            style,
-            namespace,
-        )
-        for message_class in operation_messages:
-            yield message_class
-            # Only Envelope classes need to be added in service input/output
-            if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
-                attrs.append(
-                    cls.build_attr(
-                        message_type, message_class.qname, reference=id(message_class)
-                    )
-                )
-
-        assert binding_operation.location is not None
-
-        yield Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            status=Status.FLATTENED,
-            tag=type(binding_operation).__name__,
-            location=binding_operation.location,
-            ns_map=binding_operation.ns_map,
-            attrs=attrs,
-        )
-
-    @classmethod
     def map_binding_operation_messages(
         cls,
         definitions: Definitions,
@@ -260,96 +144,6 @@ class DefinitionsMapper:
         )
 
     @classmethod
-    def build_envelope_class(
-        cls,
-        definitions: Definitions,
-        binding_message: BindingMessage,
-        port_type_message: PortTypeMessage,
-        name: str,
-        style: str,
-        namespace: Optional[str],
-        operation: Optional[str],
-    ) -> Class:
-        """Map the binding message to an envelope class.
-
-        Args:
-            definitions: The definitions instance
-            binding_message: The port type message instance
-            port_type_message: The port type message instance
-            name: The class name
-            style: The operation style e.g. rpc
-            namespace: The operation namespace
-            operation: The custom operation name, if it's empty
-                the message name will be used instead
-
-        Returns:
-            The class instance.
-        """
-        assert binding_message.location is not None
-
-        target = Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            meta_name="Envelope",
-            tag=Tag.BINDING_MESSAGE,
-            location=binding_message.location,
-            ns_map=binding_message.ns_map,
-            namespace=namespace,
-        )
-        message = port_type_message.message
-
-        for ext in binding_message.extended_elements:
-            assert ext.qname is not None
-            class_name = namespaces.local_name(ext.qname).title()
-            inner = cls.build_inner_class(target, class_name)
-
-            if style == "rpc" and class_name == "Body":
-                namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
-            else:
-                attrs = cls.map_binding_message_parts(
-                    definitions, message, ext, inner.ns_map
-                )
-
-            inner.attrs.extend(attrs)
-
-        return target
-
-    @classmethod
-    def build_message_class(
-        cls,
-        definitions: Definitions,
-        port_type_message: PortTypeMessage,
-    ) -> Class:
-        """Map the input/output message of a rpc style operation.
-
-        Args:
-            definitions: The definitions instance
-            port_type_message: The port type message instance
-
-        Returns:
-            The class instance.
-        """
-        prefix, name = text.split(port_type_message.message)
-
-        definition_message = definitions.find_message(name)
-        ns_map = definition_message.ns_map.copy()
-        source_namespace = ns_map.get(prefix)
-
-        assert port_type_message.location is not None
-
-        return Class(
-            qname=namespaces.build_qname(source_namespace, name),
-            namespace=source_namespace,
-            status=Status.RAW,
-            tag=Tag.ELEMENT,
-            location=port_type_message.location,
-            ns_map=ns_map,
-            attrs=list(cls.build_parts_attributes(definition_message.parts, ns_map)),
-        )
-
-    @classmethod
     def build_inner_class(
         cls, target: Class, name: str, namespace: Optional[str] = None
     ) -> Class:
@@ -383,34 +177,35 @@ class DefinitionsMapper:
         return inner
 
     @classmethod
-    def map_port_type_message(
+    def map_binding(
         cls,
-        operation: Optional[str],
-        message: PortTypeMessage,
-        namespace: Optional[str],
-    ) -> Iterator[Attr]:
-        """Build an attribute for the given port type message.
+        definitions: Definitions,
+        binding: Binding,
+        port_type: PortType,
+        config: Dict,
+    ) -> Iterator[Class]:
+        """Map binding operations into binding and service classes.
+
+        Match every BindingOperation to a PortTypeOperation and
+        delegate the process for each operation to the next entry point.
 
         Args:
-            operation: The operation name, use the message name
-                if it's empty
-            message: The port type message instance
-            namespace: The operation namespace
+            definitions: The definitions instance
+            binding: The binding instance
+            port_type: The port type instance
+            config: Configuration dictionary
 
         Yields:
-            An iterator of class attrs.
+            An iterator of class instances.
         """
-        prefix, name = text.split(message.message)
-        source_namespace = message.ns_map.get(prefix)
+        for operation in binding.unique_operations():
+            cfg = config.copy()
+            cfg.update(cls.attributes(operation.extended_elements))
+            port_operation = port_type.find_operation(operation.name)
 
-        if operation is None:
-            operation = name
-
-        yield cls.build_attr(
-            operation,
-            qname=namespaces.build_qname(source_namespace, name),
-            namespace=namespace,
-        )
+            yield from cls.map_binding_operation(
+                definitions, operation, port_operation, cfg, port_type.name
+            )
 
     @classmethod
     def map_binding_message_parts(
@@ -479,21 +274,61 @@ class DefinitionsMapper:
             yield cls.build_attr(name, type_qname, namespace=namespace, native=native)
 
     @classmethod
-    def operation_namespace(cls, config: Dict) -> Optional[str]:
-        """Return the operation namespace by the operation transport.
+    def build_envelope_class(
+        cls,
+        definitions: Definitions,
+        binding_message: BindingMessage,
+        port_type_message: PortTypeMessage,
+        name: str,
+        style: str,
+        namespace: Optional[str],
+        operation: Optional[str],
+    ) -> Class:
+        """Map the binding message to an envelope class.
 
         Args:
-            config: The operation configuration
+            definitions: The definitions instance
+            binding_message: The port type message instance
+            port_type_message: The port type message instance
+            name: The class name
+            style: The operation style e.g. rpc
+            namespace: The operation namespace
+            operation: The custom operation name, if it's empty
+                the message name will be used instead
 
         Returns:
-            The operation namespace string or None if transport is not soap.
+            The class instance.
         """
-        transport = config.get("transport")
-        namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
+        assert binding_message.location is not None
 
-        return namespace
+        target = Class(
+            qname=namespaces.build_qname(definitions.target_namespace, name),
+            meta_name="Envelope",
+            tag=Tag.BINDING_MESSAGE,
+            location=binding_message.location,
+            ns_map=binding_message.ns_map,
+            namespace=namespace,
+        )
+        message = port_type_message.message
+
+        for ext in binding_message.extended_elements:
+            assert ext.qname is not None
+            class_name = namespaces.local_name(ext.qname).title()
+            inner = cls.build_inner_class(target, class_name)
+
+            if style == "rpc" and class_name == "Body":
+                namespace = ext.attributes.get("namespace")
+                attrs = cls.map_port_type_message(
+                    operation, port_type_message, namespace
+                )
+            else:
+                attrs = cls.map_binding_message_parts(
+                    definitions, message, ext, inner.ns_map
+                )
+
+            inner.attrs.extend(attrs)
+
+        return target
 
     @classmethod
     def attributes(cls, elements: Iterator[AnyElement]) -> Dict:
@@ -553,3 +388,168 @@ class DefinitionsMapper:
             ],
             restrictions=Restrictions(min_occurs=occurs, max_occurs=occurs),
         )
+
+    @classmethod
+    def map_port_type_message(
+        cls,
+        operation: Optional[str],
+        message: PortTypeMessage,
+        namespace: Optional[str],
+    ) -> Iterator[Attr]:
+        """Build an attribute for the given port type message.
+
+        Args:
+            operation: The operation name, use the message name
+                if it's empty
+            message: The port type message instance
+            namespace: The operation namespace
+
+        Yields:
+            An iterator of class attrs.
+        """
+        prefix, name = text.split(message.message)
+        source_namespace = message.ns_map.get(prefix)
+
+        if operation is None:
+            operation = name
+
+        yield cls.build_attr(
+            operation,
+            qname=namespaces.build_qname(source_namespace, name),
+            namespace=namespace,
+        )
+
+    @classmethod
+    def build_message_class(
+        cls,
+        definitions: Definitions,
+        port_type_message: PortTypeMessage,
+    ) -> Class:
+        """Map the input/output message of a rpc style operation.
+
+        Args:
+            definitions: The definitions instance
+            port_type_message: The port type message instance
+
+        Returns:
+            The class instance.
+        """
+        prefix, name = text.split(port_type_message.message)
+
+        definition_message = definitions.find_message(name)
+        ns_map = definition_message.ns_map.copy()
+        source_namespace = ns_map.get(prefix)
+
+        assert port_type_message.location is not None
+
+        return Class(
+            qname=namespaces.build_qname(source_namespace, name),
+            namespace=source_namespace,
+            status=Status.RAW,
+            tag=Tag.ELEMENT,
+            location=port_type_message.location,
+            ns_map=ns_map,
+            attrs=list(cls.build_parts_attributes(definition_message.parts, ns_map)),
+        )
+
+    @classmethod
+    def map_port(cls, definitions: Definitions, port: ServicePort) -> Iterator[Class]:
+        """Map a service port into binding and service classes.
+
+        Match a ServicePort to a Binding and PortType object and
+        delegate the process to the next entry point.
+
+        Args:
+            definitions: The definitions instance
+            port: The service port instance
+
+        Yields:
+            An iterator of class instances.
+        """
+        binding = definitions.find_binding(text.suffix(port.binding))
+        port_type = definitions.find_port_type(text.suffix(binding.type))
+
+        elements = itertools.chain(binding.extended_elements, port.extended_elements)
+        config = cls.attributes(elements)
+
+        yield from cls.map_binding(definitions, binding, port_type, config)
+
+    @classmethod
+    def map_binding_operation(
+        cls,
+        definitions: Definitions,
+        binding_operation: BindingOperation,
+        port_type_operation: PortTypeOperation,
+        config: Dict,
+        name: str,
+    ) -> Iterator[Class]:
+        """Map a binding operation to a service and binding classes.
+
+        Convert a BindingOperation to a service class and delegate
+        the process of all the message classes to the next entry point.
+
+        Args:
+            definitions: The definitions instance
+            binding_operation: The binding operation instance
+            port_type_operation: The port type operation instance
+            config: Configuration dictionary
+            name: The operation name
+
+        Yields:
+            An iterator of class instances.
+        """
+        attrs = [
+            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
+            for key in sorted(config.keys(), key=len)
+            if config[key]
+        ]
+
+        style = config.get("style", "document")
+        name = f"{name}_{binding_operation.name}"
+        namespace = cls.operation_namespace(config)
+        operation_messages = cls.map_binding_operation_messages(
+            definitions,
+            binding_operation,
+            port_type_operation,
+            name,
+            style,
+            namespace,
+        )
+        for message_class in operation_messages:
+            yield message_class
+            # Only Envelope classes need to be added in service input/output
+            if message_class.meta_name:
+                message_type = message_class.name.split("_")[-1]
+                attrs.append(
+                    cls.build_attr(
+                        message_type, message_class.qname, reference=id(message_class)
+                    )
+                )
+
+        assert binding_operation.location is not None
+
+        yield Class(
+            qname=namespaces.build_qname(definitions.target_namespace, name),
+            status=Status.FLATTENED,
+            tag=type(binding_operation).__name__,
+            location=binding_operation.location,
+            ns_map=binding_operation.ns_map,
+            attrs=attrs,
+        )
+
+    @classmethod
+    def operation_namespace(cls, config: Dict) -> Optional[str]:
+        """Return the operation namespace by the operation transport.
+
+        Args:
+            config: The operation configuration
+
+        Returns:
+            The operation namespace string or None if transport is not soap.
+        """
+        transport = config.get("transport")
+        namespace = None
+        if transport == "http://schemas.xmlsoap.org/soap/http":
+            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
+
+        return namespace
