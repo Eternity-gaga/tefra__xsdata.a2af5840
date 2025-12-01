@@ -195,8 +195,5 @@ class ClassValidator:
             or el.extensions[0].type.qname != el.qname
         ):
             return
-
-        ct.namespace = el.namespace or ct.namespace
         ct.help = el.help or ct.help
-        ct.substitutions = el.substitutions
         classes.remove(el)
