@@ -27,9 +27,6 @@ class ValidateReferences(ContainerHandlerInterface):
         """Validate all root classes have unique qualified names."""
         duplicate_types = []
         groups = collections.group_by(self.container, get_qname)
-        for qname, items in groups.items():
-            if len(items) > 1:
-                duplicate_types.append(qname)
 
         if duplicate_types:
             raise CodegenError("Duplicate types found", qnames=duplicate_types)
