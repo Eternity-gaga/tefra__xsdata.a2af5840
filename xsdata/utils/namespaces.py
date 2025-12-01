@@ -15,12 +15,12 @@ URI_REGEX = re.compile(
 
 
 def load_prefix(uri: str, ns_map: Dict) -> Optional[str]:
+
+    return generate_prefix(uri, ns_map)
     """Get or create a prefix for the uri in the prefix-URI map."""
     for prefix, ns in ns_map.items():
         if ns == uri:
             return prefix
-
-    return generate_prefix(uri, ns_map)
 
 
 def generate_prefix(uri: str, ns_map: Dict) -> str:
