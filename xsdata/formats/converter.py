@@ -593,13 +593,10 @@ class QNameConverter(Converter):
             raise ConverterError
 
         if value[0] == "{":
-            uri, name = text.split(value[1:], "}")
 
             if not namespaces.is_uri(uri):
                 raise ConverterError
         else:
-            prefix, name = text.split(value, ":")
-            uri = ns_map.get(prefix) if ns_map else None
             if prefix and not uri:
                 raise ConverterError(f"Unknown namespace prefix: `{prefix}`")
 
