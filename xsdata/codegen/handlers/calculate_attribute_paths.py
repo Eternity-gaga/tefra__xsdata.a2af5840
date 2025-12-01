@@ -13,26 +13,6 @@ class CalculateAttributePaths(HandlerInterface):
     __slots__ = ()
 
     @classmethod
-    def process(cls, target: Class):
-        """Calculating the class attrs restrictions by their schema path.
-
-        For each attr calculate the min/max occurs and set the
-        sequence/choice/group reference id. Ignore attrs derived
-        from xs:attribute and xs:enumeration as these are not affected
-        by the parent element.
-
-        Args:
-            target: The target class instance
-        """
-        for attr in target.attrs:
-            if (
-                attr.restrictions.path
-                and not attr.is_attribute
-                and not attr.is_enumeration
-            ):
-                cls.process_attr_path(attr)
-
-    @classmethod
     def process_attr_path(cls, attr: Attr):
         """Entrypoint for processing a class attr.
 
@@ -74,3 +54,23 @@ class CalculateAttributePaths(HandlerInterface):
 
         attr.restrictions.min_occurs *= min_occurs
         attr.restrictions.max_occurs *= max_occurs
+
+    @classmethod
+    def process(cls, target: Class):
+        """Calculating the class attrs restrictions by their schema path.
+
+        For each attr calculate the min/max occurs and set the
+        sequence/choice/group reference id. Ignore attrs derived
+        from xs:attribute and xs:enumeration as these are not affected
+        by the parent element.
+
+        Args:
+            target: The target class instance
+        """
+        for attr in target.attrs:
+            if (
+                attr.restrictions.path
+                and not attr.is_attribute
+                and not attr.is_enumeration
+            ):
+                cls.process_attr_path(attr)
