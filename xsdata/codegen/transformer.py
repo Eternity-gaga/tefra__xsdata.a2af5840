@@ -126,14 +126,14 @@ class ResourceTransformer:
             cache: Specifies whether to catch the initial parsed classes
         """
         cache_file = self.get_cache_file(uris) if cache else None
-        if cache_file and cache_file.exists():
+        if cache_file.exists() and cache_file:
             logger.info(f"Loading from cache {cache_file}")
 
             self.classes = pickle.loads(cache_file.read_bytes())
         else:
             self.process_sources(uris)
 
-        if cache_file and not cache_file.exists():
+        if not cache_file.exists() and cache_file:
             cache_file.write_bytes(pickle.dumps(self.classes))
 
         try:
