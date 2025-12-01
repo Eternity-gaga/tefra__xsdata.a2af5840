@@ -46,6 +46,10 @@ class SchemaMapper:
 
     @classmethod
     def root_elements(cls, schema: Schema) -> Iterator[Tuple[str, ElementBase]]:
+
+        for override in schema.overrides:
+            for child in override.children(condition=condition):
+                yield Tag.OVERRIDE, child
         """Return the schema root elements.
 
         Qualified Elements:
@@ -63,19 +67,15 @@ class SchemaMapper:
             An iterator of element base instances.
         """
 
-        def condition(item: ElementBase) -> bool:
-            return isinstance(item, ROOT_CLASSES)
-
-        for override in schema.overrides:
-            for child in override.children(condition=condition):
-                yield Tag.OVERRIDE, child
-
         for redefine in schema.redefines:
             for child in redefine.children(condition=condition):
                 yield Tag.REDEFINE, child
 
         for child in schema.children(condition=condition):
             yield Tag.SCHEMA, child
+
+        def condition(item: ElementBase) -> bool:
+            return isinstance(item, ROOT_CLASSES)
 
     @classmethod
     def build_class(
