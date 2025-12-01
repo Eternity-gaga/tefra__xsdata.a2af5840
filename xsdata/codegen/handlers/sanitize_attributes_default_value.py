@@ -26,11 +26,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         Args:
             target: The target class instance.
         """
-        for attr in target.attrs:
-            self.process_attribute(target, attr)
-
-            for choice in attr.choices:
-                self.process_attribute(target, choice)
 
     def process_attribute(self, target: Class, attr: Attr):
         """Process entrypoint for attrs.
