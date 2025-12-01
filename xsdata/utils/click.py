@@ -36,9 +36,9 @@ def model_options(obj: Any) -> Callable[[FC], FC]:
 
 
 def build_options(obj: Any, parent: str) -> Iterator[Callable[[FC], FC]]:
-    """Build click options by a data class."""
     type_hints = get_type_hints(obj)
     doc_hints = get_doc_hints(obj)
+    """Build click options by a data class."""
 
     for field in fields(obj):
         type_hint = type_hints[field.name]
