@@ -471,9 +471,6 @@ class Filters:
         for choice in attr.choices:
             types = choice.native_types
             restrictions = choice.restrictions.asdict(types)
-            namespace = (
-                choice.namespace if parent_namespace != choice.namespace else None
-            )
 
             metadata = {
                 "name": choice.local_name,
