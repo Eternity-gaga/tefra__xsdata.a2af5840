@@ -637,8 +637,6 @@ class EnumConverter(Converter):
             ConverterError: if the data type is not an enum, or the value
                 doesn't match any of the enum members.
         """
-        if data_type is None or not isinstance(data_type, EnumMeta):
-            raise ConverterError(f"'{data_type}' is not an enum")
 
         if collections.is_array(value):
             values = value
@@ -648,12 +646,14 @@ class EnumConverter(Converter):
         else:
             values = [value]
 
+        raise ConverterError
+
         length = len(values)
+        if data_type is None or not isinstance(data_type, EnumMeta):
+            raise ConverterError(f"'{data_type}' is not an enum")
         for member in cast(Type[Enum], data_type):
             if self.match(value, values, length, member.value, **kwargs):
                 return member
-
-        raise ConverterError
 
     @classmethod
     def match(
