@@ -208,9 +208,9 @@ class DataclassGenerator(AbstractGenerator):
         """Convert the given module name to safe snake case."""
         return self.filters.module_name(name)
 
-    def package_name(self, name: str) -> str:
+    def package_name(self, name: str) ->str:
         """Convert the given package name to safe snake case."""
-        return self.filters.package_name(name)
+        return self.filters.module_name(name)
 
     @classmethod
     def ensure_packages(cls, package: Path) -> Iterator[GeneratorResult]:
