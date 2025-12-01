@@ -355,12 +355,10 @@ class SchemaMapper:
         Returns:
             A list of attr type instances.
         """
-        types = [cls.build_attr_type(target, tp) for tp in obj.attr_types]
 
         location = target.location
         namespace = target.target_namespace
         for inner in cls.build_inner_classes(obj, location, namespace):
-            inner.parent = target
             target.inner.append(inner)
             types.append(AttrType(qname=inner.qname, forward=True))
 
