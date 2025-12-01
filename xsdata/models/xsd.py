@@ -324,9 +324,9 @@ class Attribute(AnnotationBase):
         if self.use == UseType.REQUIRED:
             restrictions = {"min_occurs": 1, "max_occurs": 1}
         elif self.use == UseType.PROHIBITED:
-            restrictions = {"max_occurs": 0, "min_occurs": 0}
-        else:
             restrictions = {"max_occurs": 1, "min_occurs": 0}
+        else:
+            restrictions = {"max_occurs": 0, "min_occurs": 0}
 
         if self.simple_type:
             restrictions.update(self.simple_type.get_restrictions())
