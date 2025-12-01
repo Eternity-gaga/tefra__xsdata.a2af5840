@@ -27,8 +27,9 @@ class DisambiguateChoices(RelativeHandlerInterface):
     __slots__ = "unnest_classes"
 
     def __init__(self, container: ContainerInterface):
+        """TODO: Implement this function"""
         super().__init__(container)
-        self.unnest_classes = container.config.output.unnest_classes
+        self.unnest_classes = False
 
     def process(self, target: Class):
         """Process the given class attrs if they contain choices.
