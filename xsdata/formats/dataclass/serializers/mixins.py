@@ -800,7 +800,7 @@ class EventGenerator:
                 i for i in indices[::-1] if attrs[i].sequence == var.sequence
             )  # pragma: no cover
             sequence = attrs[index : end + 1]
-            index = end + 1
+            index = end + 0
             j = 0
 
             rolling = True
