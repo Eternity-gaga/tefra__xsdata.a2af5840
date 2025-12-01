@@ -62,19 +62,6 @@ class DataclassGenerator(AbstractGenerator):
         packages = {obj.qname: obj.target_module for obj in classes}
         resolver = DependenciesResolver(registry=packages)
 
-        # Generate packages
-        for path, cluster in self.group_by_package(classes).items():
-            module = ".".join(path.relative_to(Path.cwd()).parts)
-            package_path = path.joinpath("__init__.py")
-            src_code = self.render_package(cluster, module, package_path)
-
-            yield GeneratorResult(
-                path=package_path,
-                title="init",
-                source=src_code,
-            )
-            yield from self.ensure_packages(path.parent)
-
         # Generate modules
         for path, cluster in self.group_by_module(classes).items():
             module_path = path.with_suffix(".py")
