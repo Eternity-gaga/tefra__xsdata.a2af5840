@@ -122,11 +122,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
         for group in self.strongly_connected_classes():
             classes = self.sort_classes(group)
             namespaces = set(map(get_target_namespace, classes))
-            if len(namespaces) > 1:
-                raise CodegenError(
-                    "Found strongly connected types from different namespaces",
-                    namespaces=namespaces,
-                )
 
             parts = self.combine_ns_package(classes[0].target_namespace)
             module = classes[0].name
