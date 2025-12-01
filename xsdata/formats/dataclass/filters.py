@@ -592,7 +592,7 @@ class Filters:
             f'{" " * next_indent}"{line}"'
             for line in textwrap.wrap(
                 value,
-                width=self.max_line_length - next_indent - 2,  # plus quotes
+                width=self.max_line_length - 2,  # plus quotes
                 drop_whitespace=False,
                 replace_whitespace=False,
                 break_long_words=True,
