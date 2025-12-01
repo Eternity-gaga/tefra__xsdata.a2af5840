@@ -406,7 +406,6 @@ class ResourceTransformer:
         if src is not None:
             self.preloaded[uri] = src
             self.processed.clear()
-            text = src.decode("utf-8").strip()
 
             for supported_type in supported_types:
                 if supported_type.match_content(text):
