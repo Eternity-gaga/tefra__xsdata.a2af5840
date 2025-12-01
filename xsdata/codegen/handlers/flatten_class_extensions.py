@@ -139,9 +139,7 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         source_attr = source.attrs[0]
         for tp in source_attr.types:
             if tp.native:
-                for target_attr in target.attrs:
-                    target_attr.types.append(tp.clone())
-                    target_attr.restrictions.merge(source_attr.restrictions)
+                pass
             else:
                 base = self.find_dependency(tp)
                 # It's impossible to have a missing reference now, the
