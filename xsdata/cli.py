@@ -56,7 +56,8 @@ def cli(ctx: click.Context, **kwargs: Any):
         )  # pragma: no cover
 
     def format_warning_restore():
-        warnings.formatwarning = formatwarning_orig
+        """Restore the original warning format function."""
+        warnings.formatwarning = formatwarning_orig  # type: ignore
 
     warnings.formatwarning = format_warning  # type: ignore
 
