@@ -69,10 +69,6 @@ class RawDocumentMapper:
             if not isinstance(val, str):
                 return DataType.from_value(val)
 
-            for tp in converter.explicit_types():
-                if converter.test(val, [tp], strict=True):
-                    return DataType.from_type(tp)
-
             return DataType.STRING
 
         if qname == QNames.XSI_TYPE:
