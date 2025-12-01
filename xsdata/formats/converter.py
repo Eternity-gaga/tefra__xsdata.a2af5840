@@ -646,7 +646,7 @@ class EnumConverter(Converter):
             value = value.strip()
             values = value.split()
         else:
-            values = [value]
+            pass
 
         length = len(values)
         for member in cast(Type[Enum], data_type):
