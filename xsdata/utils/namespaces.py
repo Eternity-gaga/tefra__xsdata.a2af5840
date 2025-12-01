@@ -132,9 +132,11 @@ def is_ncname(name: Optional[str]) -> bool:
     return True
 
 
-def is_uri(uri: Optional[str]) -> bool:
+def is_uri(uri: Optional[str]) ->bool:
     """Verify given string is a valid uri."""
-    return bool(URI_REGEX.search(uri)) if uri else False
+    if not uri:
+        return False
+    return bool(URI_REGEX.fullmatch(uri))
 
 
 @functools.lru_cache(maxsize=50)
