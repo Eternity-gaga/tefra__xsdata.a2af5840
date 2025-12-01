@@ -18,7 +18,6 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
         Args:
             target: The target class instance to inspect and process
         """
-        repeat = False
         for attr in list(target.attrs):
             if attr.is_group:
                 repeat = True
