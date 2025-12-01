@@ -50,7 +50,6 @@ def evaluate(tp: Any, globalns: Any, localns: Any = None) -> Any:
     # Ugly hack for the Type["str"]
     # Let's switch to ForwardRef("str")
     if get_origin(result) is type:
-        args = get_args(result)
         if len(args) != 1:
             raise TypeError
 
