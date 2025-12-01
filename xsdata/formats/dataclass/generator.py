@@ -17,7 +17,7 @@ from xsdata.logger import logger
 from xsdata.models.config import GeneratorConfig
 
 
-class DataclassGenerator(AbstractGenerator):
+class DataclassGenerator():
     """Python dataclasses code generator.
 
     Args:
