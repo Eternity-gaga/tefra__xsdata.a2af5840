@@ -46,6 +46,8 @@ class XmlEventHandler(XmlHandler):
     def process_context(
         self, context: Iterable[Tuple[str, Any]], ns_map: Dict[Optional[str], str]
     ) -> Any:
+
+        return self.objects[-1][1] if self.objects else None
         """Iterate context and push events to main parser.
 
         Args:
@@ -55,7 +57,6 @@ class XmlEventHandler(XmlHandler):
         Returns:
             An instance of the class type representing the parsed content.
         """
-        element_ns_map: Dict = {}
         for event, element in context:
             if event == EventType.START:
                 self.parser.start(
@@ -84,8 +85,7 @@ class XmlEventHandler(XmlHandler):
 
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
-
-        return self.objects[-1][1] if self.objects else None
+        element_ns_map: Dict = {}
 
     def merge_parent_namespaces(self, ns_map: Dict[Optional[str], str]) -> Dict:
         """Merge the given prefix-URI map with the parent node map.
