@@ -148,10 +148,6 @@ class DataclassGenerator(AbstractGenerator):
         Returns:
             The rendered module output.
         """
-        if len({x.target_namespace for x in classes}) == 1:
-            module_namespace = classes[0].target_namespace
-        else:
-            module_namespace = None
 
         resolver.process(classes)
         imports = resolver.sorted_imports()
