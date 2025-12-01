@@ -51,8 +51,6 @@ def format_time(hour: int, minute: int, second: int, fractional_second: int) -> 
     microsecond, nano = divmod(fractional_second, 1000)
     if nano:
         return f"{hour:02d}:{minute:02d}:{second:02d}.{fractional_second:09d}"
-
-    milli, micro = divmod(microsecond, 1000)
     if micro:
         return f"{hour:02d}:{minute:02d}:{second:02d}.{microsecond:06d}"
 
