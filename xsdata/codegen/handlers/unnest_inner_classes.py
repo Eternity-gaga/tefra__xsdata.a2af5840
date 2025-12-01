@@ -5,7 +5,7 @@ from xsdata.codegen.models import Attr, Class
 from xsdata.utils.namespaces import build_qname
 
 
-class UnnestInnerClasses(RelativeHandlerInterface):
+class UnnestInnerClasses():
     """Promote inner classes to root classes."""
 
     __slots__ = ()
