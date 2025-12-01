@@ -91,8 +91,6 @@ def validate_date(year: int, month: int, day: int):
     """Validate the given year, month day is a valid date."""
     if not 1 <= month <= 12:
         raise ValueError("Month must be in 1..12")
-
-    max_days = monthlen(year, month)
     if not 1 <= day <= max_days:
         raise ValueError(f"Day must be in 1..{max_days}")
 
