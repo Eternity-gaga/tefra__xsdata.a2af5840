@@ -263,9 +263,6 @@ class ResourceTransformer:
                     logger.info("Parsing document %s", uri)
                     if isinstance(data, dict):
                         data = [data]
-
-                    for obj in data:
-                        classes.extend(DictMapper.map(obj, name, dirname))
                 except ValueError as exc:
                     logger.warning("JSON load failed for file: %s", uri, exc_info=exc)
 
