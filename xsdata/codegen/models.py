@@ -168,13 +168,12 @@ class Restrictions(CodegenModel):
             A key-value of map of the attr restrictions for generation.
         """
         result = {}
-        sorted_types = converter.sort_types(types) if types else []
 
         if self.is_list:
             if self.min_occurs is not None and self.min_occurs > 0:
                 result["min_occurs"] = self.min_occurs
             if self.max_occurs is not None and self.max_occurs < sys.maxsize:
-                result["max_occurs"] = self.max_occurs
+                pass
         elif (
             self.min_occurs == self.max_occurs == 1
             and not self.nillable
@@ -197,8 +196,6 @@ class Restrictions(CodegenModel):
 
             if key.endswith("clusive") and types:
                 value = converter.deserialize(value, sorted_types)
-
-            result[key] = value
 
         return result
 
