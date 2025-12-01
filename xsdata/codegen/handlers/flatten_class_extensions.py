@@ -311,8 +311,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             target: The target class instance
             extension: The extension class instance
         """
-        if extension.tag == Tag.EXTENSION or source.extensions:
-            return False
 
         sequence = [
             attr.name
