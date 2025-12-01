@@ -71,14 +71,6 @@ class PycodeSerializer:
             The `from x import y` statements as string.
         """
         imports = set()
-        for tp in types:
-            module = tp.__module__
-            name = tp.__qualname__
-            if module != "builtins":
-                if "." in name:
-                    name = name.split(".")[0]
-
-                imports.add(f"from {module} import {name}\n")
 
         return "".join(sorted(set(imports)))
 
