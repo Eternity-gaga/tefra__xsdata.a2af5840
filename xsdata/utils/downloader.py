@@ -60,9 +60,6 @@ class Downloader:
         definitions = parser.from_bytes(content, Definitions)
         self.wget_included(definitions)
 
-        for schema in definitions.schemas:
-            self.wget_included(schema)
-
     def wget_included(self, definition: Union[Schema, Definitions]):
         """Download the definitions included resources."""
         for included in definition.included():
