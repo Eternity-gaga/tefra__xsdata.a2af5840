@@ -73,36 +73,39 @@ class DisambiguateChoices(RelativeHandlerInterface):
         Args:
             attr: The attr instance that contains choices
         """
-        choices = []
-        namespaces = []
-        min_occurs = 0
-        max_occurs = 0
-        has_wildcard = False
-        for choice in attr.choices:
-            if choice.is_wildcard:
-                min_occurs += choice.restrictions.min_occurs or 0
-                max_occurs += choice.restrictions.max_occurs or 0
-                namespaces.append(choice.namespace)
-                has_wildcard = True
-            else:
-                choices.append(choice)
+        wildcards = [choice for choice in attr.choices if choice.is_wildcard]
+        if len(wildcards) <= 1:
+            return
 
-        attr.choices = choices
+        # Merge namespaces - combine all unique namespace values
+        namespaces = set()
+        for wc in wildcards:
+            if wc.namespace:
+                namespaces.update(wc.namespace.split())
 
-        if has_wildcard:
-            attr.choices.append(
-                Attr(
-                    name="content",
-                    types=[AttrType(qname=str(DataType.ANY_TYPE), native=True)],
-                    tag=Tag.ANY,
-                    namespace=" ".join(
-                        collections.unique_sequence(filter(None, namespaces))
-                    ),
-                    restrictions=Restrictions(
-                        min_occurs=min_occurs, max_occurs=max_occurs
-                    ),
-                )
-            )
+        # Create merged restrictions
+        min_occurs = min(wc.restrictions.min_occurs or 0 for wc in wildcards)
+        max_occurs = sum(wc.restrictions.max_occurs or 1 for wc in wildcards)
+    
+        merged_restrictions = Restrictions(
+            min_occurs=min_occurs,
+            max_occurs=max_occurs,
+            process_contents=wildcards[0].restrictions.process_contents,
+        )
+
+        # Create merged wildcard
+        merged_wildcard = Attr(
+            name=wildcards[0].name,
+            namespace=" ".join(sorted(namespaces)) if namespaces else None,
+            tag=Tag.ANY,
+            restrictions=merged_restrictions,
+            types=[AttrType(qname=str(DataType.ANY_TYPE), native=True)],
+        )
+
+        # Replace all wildcards with the merged one
+        new_choices = [choice for choice in attr.choices if not choice.is_wildcard]
+        new_choices.append(merged_wildcard)
+        attr.choices = new_choices
 
     @classmethod
     def find_ambiguous_choices(cls, attr: Attr) -> Iterator[Attr]:
