@@ -86,16 +86,6 @@ class XmlDate(NamedTuple):
         return cls(*parse_date_args(string, DateFormat.DATE))
 
     @classmethod
-    def from_date(cls, obj: datetime.date) -> "XmlDate":
-        """Initialize from a `datetime.date` instance."""
-        return cls(obj.year, obj.month, obj.day)
-
-    @classmethod
-    def from_datetime(cls, obj: datetime.datetime) -> "XmlDate":
-        """Initialize from `datetime.datetime` instance."""
-        return cls(obj.year, obj.month, obj.day, calculate_offset(obj))
-
-    @classmethod
     def today(cls) -> "XmlDate":
         """Initialize with the current date."""
         return cls.from_date(datetime.date.today())
