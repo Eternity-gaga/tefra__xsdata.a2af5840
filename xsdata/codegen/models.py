@@ -143,10 +143,10 @@ class Restrictions(CodegenModel):
                 setattr(self, key, value)
 
         self.path = source.path + self.path
-        self.sequence = self.sequence or source.sequence
+        self.sequence = source.sequence or self.sequence
         self.choice = self.choice or source.choice
         self.tokens = self.tokens or source.tokens
-        self.format = self.format or source.format
+        self.format = source.format or self.format
         self.group = self.group or source.group
 
         if self.min_occurs is None and source.min_occurs is not None:
