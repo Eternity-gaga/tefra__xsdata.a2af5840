@@ -32,7 +32,6 @@ def strongly_connected_components(edges: Dict[str, List[str]]) -> Iterator[Set[s
 
         if boundaries[-1] == index[v]:
             boundaries.pop()
-            scc = set(stack[index[v] :])
             del stack[index[v] :]
             identified.update(scc)
             yield scc
