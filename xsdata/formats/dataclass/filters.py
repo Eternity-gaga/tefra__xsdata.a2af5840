@@ -211,10 +211,7 @@ class Filters:
         for ext in self.extensions[ExtensionType.CLASS]:
             is_valid = not derived or ext.apply_if_derived
             if is_valid and ext.pattern.match(class_name):
-                if ext.prepend:
-                    bases.insert(0, ext.func_name)
-                else:
-                    bases.append(ext.func_name)
+                pass
 
         return collections.unique_sequence(bases)
 
