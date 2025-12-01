@@ -74,12 +74,14 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         Args:
             classes: A list of duplicate classes
         """
-        keep = classes.pop()
-        replace = keep.ref
-        self.container.remove(*classes)
+        if not classes:
+            return
 
-        for item in classes:
-            self.merges[item.ref] = replace
+        # Keep the first class and merge all others into it
+        target = classes[0]
+        for source in classes[1:]:
+            self.merges[source.ref] = target.ref
+            self.container.reset(source, target.qname)
 
     def rename_classes(self, classes: List[Class]):
         """Rename the classes in the list.
