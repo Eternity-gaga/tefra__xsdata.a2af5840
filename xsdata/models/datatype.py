@@ -611,11 +611,6 @@ class XmlPeriod(UserString):
         self._period = self._parse_period(value)
 
     @property
-    def year(self) -> Optional[int]:
-        """Period year."""
-        return self._period.year
-
-    @property
     def month(self) -> Optional[int]:
         """Period month."""
         return self._period.month
@@ -625,10 +620,30 @@ class XmlPeriod(UserString):
         """Period day."""
         return self._period.day
 
+    def as_dict(self) -> Dict:
+        """Return date units as dict."""
+        return self._period._asdict()
+
     @property
     def offset(self) -> Optional[int]:
         """Period timezone offset in minutes."""
         return self._period.offset
+
+    def __eq__(self, other: Any) -> bool:
+        """Return self == other."""
+        if isinstance(other, XmlPeriod):
+            return self._period == other._period
+
+        return NotImplemented
+
+    @property
+    def year(self) -> Optional[int]:
+        """Period year."""
+        return self._period.year
+
+    def __repr__(self) -> str:
+        """Return the instance string representation."""
+        return f'{self.__class__.__qualname__}("{self.data}")'
 
     @classmethod
     def _parse_period(cls, value: str) -> TimePeriod:
@@ -657,21 +672,6 @@ class XmlPeriod(UserString):
         validate_date(0, month or 1, day or 1)
 
         return TimePeriod(year=year, month=month, day=day, offset=offset)
-
-    def as_dict(self) -> Dict:
-        """Return date units as dict."""
-        return self._period._asdict()
-
-    def __repr__(self) -> str:
-        """Return the instance string representation."""
-        return f'{self.__class__.__qualname__}("{self.data}")'
-
-    def __eq__(self, other: Any) -> bool:
-        """Return self == other."""
-        if isinstance(other, XmlPeriod):
-            return self._period == other._period
-
-        return NotImplemented
 
 
 class XmlHexBinary(bytes):
