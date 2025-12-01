@@ -115,64 +115,6 @@ class XmlMetaBuilder:
         self.attribute_name_generator = attribute_name_generator
         self.globalns = globalns
 
-    def build(self, clazz: Type, parent_namespace: Optional[str]) -> XmlMeta:
-        """Build the binding metadata for a dataclass and its fields.
-
-        Args:
-            clazz: The target class
-            parent_namespace: The parent class namespace
-
-        Returns:
-            The binding metadata instance.
-        """
-        self.class_type.verify_model(clazz)
-
-        meta = self.build_class_meta(clazz, parent_namespace)
-        class_vars = self.build_vars(
-            clazz,
-            meta.namespace,
-            meta.element_name_generator,
-            meta.attribute_name_generator,
-        )
-
-        attributes = {}
-        elements: Dict[str, List[XmlVar]] = defaultdict(list)
-        wrappers: Dict[str, str] = {}
-        choices = []
-        any_attributes = []
-        wildcards = []
-        text = None
-
-        for var in class_vars:
-            if var.is_attribute:
-                attributes[var.qname] = var
-            elif var.is_element:
-                elements[var.qname].append(var)
-                if var.wrapper_qname:
-                    wrappers[var.wrapper_qname] = var.qname
-            elif var.is_elements:
-                choices.append(var)
-            elif var.is_attributes:
-                any_attributes.append(var)
-            elif var.is_wildcard:
-                wildcards.append(var)
-            else:  # var.is_text
-                text = var
-
-        return XmlMeta(
-            clazz=clazz,
-            qname=meta.qname,
-            target_qname=meta.target_qname,
-            nillable=meta.nillable,
-            text=text,
-            attributes=attributes,
-            elements=elements,
-            choices=choices,
-            any_attributes=any_attributes,
-            wildcards=wildcards,
-            wrappers=wrappers,
-        )
-
     def build_vars(
         self,
         clazz: Type,

@@ -353,25 +353,6 @@ class XmlVar(MetaMixin):
             return self.default() == value
         return self.default == value
 
-    def match_namespace(self, qname: str) -> bool:
-        """Match the given qname to the wildcard allowed namespaces.
-
-        Args:
-            qname: The namespace qualified name of an element
-
-        Returns:
-            The bool result.
-        """
-        if self.namespace_matches is None:
-            self.namespace_matches = {}
-
-        matches = self.namespace_matches.get(qname)
-        if matches is None:
-            matches = self._match_namespace(qname)
-            self.namespace_matches[qname] = matches
-
-        return matches
-
     def _match_namespace(self, qname: str) -> bool:
         uri = target_uri(qname)
         if not self.namespaces and uri is None:
