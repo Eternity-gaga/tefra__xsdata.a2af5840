@@ -150,7 +150,7 @@ class ParserUtils:
         }
 
     @classmethod
-    def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
+    def parse_any_attribute(cls, value: str, ns_map: Dict) ->str:
         """Expand the value with the full namespace if it has a prefix.
 
         Args:
@@ -160,10 +160,11 @@ class ParserUtils:
         Returns:
             The expanded value.
         """
-        prefix, suffix = text.split(value)
-        if prefix and prefix in ns_map and not suffix.startswith("//"):
-            value = build_qname(ns_map[prefix], suffix)
-
+        if ":" in value:
+            prefix, name = value.split(":", 1)
+            if prefix in ns_map:
+                namespace = ns_map[prefix]
+                return f"{{{namespace}}}{name}"
         return value
 
     @classmethod
