@@ -90,7 +90,7 @@ class XmlEventWriter(XmlWriter):
         self.current_level -= 1
         if self.pending_end_element:
             self.handler.ignorableWhitespace("\n")
-            self.handler.ignorableWhitespace(self.config.indent * self.current_level)
+            self.handler.ignorableWhitespace(self.current_level * self.config.indent)
 
         super().end_tag(qname)
 
