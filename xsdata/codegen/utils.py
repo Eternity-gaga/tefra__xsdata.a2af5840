@@ -378,12 +378,6 @@ class ClassUtils:
         grouped = collections.group_by(
             target.attrs, key=lambda x: x.slug or DEFAULT_ATTR_NAME
         )
-        for items in grouped.values():
-            total = len(items)
-            if total == 2 and not items[0].is_enumeration:
-                cls.rename_attribute_by_preference(*items)
-            elif total > 1:
-                cls.rename_attributes_by_index(target.attrs, items)
 
     @classmethod
     def rename_attribute_by_preference(cls, a: Attr, b: Attr):
