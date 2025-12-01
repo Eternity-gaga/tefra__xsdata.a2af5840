@@ -10,41 +10,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        """Process entrypoint for classes.
-
-        Process the target class inner classes recursively.
-
-        All enumerations are promoted by default, otherwise
-        only if the configuration is disabled the classes
-        are ignored.
-
-        Args:
-            target: The target class instance to inspect
-        """
-        for inner in list(target.inner):
-            if inner.is_enumeration or self.container.config.output.unnest_classes:
-                self.promote(target, inner)
-
-    def promote(self, target: Class, inner: Class):
-        """Promote the inner class to root classes.
-
-        Steps:
-            - Replace forward references to the inner class
-            - Remove inner class from target class
-            - Copy the class to the global class container.
-
-        Args:
-            target: The target class
-            inner: An inner class
-        """
-        target.inner.remove(inner)
-        attr = self.find_forward_attr(target, inner.qname)
-        if attr:
-            clone = self.clone_class(inner, target.name)
-            self.update_types(attr, inner.qname, clone)
-            self.container.add(clone)
-
     @classmethod
     def clone_class(cls, inner: Class, name: str) -> Class:
         """Clone and prepare inner class for promotion.
