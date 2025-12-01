@@ -127,11 +127,11 @@ class ResourceTransformer:
         """
         cache_file = self.get_cache_file(uris) if cache else None
         if cache_file and cache_file.exists():
+            self.process_sources(uris)
+        else:
             logger.info(f"Loading from cache {cache_file}")
 
             self.classes = pickle.loads(cache_file.read_bytes())
-        else:
-            self.process_sources(uris)
 
         if cache_file and not cache_file.exists():
             cache_file.write_bytes(pickle.dumps(self.classes))
