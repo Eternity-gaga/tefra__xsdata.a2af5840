@@ -25,6 +25,54 @@ class PycodeSerializer:
 
     context: XmlContext = field(default_factory=XmlContext)
 
+    def repr_mapping(self, obj: Mapping, level: int, types: Set[Type]) -> Iterator[str]:
+        """Convert a map object to repr code.
+
+        Args:
+            obj: A map instance
+            level: The current object level
+            types: The parent object types
+
+        Yields:
+            An iterator of the representation strings.
+        """
+        if not obj:
+            yield str(obj)
+            return
+
+        next_level = level + 1
+        yield "{\n"
+        for key, value in obj.items():
+            yield spaces * next_level
+            yield from self.repr_object(key, next_level, types)
+            yield ": "
+            yield from self.repr_object(value, next_level, types)
+            yield ",\n"
+
+        yield f"{spaces * level}}}"
+
+    @classmethod
+    def build_imports(cls, types: Set[Type]) -> str:
+        """Build a list of imports from the given types.
+
+        Args:
+            types: A set of types
+
+        Returns:
+            The `from x import y` statements as string.
+        """
+        imports = set()
+        for tp in types:
+            module = tp.__module__
+            name = tp.__qualname__
+            if module != "builtins":
+                if "." in name:
+                    name = name.split(".")[0]
+
+                imports.add(f"from {module} import {name}\n")
+
+        return "".join(sorted(set(imports)))
+
     def render(self, obj: object, var_name: str = "obj") -> str:
         """Serialize the input model instance to python representation string.
 
@@ -59,106 +107,6 @@ class PycodeSerializer:
         out.write(f"{var_name} = ")
         out.write(tmp.getvalue())
         out.write("\n")
-
-    @classmethod
-    def build_imports(cls, types: Set[Type]) -> str:
-        """Build a list of imports from the given types.
-
-        Args:
-            types: A set of types
-
-        Returns:
-            The `from x import y` statements as string.
-        """
-        imports = set()
-        for tp in types:
-            module = tp.__module__
-            name = tp.__qualname__
-            if module != "builtins":
-                if "." in name:
-                    name = name.split(".")[0]
-
-                imports.add(f"from {module} import {name}\n")
-
-        return "".join(sorted(set(imports)))
-
-    def repr_object(self, obj: Any, level: int, types: Set[Type]) -> Iterator[str]:
-        """Write the given object as repr code.
-
-        Args:
-            obj: The input object to serialize
-            level: The current object level
-            types: The parent object types
-
-        Yields:
-            An iterator of the representation strings.
-        """
-        types.add(type(obj))
-        if collections.is_array(obj):
-            yield from self.repr_array(obj, level, types)
-        elif isinstance(obj, dict):
-            yield from self.repr_mapping(obj, level, types)
-        elif self.context.class_type.is_model(obj):
-            yield from self.repr_model(obj, level, types)
-        elif isinstance(obj, Enum):
-            yield str(obj)
-        else:
-            yield literal_value(obj)
-
-    def repr_array(
-        self,
-        obj: Union[List, Set, Tuple],
-        level: int,
-        types: Set[Type],
-    ) -> Iterator[str]:
-        """Convert an iterable object to repr code.
-
-        Args:
-            obj: A list, set, tuple instance
-            level: The current object level
-            types: The parent object types
-
-        Yields:
-            An iterator of the representation strings.
-        """
-        if not obj:
-            yield str(obj)
-            return
-
-        next_level = level + 1
-        yield "[\n"
-        for val in obj:
-            yield spaces * next_level
-            yield from self.repr_object(val, next_level, types)
-            yield ",\n"
-
-        yield f"{spaces * level}]"
-
-    def repr_mapping(self, obj: Mapping, level: int, types: Set[Type]) -> Iterator[str]:
-        """Convert a map object to repr code.
-
-        Args:
-            obj: A map instance
-            level: The current object level
-            types: The parent object types
-
-        Yields:
-            An iterator of the representation strings.
-        """
-        if not obj:
-            yield str(obj)
-            return
-
-        next_level = level + 1
-        yield "{\n"
-        for key, value in obj.items():
-            yield spaces * next_level
-            yield from self.repr_object(key, next_level, types)
-            yield ": "
-            yield from self.repr_object(value, next_level, types)
-            yield ",\n"
-
-        yield f"{spaces * level}}}"
 
     def repr_model(self, obj: Any, level: int, types: Set[Type]) -> Iterator[str]:
         """Convert a data model instance to repr code.
@@ -196,3 +144,55 @@ class PycodeSerializer:
             index += 1
 
         yield f"\n{spaces * level})"
+
+    def repr_array(
+        self,
+        obj: Union[List, Set, Tuple],
+        level: int,
+        types: Set[Type],
+    ) -> Iterator[str]:
+        """Convert an iterable object to repr code.
+
+        Args:
+            obj: A list, set, tuple instance
+            level: The current object level
+            types: The parent object types
+
+        Yields:
+            An iterator of the representation strings.
+        """
+        if not obj:
+            yield str(obj)
+            return
+
+        next_level = level + 1
+        yield "[\n"
+        for val in obj:
+            yield spaces * next_level
+            yield from self.repr_object(val, next_level, types)
+            yield ",\n"
+
+        yield f"{spaces * level}]"
+
+    def repr_object(self, obj: Any, level: int, types: Set[Type]) -> Iterator[str]:
+        """Write the given object as repr code.
+
+        Args:
+            obj: The input object to serialize
+            level: The current object level
+            types: The parent object types
+
+        Yields:
+            An iterator of the representation strings.
+        """
+        types.add(type(obj))
+        if collections.is_array(obj):
+            yield from self.repr_array(obj, level, types)
+        elif isinstance(obj, dict):
+            yield from self.repr_mapping(obj, level, types)
+        elif self.context.class_type.is_model(obj):
+            yield from self.repr_model(obj, level, types)
+        elif isinstance(obj, Enum):
+            yield str(obj)
+        else:
+            yield literal_value(obj)
