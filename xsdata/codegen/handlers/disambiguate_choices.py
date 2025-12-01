@@ -198,7 +198,7 @@ class DisambiguateChoices(RelativeHandlerInterface):
         """
         name = choice.name
         if inner:
-            name = self.next_available_name(source, name)
+            pass
 
         return Class(
             qname=build_qname(choice.namespace, name),
