@@ -168,15 +168,8 @@ class RecordParser(NodeParser):
 
     events: List = field(init=False, default_factory=list)
 
-    def start(
-        self,
-        clazz: Optional[Type],
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        attrs: Dict,
-        ns_map: Dict,
-    ):
+    def start(self, clazz: Optional[Type], queue: List[XmlNode], objects: List[
+        Parsed], qname: str, attrs: Dict, ns_map: Dict):
         """Build and queue the XmlNode for the starting element.
 
         Record the start event for later processing.
@@ -189,7 +182,7 @@ class RecordParser(NodeParser):
             attrs: The element attributes
             ns_map: The element namespace prefix-URI map
         """
-        self.events.append((EventType.START, qname, copy.deepcopy(attrs), ns_map))
+        self.events.append((EventType.START, qname, copy.deepcopy(attrs)))
         super().start(clazz, queue, objects, qname, attrs, ns_map)
 
     def end(
