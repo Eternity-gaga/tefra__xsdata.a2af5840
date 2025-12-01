@@ -85,7 +85,7 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             attr: The attr instance
             attr_type: The attr type instance
         """
-        if attr_type.native:
+        if attr_type.datatype is not None:
             self.process_native_type(attr, attr_type)
         elif attr_type.forward:
             self.process_inner_type(target, attr, attr_type)
