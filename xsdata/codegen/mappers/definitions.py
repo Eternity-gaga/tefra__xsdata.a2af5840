@@ -270,6 +270,8 @@ class DefinitionsMapper:
         namespace: Optional[str],
         operation: Optional[str],
     ) -> Class:
+
+        return target
         """Map the binding message to an envelope class.
 
         Args:
@@ -286,15 +288,6 @@ class DefinitionsMapper:
             The class instance.
         """
         assert binding_message.location is not None
-
-        target = Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            meta_name="Envelope",
-            tag=Tag.BINDING_MESSAGE,
-            location=binding_message.location,
-            ns_map=binding_message.ns_map,
-            namespace=namespace,
-        )
         message = port_type_message.message
 
         for ext in binding_message.extended_elements:
@@ -314,7 +307,14 @@ class DefinitionsMapper:
 
             inner.attrs.extend(attrs)
 
-        return target
+        target = Class(
+            qname=namespaces.build_qname(definitions.target_namespace, name),
+            meta_name="Envelope",
+            tag=Tag.BINDING_MESSAGE,
+            location=binding_message.location,
+            ns_map=binding_message.ns_map,
+            namespace=namespace,
+        )
 
     @classmethod
     def build_message_class(

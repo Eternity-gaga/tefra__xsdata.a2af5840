@@ -17,6 +17,44 @@ class ElementMapper(RawDocumentMapper):
     """
 
     @classmethod
+    def build_elements(
+        cls,
+        target: Class,
+        element: AnyElement,
+        namespace: Optional[str],
+    ):
+        """Build elements for the given Class instance based on AnyElement children.
+
+        Args:
+            target: The target class instance
+            element: The AnyElement containing children.
+            namespace: The namespace.
+        """
+        sequences = cls.sequential_groups(element)
+        for index, child in enumerate(element.children):
+            if isinstance(child, AnyElement) and child.qname:
+                if child.tail:
+                    target.mixed = True
+
+                if child.attributes or child.children:
+                    inner = cls.build_class(child, namespace)
+                    inner.parent = target
+                    attr_type = AttrType(qname=inner.qname, forward=True)
+                    target.inner.append(inner)
+                else:
+                    attr_type = cls.build_attr_type(child.qname, child.text)
+
+                sequence = collections.find_connected_component(sequences, index)
+                cls.build_attr(
+                    target,
+                    child.qname,
+                    attr_type,
+                    namespace,
+                    Tag.ELEMENT,
+                    sequence + 1,
+                )
+
+    @classmethod
     def map(cls, element: AnyElement, location: str) -> List[Class]:
         """Map schema children elements to classes.
 
@@ -33,6 +71,57 @@ class ElementMapper(RawDocumentMapper):
         target = cls.build_class(element, uri)
 
         return list(ClassUtils.flatten(target, f"{location}/{name}"))
+
+    @classmethod
+    def sequential_groups(cls, element: AnyElement) -> List[List[int]]:
+        """Identify sequential groups of repeating attributes.
+
+        Args:
+            element: The generic element instance
+
+        Returns:
+            A list of lists of strongly connected children indexes.
+        """
+        groups = cls.group_repeating_attrs(element)
+        return list(collections.connected_components(groups))
+
+    @classmethod
+    def build_text(cls, target: Class, element: AnyElement):
+        """Build a text attr from the generic element text value.
+
+        Args:
+            target: The target class instance
+            element: The AnyElement containing text content.
+        """
+        if element.text:
+            attr_type = cls.build_attr_type("value", element.text)
+            cls.build_attr(target, "value", attr_type, None, Tag.SIMPLE_TYPE)
+
+            if any(attr.tag == Tag.ELEMENT for attr in target.attrs):
+                target.mixed = True
+
+    @classmethod
+    def group_repeating_attrs(cls, element: AnyElement) -> List[List[int]]:
+        """Group repeating children in the given generic element.
+
+        Args:
+            element: The generic element instance
+
+        Returns:
+            A list of lists of children indexes.
+        """
+        counters = defaultdict(list)
+        for index, child in enumerate(element.children):
+            if isinstance(child, AnyElement) and child.qname:
+                counters[child.qname].append(index)
+
+        groups = []
+        if len(counters) > 1:
+            for x in counters.values():
+                if len(x) > 1:
+                    groups.append(list(range(x[0], x[-1] + 1)))
+
+        return groups
 
     @classmethod
     def build_class(cls, element: AnyElement, parent_namespace: Optional[str]) -> Class:
@@ -83,92 +172,3 @@ class ElementMapper(RawDocumentMapper):
             else:
                 attr_type = cls.build_attr_type(key, value)
                 cls.build_attr(target, key, attr_type, namespace, Tag.ATTRIBUTE)
-
-    @classmethod
-    def build_elements(
-        cls,
-        target: Class,
-        element: AnyElement,
-        namespace: Optional[str],
-    ):
-        """Build elements for the given Class instance based on AnyElement children.
-
-        Args:
-            target: The target class instance
-            element: The AnyElement containing children.
-            namespace: The namespace.
-        """
-        sequences = cls.sequential_groups(element)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                if child.tail:
-                    target.mixed = True
-
-                if child.attributes or child.children:
-                    inner = cls.build_class(child, namespace)
-                    inner.parent = target
-                    attr_type = AttrType(qname=inner.qname, forward=True)
-                    target.inner.append(inner)
-                else:
-                    attr_type = cls.build_attr_type(child.qname, child.text)
-
-                sequence = collections.find_connected_component(sequences, index)
-                cls.build_attr(
-                    target,
-                    child.qname,
-                    attr_type,
-                    namespace,
-                    Tag.ELEMENT,
-                    sequence + 1,
-                )
-
-    @classmethod
-    def build_text(cls, target: Class, element: AnyElement):
-        """Build a text attr from the generic element text value.
-
-        Args:
-            target: The target class instance
-            element: The AnyElement containing text content.
-        """
-        if element.text:
-            attr_type = cls.build_attr_type("value", element.text)
-            cls.build_attr(target, "value", attr_type, None, Tag.SIMPLE_TYPE)
-
-            if any(attr.tag == Tag.ELEMENT for attr in target.attrs):
-                target.mixed = True
-
-    @classmethod
-    def sequential_groups(cls, element: AnyElement) -> List[List[int]]:
-        """Identify sequential groups of repeating attributes.
-
-        Args:
-            element: The generic element instance
-
-        Returns:
-            A list of lists of strongly connected children indexes.
-        """
-        groups = cls.group_repeating_attrs(element)
-        return list(collections.connected_components(groups))
-
-    @classmethod
-    def group_repeating_attrs(cls, element: AnyElement) -> List[List[int]]:
-        """Group repeating children in the given generic element.
-
-        Args:
-            element: The generic element instance
-
-        Returns:
-            A list of lists of children indexes.
-        """
-        counters = defaultdict(list)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                counters[child.qname].append(index)
-
-        groups = []
-        if len(counters) > 1:
-            for x in counters.values():
-                if len(x) > 1:
-                    groups.append(list(range(x[0], x[-1] + 1)))
-
-        return groups
