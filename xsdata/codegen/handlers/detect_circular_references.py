@@ -7,7 +7,7 @@ from xsdata.codegen.mixins import (
 from xsdata.codegen.models import AttrType, Class
 
 
-class DetectCircularReferences(RelativeHandlerInterface):
+class DetectCircularReferences():
     """Accurately detect circular dependencies between classes.
 
     Args:
