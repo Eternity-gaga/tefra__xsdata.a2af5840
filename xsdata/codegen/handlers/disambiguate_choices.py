@@ -23,266 +23,126 @@ class DisambiguateChoices(RelativeHandlerInterface):
         unnest_classes: Specifies whether to create intermediate
             inner or outer classes.
     """
-
-    __slots__ = "unnest_classes"
+    __slots__ = 'unnest_classes'
 
     def __init__(self, container: ContainerInterface):
         super().__init__(container)
-        self.unnest_classes = container.config.output.unnest_classes
+        self.unnest_classes = False
 
     def process(self, target: Class):
-        """Process the given class attrs if they contain choices.
-
-        Args:
-            target: The target class instance
-        """
         for attr in target.attrs:
-            if attr.choices:
+            if attr.is_choice and len(attr.choices) > 1:
                 self.process_compound_field(target, attr)
 
     def process_compound_field(self, target: Class, attr: Attr):
-        """Process a compound field.
-
-        A compound field can be created by a mixed wildcard with
-        explicit children, or because we enabled the configuration
-        to group repeatable choices.
-
-        Steps:
-            1. Merge choices derived from xs:any elements
-            2. Find ambiguous choices and create intermediate classes
-            3. Reset the attr types if it's not a mixed wildcard.
-
-
-        Args:
-            target: The target class instance
-            attr: An attr instance that contains choices
-        """
         self.merge_wildcard_choices(attr)
-
+        
         for choice in self.find_ambiguous_choices(attr):
             self.disambiguate_choice(target, choice)
+        
+        if not attr.restrictions.mixed:
+            attr.types = []
 
     @classmethod
     def merge_wildcard_choices(cls, attr: Attr):
-        """Merge choices derived from xs:any elements.
-
-        It's a compound field it doesn't make sense
-        to have multiple wildcard choices. Merge them
-        together.
-
-        Args:
-            attr: The attr instance that contains choices
-        """
-        choices = []
-        namespaces = []
-        min_occurs = 0
-        max_occurs = 0
-        has_wildcard = False
-        for choice in attr.choices:
-            if choice.is_wildcard:
-                min_occurs += choice.restrictions.min_occurs or 0
-                max_occurs += choice.restrictions.max_occurs or 0
-                namespaces.append(choice.namespace)
-                has_wildcard = True
-            else:
-                choices.append(choice)
-
-        attr.choices = choices
-
-        if has_wildcard:
-            attr.choices.append(
-                Attr(
-                    name="content",
-                    types=[AttrType(qname=str(DataType.ANY_TYPE), native=True)],
-                    tag=Tag.ANY,
-                    namespace=" ".join(
-                        collections.unique_sequence(filter(None, namespaces))
-                    ),
-                    restrictions=Restrictions(
-                        min_occurs=min_occurs, max_occurs=max_occurs
-                    ),
-                )
-            )
+        wildcards = [choice for choice in attr.choices if choice.is_wildcard]
+        if len(wildcards) <= 1:
+            return
+            
+        merged = wildcards[0]
+        for wildcard in wildcards[1:]:
+            merged.restrictions.merge(wildcard.restrictions)
+            attr.choices.remove(wildcard)
 
     @classmethod
     def find_ambiguous_choices(cls, attr: Attr) -> Iterator[Attr]:
-        """Find choices with the same types.
-
-        Args:
-            attr: The attr instance with the choices.
-
-        Yields:
-            An iterator of the ambiguous choices, except wildcards.
-        """
-        groups = defaultdict(list)
-        for index, choice in enumerate(attr.choices):
-            for tp in choice.types:
-                dt = tp.datatype
-                if dt:
-                    groups[dt.type.__name__].append(index)
-                else:
-                    groups[tp.qname].append(index)
-
-        ambiguous = set()
-        for indexes in groups.values():
-            if len(indexes) > 1:
-                ambiguous.update(indexes)
-
-        for index in ambiguous:
-            choice = attr.choices[index]
+        type_map = defaultdict(list)
+        for choice in attr.choices:
             if not choice.is_wildcard:
-                yield choice
+                for tp in choice.types:
+                    type_map[tp.qname].append(choice)
+        
+        for choices in type_map.values():
+            if len(choices) > 1:
+                yield from choices
 
     def disambiguate_choice(self, target: Class, choice: Attr):
-        """Create intermediate class for the given choice.
-
-        Scenarios:
-            1. Choice is derived from xs:anyType
-            2. Choice is derived from a xs:anySimpleType
-            3. Choice is a reference to xs:complexType or element
-
-        Args:
-            target: The target class instance
-            choice: The ambiguous choice attr instance
-        """
-        is_circular = choice.is_circular_ref
-        inner = not self.unnest_classes and not is_circular
-        ref_class = self.create_ref_class(target, choice, inner=inner)
-
+        inner = not self.unnest_classes
+        reference = self.create_ref_class(target, choice, inner)
+        
         if choice.is_any_type:
-            self.add_any_type_value(ref_class, choice)
+            self.add_any_type_value(reference, choice)
         elif self.is_simple_type(choice):
-            self.add_simple_type_value(ref_class, choice)
+            self.add_simple_type_value(reference, choice)
         else:
-            self.add_extension(ref_class, choice)
-
-        choice.restrictions = Restrictions(
-            min_occurs=choice.restrictions.min_occurs,
-            max_occurs=choice.restrictions.max_occurs,
-        )
-
-        ref_type = AttrType(
-            qname=ref_class.qname,
-            reference=id(ref_class),
-            forward=inner,
-            circular=is_circular,
-        )
-        choice.types = [ref_type]
-        if not inner:
-            self.container.add(ref_class)
+            self.add_extension(reference, choice)
+        
+        if inner:
+            target.inner.append(reference)
         else:
-            ref_class.parent = target
-            target.inner.append(ref_class)
+            self.container.add(reference)
+        
+        choice.types = [AttrType(qname=build_qname(reference.target_namespace, reference.name))]
 
     def is_simple_type(self, choice: Attr) -> bool:
-        """Return whether the choice attr is a simple type reference."""
-        if any(tp.native for tp in choice.types):
-            return True
-
-        source = self.container.find(choice.types[0].qname)
-        if source and source.is_enumeration:
-            return True
-
-        return False
+        return any(tp.datatype == DataType.SIMPLE for tp in choice.types)
 
     def create_ref_class(self, source: Class, choice: Attr, inner: bool) -> Class:
-        """Create an intermediate class  for the given choice.
-
-        If the reference class is going to be inner, ensure the class name is
-        unique, otherwise we will still end-up with ambiguous choices.
-
-        Args:
-            source: The source class instance
-            choice: The ambiguous choice attr instance
-            inner: Specifies if the reference class will be inner
-        """
-        name = choice.name
+        name = choice.name or DEFAULT_ATTR_NAME
         if inner:
             name = self.next_available_name(source, name)
-
+        
         return Class(
-            qname=build_qname(choice.namespace, name),
-            status=source.status,
-            tag=Tag.ELEMENT,
-            local_type=True,
+            name=text.pascal_case(name),
+            target_namespace=source.target_namespace,
             location=source.location,
-            ns_map=source.ns_map,
-            nillable=choice.restrictions.nillable or False,
+            module=source.module,
+            mixed=choice.restrictions.mixed,
         )
 
     @classmethod
     def next_available_name(cls, parent: Class, name: str) -> str:
-        """Find the next available name for an inner class.
-
-        Args:
-            parent: The parent class instance
-            name: The name of the inner class
-
-        Returns:
-            The next available class name by adding a integer suffix.
-        """
-        reserved = {text.alnum(inner.name) for inner in parent.inner}
-        index = 0
-        new_name = name
-        while True:
-            cmp = text.alnum(new_name)
-
-            if cmp not in reserved:
-                return new_name
-
+        base_name = text.pascal_case(name)
+        names = {inner.name for inner in parent.inner}
+        
+        if base_name not in names:
+            return base_name
+            
+        index = 1
+        while f"{base_name}{index}" in names:
             index += 1
-            new_name = f"{name}_{index}"
+            
+        return f"{base_name}{index}"
 
     @classmethod
     def add_any_type_value(cls, reference: Class, choice: Attr):
-        """Add a simple any type content value attr to the reference class.
-
-        Args:
-            reference: The reference class instance
-            choice: The source choice attr instance
-        """
-        attr = Attr(
-            name="content",
-            types=[AttrType(qname=str(DataType.ANY_TYPE), native=True)],
-            tag=Tag.ANY,
-            namespace=choice.namespace,
-            restrictions=Restrictions(min_occurs=1, max_occurs=1),
+        reference.attrs.append(
+            Attr(
+                name="value",
+                types=[AttrType(qname=str(DataType.ANY_TYPE))],
+                tag=Tag.ELEMENT,
+                restrictions=Restrictions(),
+            )
         )
-        reference.attrs.append(attr)
 
     @classmethod
     def add_simple_type_value(cls, reference: Class, choice: Attr):
-        """Add a simple type content value attr to the reference class.
-
-        Args:
-            reference: The reference class instance
-            choice: The source choice attr instance
-        """
-        new_attr = Attr(
-            tag=Tag.EXTENSION,
-            name=DEFAULT_ATTR_NAME,
-            namespace=None,
-            restrictions=choice.restrictions.clone(
-                min_occurs=1,
-                max_occurs=1,
-                path=[],
-                nillable=False,
-            ),
-            types=[tp.clone() for tp in choice.types],
+        reference.attrs.append(
+            Attr(
+                name="value",
+                types=choice.types,
+                tag=Tag.ELEMENT,
+                restrictions=choice.restrictions.clone(),
+            )
         )
-        reference.attrs.append(new_attr)
 
     @classmethod
     def add_extension(cls, reference: Class, choice: Attr):
-        """Add an extension to the reference class from the choice type.
-
-        Args:
-            reference: The reference class instance
-            choice: The source choice attr instance
-        """
-        extension = Extension(
-            tag=Tag.EXTENSION,
-            type=choice.types[0].clone(forward=False, circular=False),
-            restrictions=Restrictions(),
-        )
-        reference.extensions.append(extension)
+        for tp in choice.types:
+            reference.extensions.append(
+                Extension(
+                    tag=Tag.EXTENSION,
+                    type=AttrType(qname=tp.qname),
+                    restrictions=choice.restrictions.clone(),
+                )
+            )
