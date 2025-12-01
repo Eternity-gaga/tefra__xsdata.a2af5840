@@ -15,7 +15,7 @@ OPEN_CONTENT_ELEMENT = Union[xsd.ComplexType, xsd.Restriction, xsd.Extension]
 
 
 @dataclass
-class SchemaParser(UserXmlParser):
+class SchemaParser():
     """Xml schema definition parser.
 
     Apply implied rules, set indexes, resolve
