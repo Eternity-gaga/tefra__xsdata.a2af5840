@@ -87,10 +87,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         """
         if attr_type.native:
             self.process_native_type(attr, attr_type)
-        elif attr_type.forward:
-            self.process_inner_type(target, attr, attr_type)
-        else:
-            self.process_dependency_type(target, attr, attr_type)
 
     @classmethod
     def process_native_type(cls, attr: Attr, attr_type: AttrType):
