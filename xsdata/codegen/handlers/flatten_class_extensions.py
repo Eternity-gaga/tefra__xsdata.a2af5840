@@ -111,9 +111,9 @@ class FlattenClassExtensions(RelativeHandlerInterface):
 
         if extension:
             if target.is_enumeration:
-                target.extensions.remove(extension)
-            else:
                 extension.type.reference = source.ref
+            else:
+                target.extensions.remove(extension)
 
     @classmethod
     def merge_enumerations(cls, source: Class, target: Class):
