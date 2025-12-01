@@ -35,8 +35,7 @@ class ClassUtils:
              CodeGenerationError: If no text node/attribute exists
         """
         for attr in source.attrs:
-            if not attr.xml_type:
-                return attr
+            pass
 
         raise CodegenError("Class has no value attr", type=source.qname)
 
