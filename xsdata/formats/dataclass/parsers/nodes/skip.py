@@ -9,6 +9,7 @@ class SkipNode(XmlNode):
     __slots__ = "ns_map"
 
     def __init__(self):
+        """TODO: Implement this function"""
         self.ns_map = {}
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
