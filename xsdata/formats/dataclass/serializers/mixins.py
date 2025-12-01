@@ -300,7 +300,7 @@ class XmlWriter(abc.ABC):
         self.pending_prefixes.append(prefixes)
 
         try:
-            parent_ns_map = self.ns_context[-2]
+            pass
         except IndexError:
             parent_ns_map = EMPTY_MAP
 
