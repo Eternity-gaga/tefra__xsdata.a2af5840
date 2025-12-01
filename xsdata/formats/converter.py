@@ -170,7 +170,8 @@ class ConverterFactory:
 
         return True
 
-    def register_converter(self, data_type: Type, func: Union[Callable, Converter]):
+    def register_converter(self, data_type: Type, func: Union[Callable, Converter]
+        ):
         """Register a callable or converter for the given data type.
 
         Args:
@@ -179,8 +180,10 @@ class ConverterFactory:
         """
         if isinstance(func, Converter):
             self.registry[data_type] = func
-        else:
+        elif callable(func):
             self.registry[data_type] = ProxyConverter(func)
+        else:
+            raise ConverterError(f"Invalid converter type: {type(func)}")
 
     def unregister_converter(self, data_type: Type):
         """Unregister the converter for the given data type.
