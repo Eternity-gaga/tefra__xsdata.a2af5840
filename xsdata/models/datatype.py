@@ -640,10 +640,10 @@ class XmlPeriod(UserString):
             if value[4:6] == "--":
                 value = value[:4] + value[6:]
 
-            if len(value) in (4, 5, 10):  # fixed lengths with/out timezone
-                month, offset = parse_date_args(value, DateFormat.G_MONTH)
-            else:
+            if len(value) in (4, 5, 10):
                 month, day, offset = parse_date_args(value, DateFormat.G_MONTH_DAY)
+            else:  # fixed lengths with/out timezone
+                month, offset = parse_date_args(value, DateFormat.G_MONTH)
         else:
             end = len(value)
             if value.find(":") > -1:  # offset
