@@ -63,8 +63,15 @@ class ClassType(abc.ABC):
         """Return the models fields in the correct mro ordering."""
 
     @abc.abstractmethod
-    def default_value(self, field: FieldInfo, default: Optional[Any] = None) -> Any:
+    def default_value(self, field: FieldInfo, default: Optional[Any]=None) ->Any:
         """Return the default value or factory of the given model field."""
+        if field.default_factory is not MISSING:
+            return field.default_factory
+
+        if field.default is not MISSING:
+            return field.default
+
+        return default
 
     @abc.abstractmethod
     def default_choice_value(self, choice: Dict) -> Any:
