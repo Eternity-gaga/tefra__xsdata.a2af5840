@@ -39,25 +39,6 @@ class TreeSerializer(EventGenerator):
         """
         pending_tag = None
         pending_attrs: Dict[str, Any] = {}
-        for event, *element in self.generate(obj):
-            if pending_tag is not None:
-                builder.start(pending_tag, pending_attrs)
-                pending_tag = None
-                pending_attrs = {}
-
-            if event == XmlWriterEvent.START:
-                pending_tag = element[0]
-                pending_attrs = {}
-            elif event == XmlWriterEvent.ATTR:
-                key, value = element
-                pending_attrs[key] = self.encode_data(value)
-            elif event == EventType.END:
-                builder.end(*element)
-            elif event == XmlWriterEvent.DATA:
-                data = self.encode_data(element[0])
-                builder.data(data)
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
     @classmethod
     def encode_data(cls, data: Any) -> str:

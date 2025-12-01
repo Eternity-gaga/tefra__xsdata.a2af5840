@@ -418,9 +418,6 @@ class EventGenerator:
 
             yield from self.convert_value(value, var, namespace)
 
-            if var.wrapper_qname:
-                yield XmlWriterEvent.END, var.wrapper_qname
-
         yield XmlWriterEvent.END, qname
 
     def convert_xsi_type(
