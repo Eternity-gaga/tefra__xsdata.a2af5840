@@ -49,7 +49,6 @@ class TreeSerializer(EventGenerator):
                 pending_tag = element[0]
                 pending_attrs = {}
             elif event == XmlWriterEvent.ATTR:
-                key, value = element
                 pending_attrs[key] = self.encode_data(value)
             elif event == EventType.END:
                 builder.end(*element)

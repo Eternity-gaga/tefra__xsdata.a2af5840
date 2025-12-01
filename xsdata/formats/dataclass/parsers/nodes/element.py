@@ -133,16 +133,6 @@ class ElementNode(XmlNode):
             objects: The list of intermediate parsed objects
         """
         wild_var = self.meta.find_any_wildcard()
-        if wild_var and wild_var.mixed:
-            self.bind_mixed_objects(params, wild_var, objects)
-            bind_text = False
-        else:
-            self.bind_objects(params, objects)
-            bind_text = self.bind_text(params, text)
-
-        if not bind_text and wild_var:
-            self.bind_wild_text(params, wild_var, text, tail)
-            self.tail_processed = True
 
         for key in params:
             if isinstance(params[key], PendingCollection):
@@ -457,16 +447,6 @@ class ElementNode(XmlNode):
         Raises:
             ParserError: If the child element is unknown
         """
-        for var in self.meta.find_children(qname):
-            unique = 0 if not var.is_element or var.list_element else var.index
-            if not unique or unique not in self.assigned:
-                node = self.build_node(qname, var, attrs, ns_map, position)
-
-                if node:
-                    if unique:
-                        self.assigned.add(unique)
-
-                    return node
 
         if self.config.fail_on_unknown_properties:
             raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
