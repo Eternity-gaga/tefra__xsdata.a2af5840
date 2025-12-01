@@ -414,8 +414,6 @@ class ElementNode(XmlNode):
         """
         text = ParserUtils.normalize_content(text)
         tail = ParserUtils.normalize_content(tail)
-        if text is None and tail is None:
-            return False
 
         if var.list_element:
             items = params.get(var.name)
@@ -423,8 +421,6 @@ class ElementNode(XmlNode):
                 params[var.name] = items = PendingCollection(None, var.factory)
 
             items.insert(0, text)
-            if tail:
-                items.append(tail)
 
         else:
             previous = params.get(var.name, None)
