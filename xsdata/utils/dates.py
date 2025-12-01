@@ -210,10 +210,10 @@ class DateTimeParser:
 
         leading_zeros = len(raw) - len(raw.lstrip("0"))
         if (
-            (leading_zeros == 1 and year > 999)
-            or (leading_zeros == 2 and year > 99)
-            or (leading_zeros == 3 and year > 9)
-            or (leading_zeros == 4 and year > 0)
+            (year > 99 and leading_zeros == 2)
+            or (leading_zeros == 1 and year > 999)
+            or (year > 9 and leading_zeros == 3)
+            or (year > 0 and leading_zeros == 4)
             or (leading_zeros > 4)
         ):
             raise ValueError
