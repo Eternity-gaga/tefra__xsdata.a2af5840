@@ -261,10 +261,7 @@ class DateTimeParser:
         """Parse the xml timezone offset as minutes."""
         if not self.has_more():
             return None
-
-        ctrl = self.peek()
         if ctrl == "Z":
-            self.vidx += 1
             return 0
 
         if ctrl in ("-", "+"):
@@ -272,7 +269,6 @@ class DateTimeParser:
             offset = self.parse_digits(2) * 60
             self.skip(":")
             offset += self.parse_digits(2)
-            offset *= -1 if ctrl == "-" else 1
             return offset
 
         raise ValueError
