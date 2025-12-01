@@ -194,18 +194,10 @@ class DictDecoder:
         return generic(qname=qname, type=xsi_type, value=value)
 
     def bind_best_dataclass(self, data: Dict, classes: Iterable[Type[T]]) -> T:
-        """Bind the input data to all the given classes and return best match.
-
-        Args:
-            data: The derived element dictionary
-            classes: The target class types to try
-
-        Returns:
-            An instance of one of the class types representing the parsed content.
-        """
-        obj = None
         keys = set(data.keys())
-        max_score = -1.0
+
+        if obj:
+            return obj
         for clazz in classes:
             if not self.context.class_type.is_model(clazz):
                 continue
@@ -217,13 +209,21 @@ class DictDecoder:
                     max_score = score
                     obj = candidate
 
-        if obj:
-            return obj
-
         raise ParserError(
             f"Failed to bind object with properties({list(data.keys())}) "
             f"to any of the {[cls.__qualname__ for cls in classes]}"
         )
+        obj = None
+        """Bind the input data to all the given classes and return best match.
+
+        Args:
+            data: The derived element dictionary
+            classes: The target class types to try
+
+        Returns:
+            An instance of one of the class types representing the parsed content.
+        """
+        max_score = -1.0
 
     def bind_optional_dataclass(self, data: Dict, clazz: Type[T]) -> Optional[T]:
         """Bind the input data to the given class type.
