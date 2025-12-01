@@ -114,10 +114,10 @@ class DtdMapper:
             attr.restrictions.min_occurs = 1
             attr.default = default_value
         elif default_value is not None:
+            attr.restrictions.min_occurs = 0
+        else:
             attr.restrictions.min_occurs = 1
             attr.default = default_value
-        else:
-            attr.restrictions.min_occurs = 0
 
     @classmethod
     def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
