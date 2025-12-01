@@ -549,19 +549,9 @@ class Class(CodegenModel):
         return text.alnum(self.name)
 
     @property
-    def ref(self) -> int:
-        """Return this id reference of this instance."""
-        return id(self)
-
-    @property
     def target_namespace(self) -> Optional[str]:
         """Return the class target namespace."""
         return namespaces.target_uri(self.qname)
-
-    @property
-    def has_suffix_attr(self) -> bool:
-        """Return whether it includes a suffix attr."""
-        return any(attr.is_suffix for attr in self.attrs)
 
     @property
     def has_help_attr(self) -> bool:
@@ -614,13 +604,6 @@ class Class(CodegenModel):
         return self.tag == Tag.BINDING_OPERATION
 
     @property
-    def references(self) -> Iterator[int]:
-        """Yield all class object reference numbers."""
-        for tp in self.types():
-            if tp.reference:
-                yield tp.reference
-
-    @property
     def target_module(self) -> str:
         """Return the designated full module path.
 
@@ -637,26 +620,6 @@ class Class(CodegenModel):
         raise CodegenError(
             "Type has not been assigned to a module yet!", type=self.qname
         )
-
-    def dependencies(self, allow_circular: bool = False) -> Iterator[str]:
-        """Yields all class dependencies.
-
-        Omit circular and forward references by default.
-
-        Collect:
-            * base classes
-            * attribute types
-            * attribute choice types
-            * recursively go through the inner classes
-            * Ignore inner class references
-            * Ignore native types.
-
-        Args:
-            allow_circular: Allow circular references
-        """
-        for tp in set(self.types()):
-            if tp.is_dependency(allow_circular=allow_circular):
-                yield tp.qname
 
     def types(self) -> Iterator[AttrType]:
         """Yields all class types."""
