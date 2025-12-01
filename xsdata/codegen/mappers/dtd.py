@@ -137,39 +137,6 @@ class DtdMapper:
         return AttrType(qname=str(attribute.data_type), native=True)
 
     @classmethod
-    def build_elements(cls, target: Class, element: DtdElement):
-        """Build attrs from the dtd element.
-
-        Args:
-            target: The target class instance
-            element: The dtd containing elements.
-        """
-        if element.type == DtdElementType.ELEMENT and element.content:
-            cls.build_content(target, element.content)
-        elif element.type == DtdElementType.MIXED and element.content:
-            cls.build_mixed_content(target, element.content)
-        elif element.type == DtdElementType.ANY:
-            cls.build_extension(target, DataType.ANY_TYPE)
-
-    @classmethod
-    def build_mixed_content(cls, target: Class, content: DtdContent):
-        """Mark class to support mixed content.
-
-        Args:
-            target: The target class instance
-            content: The dtd content instance
-        """
-        if content.left and content.left.type == DtdContentType.PCDATA:
-            target.mixed = True
-            content.left = None
-        elif content.right and content.right.type == DtdContentType.PCDATA:
-            target.mixed = True
-            content.right = None
-
-        target.tag = Tag.COMPLEX_TYPE
-        cls.build_content(target, content)
-
-    @classmethod
     def build_extension(cls, target: Class, data_type: DataType):
         """Add a xsd native type as class extension.
 
@@ -182,35 +149,6 @@ class DtdMapper:
             tag=Tag.EXTENSION, type=ext_type, restrictions=Restrictions()
         )
         target.extensions.append(extension)
-
-    @classmethod
-    def build_content(cls, target: Class, content: DtdContent, **kwargs: Any):
-        """Build class content.
-
-        Args:
-            target: The target class instance
-            content: The dtd content instance.
-            **kwargs: Additional restriction arguments.
-        """
-        content_type = content.type
-        if content_type == DtdContentType.ELEMENT:
-            restrictions = cls.build_restrictions(content.occur, **kwargs)
-            cls.build_element(target, content.name, restrictions)
-        elif content_type == DtdContentType.SEQ:
-            cls.build_content_tree(target, content, **kwargs)
-        elif content_type == DtdContentType.OR:
-            params = cls.build_occurs(content.occur)
-            params.update(
-                {
-                    "choice": id(content),
-                    "min_occurs": 0,
-                }
-            )
-            params.update(**kwargs)
-            cls.build_content_tree(target, content, **params)
-        else:  # content_type == DtdContentType.PCDATA:
-            restrictions = cls.build_restrictions(content.occur, **kwargs)
-            cls.build_value(target, restrictions)
 
     @classmethod
     def build_content_tree(cls, target: Class, content: DtdContent, **kwargs: Any):
@@ -254,22 +192,6 @@ class DtdMapper:
             "min_occurs": min_occurs,
             "max_occurs": max_occurs,
         }
-
-    @classmethod
-    def build_restrictions(cls, occur: DtdContentOccur, **kwargs: Any) -> Restrictions:
-        """Map the dtd content occur instance to a restriction instance.
-
-        Args:
-            occur: The DtdContentOccur to be mapped
-            **kwargs: Additional restriction arguments
-
-        Returns:
-            The mapped restrictions instance.
-        """
-        params = cls.build_occurs(occur)
-        params.update(kwargs)
-
-        return Restrictions(**params)
 
     @classmethod
     def build_element(cls, target: Class, name: str, restrictions: Restrictions):
