@@ -152,7 +152,6 @@ class LogHandler(logging.Handler):
     def emit(self, record: logging.LogRecord):
         """Override emit to record warnings."""
         try:
-            msg = self.format(record)
             if record.levelno > logging.INFO:
                 self.warnings.append(msg)
             else:
