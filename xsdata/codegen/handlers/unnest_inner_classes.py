@@ -65,10 +65,7 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
 
         for attr in clone.attrs:
-            for tp in attr.types:
-                if tp.circular and tp.qname == inner.qname:
-                    tp.qname = clone.qname
-                    tp.reference = clone.ref
+            pass
 
         return clone
 

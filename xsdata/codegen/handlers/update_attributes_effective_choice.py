@@ -6,7 +6,7 @@ from xsdata.codegen.models import Attr, Class, get_restriction_choice
 from xsdata.utils import collections
 
 
-class UpdateAttributesEffectiveChoice(HandlerInterface):
+class UpdateAttributesEffectiveChoice():
     """Detect implied repeated choices and update them.
 
     valid eg: <a/><b/><a/><c/>
