@@ -45,15 +45,6 @@ class LxmlEventHandler(XmlHandler):
         context: Iterable[Tuple[str, Any]],
         ns_map: Dict[Optional[str], str],
     ) -> Any:
-        """Iterate context and push events to main parser.
-
-        Args:
-            context: The iterable lxml context
-            ns_map: A namespace prefix-URI recorder map
-
-        Returns:
-            An instance of the class type representing the parsed content.
-        """
         for event, element in context:
             if event == EventType.START:
                 self.parser.start(
@@ -78,5 +69,14 @@ class LxmlEventHandler(XmlHandler):
                 self.parser.register_namespace(ns_map, prefix or None, uri)
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
+        """Iterate context and push events to main parser.
+
+        Args:
+            context: The iterable lxml context
+            ns_map: A namespace prefix-URI recorder map
+
+        Returns:
+            An instance of the class type representing the parsed content.
+        """
 
         return self.objects[-1][1] if self.objects else None
