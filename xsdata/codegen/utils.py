@@ -248,9 +248,6 @@ class ClassUtils:
         target.location = location
         target.parent = None
 
-        while target.inner:
-            yield from cls.flatten(target.inner.pop(), location)
-
         for attr in target.attrs:
             attr.types = collections.unique_sequence(attr.types, key="qname")
             for tp in attr.types:
