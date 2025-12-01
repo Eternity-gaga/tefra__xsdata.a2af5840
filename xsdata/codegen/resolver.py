@@ -30,13 +30,6 @@ class DependenciesResolver:
 
     __slots__ = "registry", "aliases", "imports", "class_list", "class_map"
 
-    def __init__(self, registry: Dict[str, str]):
-        self.registry = registry
-        self.aliases: Dict[str, str] = {}
-        self.imports: List[Import] = []
-        self.class_list: List[str] = []
-        self.class_map: Dict[str, Class] = {}
-
     def process(self, classes: List[Class]):
         """Resolve the dependencies for the given class list.
 
@@ -51,10 +44,6 @@ class DependenciesResolver:
         self.class_list = self.create_class_list(classes)
         self.resolve_imports()
 
-    def sorted_imports(self) -> List[Import]:
-        """Return a new sorted by name list of import instances."""
-        return sorted(self.imports, key=lambda x: x.name)
-
     def sorted_classes(self) -> List[Class]:
         """Apply aliases and return the sorted the generated class list."""
         result = []
@@ -64,38 +53,6 @@ class DependenciesResolver:
                 self.apply_aliases(obj)
                 result.append(obj)
         return result
-
-    def apply_aliases(self, target: Class):
-        """Apply import aliases to the target class.
-
-        Update attr and extension types to point to the
-        new class aliases. Process inner classes too!
-
-        Args:
-            target: The target class instance to process
-        """
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
-
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    choice_type.alias = self.aliases.get(choice_type.qname)
-
-        for ext in target.extensions:
-            ext.type.alias = self.aliases.get(ext.type.qname)
-
-        collections.apply(target.inner, self.apply_aliases)
-
-    def resolve_imports(self):
-        """Build the list of class imports and set aliases if necessary."""
-        self.imports = [
-            Import(qname=qname, source=self.get_class_module(qname))
-            for qname in self.import_classes()
-        ]
-        protected = {obj.slug for obj in self.class_map.values()}
-        self.resolve_conflicts(self.imports, protected)
-        self.set_aliases()
 
     def set_aliases(self):
         """Store generated aliases."""
