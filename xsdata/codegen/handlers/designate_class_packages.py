@@ -19,7 +19,7 @@ from xsdata.utils.namespaces import to_package_name
 from xsdata.utils.package import module_name
 
 
-class DesignateClassPackages(ContainerHandlerInterface):
+class DesignateClassPackages():
     """Designate classes to packages and modules based on the output structure style."""
 
     __slots__ = ()
