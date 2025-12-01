@@ -878,17 +878,6 @@ class Filters:
     def default_imports(self, output: str) -> str:
         """Generate the default imports for the given package output."""
         imports = []
-        for library, types in self.import_patterns.items():
-            names = [
-                name
-                for name, searches in types.items()
-                if any(search in output for search in searches)
-            ]
-
-            if len(names) == 1 and names[0] == "__module__":
-                imports.append(f"import {library}")
-            elif names:
-                imports.append(f"from {library} import {', '.join(names)}")
 
         if self.postponed_annotations:
             imports.append("from __future__ import annotations")
