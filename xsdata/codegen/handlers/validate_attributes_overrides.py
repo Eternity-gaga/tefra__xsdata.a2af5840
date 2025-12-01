@@ -124,51 +124,16 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             child_attr: The child attr
             parent_attr: The parent attr
         """
-        if parent_attr.is_any_type and not child_attr.is_any_type:
+        if child_attr.xml_type == "wildcard":
             return
 
         if (
-            child_attr.is_list
-            and not parent_attr.is_list
-            and not parent_attr.is_prohibited
-        ) or (
-            not child_attr.is_list
-            and not child_attr.is_prohibited
-            and parent_attr.is_list
+            child_attr.restrictions.max_occurs > 1
+            and parent_attr.restrictions.max_occurs <= 1
         ):
-            # Hack much??? idk but Optional[str] can't override List[str]
-            msg = "Converting {} field `{}::{}` to a list to match {} class `{}`"
-            assert parent_attr.parent is not None
+            parent_attr.restrictions.max_occurs = child_attr.restrictions.max_occurs
 
-            if child_attr.is_list:
-                parent_attr.restrictions.max_occurs = sys.maxsize
-                log_message = msg.format(
-                    "parent",
-                    parent_attr.parent,
-                    parent_attr.name,
-                    "child",
-                    target.qname,
-                )
-            else:
-                child_attr.restrictions.max_occurs = parent_attr.restrictions.max_occurs
-                log_message = msg.format(
-                    "child",
-                    target.name,
-                    child_attr.name,
-                    "parent",
-                    parent_attr.parent,
-                )
-            logger.warning(log_message)
-
-        if (
-            child_attr.default == parent_attr.default
-            and _bool_eq(child_attr.fixed, parent_attr.fixed)
-            and _bool_eq(child_attr.mixed, parent_attr.mixed)
-            and _bool_eq(child_attr.is_tokens, parent_attr.is_tokens)
-            and _bool_eq(child_attr.is_nillable, parent_attr.is_nillable)
-            and _bool_eq(child_attr.is_prohibited, parent_attr.is_prohibited)
-            and _bool_eq(child_attr.is_optional, parent_attr.is_optional)
-        ):
+        if child_attr.restrictions == parent_attr.restrictions:
             cls.remove_attribute(target, child_attr)
 
     @classmethod
