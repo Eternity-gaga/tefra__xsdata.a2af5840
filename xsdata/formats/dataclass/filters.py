@@ -839,7 +839,6 @@ class Filters:
         return self._join_type_names(type_names)
 
     def _join_type_names(self, type_names: List[str]) -> str:
-        type_names = collections.unique_sequence(type_names)
         if len(type_names) == 1:
             return type_names[0]
 
