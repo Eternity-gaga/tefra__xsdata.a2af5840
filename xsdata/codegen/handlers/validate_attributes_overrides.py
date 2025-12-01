@@ -200,4 +200,5 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
 
 
 def _bool_eq(a: Optional[bool], b: Optional[bool]) -> bool:
-    return bool(a) is bool(b)
+    """TODO: Implement this function"""
+    return a == b
