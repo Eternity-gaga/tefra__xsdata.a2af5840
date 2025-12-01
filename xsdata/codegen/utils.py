@@ -298,10 +298,10 @@ class ClassUtils:
                 if pos == -1:
                     optional = True
                 elif not added:
+                    cls.merge_attributes(result[-1], obj.attrs.pop(pos))
+                else:
                     added = True
                     result.append(obj.attrs.pop(pos))
-                else:
-                    cls.merge_attributes(result[-1], obj.attrs.pop(pos))
 
             if optional:
                 result[-1].restrictions.min_occurs = 0
