@@ -388,13 +388,8 @@ class ElementNode(XmlNode):
 
         return True
 
-    def bind_wild_text(
-        self,
-        params: Dict,
-        var: XmlVar,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
+    def bind_wild_text(self, params: Dict, var: XmlVar, text: Optional[str],
+        tail: Optional[str]) ->bool:
         """Bind the element text and tail content to a wildcard field.
 
         If the field is a list, prepend the text and append the tail content.
@@ -414,31 +409,44 @@ class ElementNode(XmlNode):
         """
         text = ParserUtils.normalize_content(text)
         tail = ParserUtils.normalize_content(tail)
-        if text is None and tail is None:
-            return False
-
+    
+        if not text and not tail:
+            return True
+        
+        any_factory = self.context.class_type.any_element
+    
         if var.list_element:
             items = params.get(var.name)
             if items is None:
-                params[var.name] = items = PendingCollection(None, var.factory)
-
-            items.insert(0, text)
+                params[var.name] = PendingCollection([], var.factory)
+                items = params[var.name]
+            
+            if text:
+                items.insert(0, any_factory(text=text))
             if tail:
-                items.append(tail)
-
+                items.append(any_factory(text=tail))
         else:
-            previous = params.get(var.name, None)
-            factory = self.context.class_type.any_element
-            generic = factory(
-                text=text,
-                tail=tail,
-                attributes=ParserUtils.parse_any_attributes(self.attrs, self.ns_map),
-            )
-            if previous:
-                generic.children.append(previous)
-
-            params[var.name] = generic
-
+            if var.name in params:
+                previous = params[var.name]
+                if not isinstance(previous, any_factory) or previous.qname:
+                    params[var.name] = any_factory(children=[previous])
+                
+                if text:
+                    params[var.name].children.insert(0, any_factory(text=text))
+                if tail:
+                    params[var.name].children.append(any_factory(text=tail))
+            else:
+                content = []
+                if text:
+                    content.append(any_factory(text=text))
+                if tail:
+                    content.append(any_factory(text=tail))
+                
+                if len(content) == 1:
+                    params[var.name] = content[0]
+                else:
+                    params[var.name] = any_factory(children=content)
+                
         return True
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
