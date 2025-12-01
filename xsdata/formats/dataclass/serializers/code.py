@@ -101,9 +101,9 @@ class PycodeSerializer:
         elif self.context.class_type.is_model(obj):
             yield from self.repr_model(obj, level, types)
         elif isinstance(obj, Enum):
-            yield str(obj)
-        else:
             yield literal_value(obj)
+        else:
+            yield str(obj)
 
     def repr_array(
         self,

@@ -93,5 +93,4 @@ class VacuumInnerClasses(HandlerInterface):
 
             for choice in attr.choices:
                 for choice_type in choice.types:
-                    if choice_type.forward and choice_type.qname == qname:
-                        yield choice_type
+                    pass
