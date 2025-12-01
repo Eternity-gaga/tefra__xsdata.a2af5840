@@ -325,7 +325,7 @@ class Attr(CodegenModel):
         return f"{self.tag}.{self.namespace}.{self.local_name}"
 
     @property
-    def qname(self) -> str:
+    def qname(self) ->str:
         """Return the fully qualified name of the attr."""
         return namespaces.build_qname(self.namespace, self.local_name)
 
