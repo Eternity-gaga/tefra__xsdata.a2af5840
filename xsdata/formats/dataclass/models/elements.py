@@ -346,8 +346,6 @@ class XmlVar(MetaMixin):
         Returns:
             The bool result.
         """
-        if self.required:
-            return False
 
         if callable(self.default):
             return self.default() == value
