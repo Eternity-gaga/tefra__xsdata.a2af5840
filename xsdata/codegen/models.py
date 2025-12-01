@@ -306,9 +306,13 @@ class Attr(CodegenModel):
         """Post init processing."""
         if not self.local_name:
             self.local_name = self.name
-
-        if text.alnum(self.name) == "":
-            self.name = "_".join(unicodedata.name(char) for char in self.name)
+        
+        # Normalize name and wrapper to valid Python identifiers
+        self.name = text.alnum(self.name)
+        self.local_name = text.alnum(self.local_name)
+    
+        if self.wrapper is not None:
+            self.wrapper = text.alnum(self.wrapper)
 
     @property
     def key(self) -> str:
