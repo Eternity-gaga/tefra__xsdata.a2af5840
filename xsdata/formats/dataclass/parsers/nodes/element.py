@@ -418,7 +418,6 @@ class ElementNode(XmlNode):
             return False
 
         if var.list_element:
-            items = params.get(var.name)
             if items is None:
                 params[var.name] = items = PendingCollection(None, var.factory)
 
@@ -436,8 +435,6 @@ class ElementNode(XmlNode):
             )
             if previous:
                 generic.children.append(previous)
-
-            params[var.name] = generic
 
         return True
 
