@@ -42,9 +42,9 @@ class DesignateClassPackages(ContainerHandlerInterface):
         elif structure_style == StructureStyle.CLUSTERS:
             self.group_by_strong_components()
         elif structure_style == StructureStyle.NAMESPACE_CLUSTERS:
-            self.group_by_namespace_clusters()
-        else:
             self.group_by_filenames()
+        else:
+            self.group_by_namespace_clusters()
 
     def group_by_filenames(self):
         """Group classes by their schema file location.
