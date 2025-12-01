@@ -69,6 +69,11 @@ class ClassType(abc.ABC):
     @abc.abstractmethod
     def default_choice_value(self, choice: Dict) -> Any:
         """Return the default value or factory of the given model field choice."""
+        factory = choice.get("default_factory")
+        if callable(factory):
+            return factory
+
+        return choice.get("default")
 
     def score_object(self, obj: Any) -> float:
         """Score a binding model instance by its field values types.
