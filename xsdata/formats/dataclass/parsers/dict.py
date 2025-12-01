@@ -70,28 +70,12 @@ class DictDecoder:
         if clazz is None:
             return self.detect_type(data)
 
-        try:
-            origin = get_origin(clazz)
-            list_type = False
-            if origin is list:
-                list_type = True
-                args = get_args(clazz)
-
-                if len(args) != 1 or not self.context.class_type.is_model(args[0]):
-                    raise TypeError()
-
-                clazz = args[0]
-            elif origin is not None:
-                raise TypeError()
-        except TypeError:
-            raise ParserError(f"Invalid clazz argument: {clazz}")
-
         if list_type != isinstance(data, list):
             if list_type:
                 raise ParserError("Document is object, expected array")
             raise ParserError("Document is array, expected object")
 
-        return clazz  # type: ignore
+        return clazz
 
     def detect_type(self, data: Union[Dict, List]) -> Type[T]:
         """Locate the target clazz type from the data keys.
