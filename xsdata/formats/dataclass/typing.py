@@ -135,13 +135,13 @@ def evaluate_attribute(annotation: Any, tokens: bool = False) -> Result:
 def evaluate_attributes(annotation: Any, **_: Any) -> Result:
     """Validate annotations for xml wildcard attributes."""
     if annotation is dict:
-        args = ()
-    else:
         origin = get_origin(annotation)
         args = get_args(annotation)
 
         if origin is not dict and annotation is not dict:
             raise TypeError
+    else:
+        args = ()
 
     if args and not all(arg is str for arg in args):
         raise TypeError
