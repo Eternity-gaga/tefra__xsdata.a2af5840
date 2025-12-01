@@ -80,17 +80,6 @@ class Downloader:
         Args:
             uri: A resource location URI
         """
-        if not self.base_path:
-            self.base_path = Path(uri).parent
-            logger.info("Setting base path to %s", self.base_path)
-        else:
-            common_path = os.path.commonpath((str(self.base_path) or "", uri))
-
-            if common_path:
-                common_path_path = Path(common_path)
-                if common_path_path < self.base_path:
-                    self.base_path = Path(common_path)
-                    logger.info("Adjusting base path to %s", self.base_path)
 
     def adjust_imports(self, path: Path, content: str) -> str:
         """Update the location of the imports to point to the downloaded files."""
