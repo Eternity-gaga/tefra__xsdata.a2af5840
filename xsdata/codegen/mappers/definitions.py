@@ -128,23 +128,11 @@ class DefinitionsMapper:
             for key in sorted(config.keys(), key=len)
             if config[key]
         ]
-
-        style = config.get("style", "document")
         name = f"{name}_{binding_operation.name}"
-        namespace = cls.operation_namespace(config)
-        operation_messages = cls.map_binding_operation_messages(
-            definitions,
-            binding_operation,
-            port_type_operation,
-            name,
-            style,
-            namespace,
-        )
         for message_class in operation_messages:
             yield message_class
             # Only Envelope classes need to be added in service input/output
             if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
                 attrs.append(
                     cls.build_attr(
                         message_type, message_class.qname, reference=id(message_class)

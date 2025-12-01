@@ -63,12 +63,8 @@ class ElementMapper(RawDocumentMapper):
         return target
 
     @classmethod
-    def build_attributes(
-        cls,
-        target: Class,
-        element: AnyElement,
-        namespace: Optional[str],
-    ):
+    def build_attributes(cls, target: Class, element: AnyElement, namespace:
+        Optional[str]):
         """Build attributes for the given Class instance based on AnyElement attributes.
 
         Args:
@@ -77,12 +73,17 @@ class ElementMapper(RawDocumentMapper):
             namespace: The namespace.
 
         """
-        for key, value in element.attributes.items():
-            if key == QNames.XSI_NIL:
-                target.nillable = value.strip() in ("true", "1")
-            else:
-                attr_type = cls.build_attr_type(key, value)
-                cls.build_attr(target, key, attr_type, namespace, Tag.ATTRIBUTE)
+        if not element.attributes:
+            return
+
+        for qname, value in element.attributes.items():
+            if qname.startswith("xmlns"):
+                continue
+
+            attr_namespace, name = split_qname(qname)
+            attr_namespace = cls.select_namespace(attr_namespace, namespace)
+            attr_type = cls.build_attr_type(qname, value)
+            cls.build_attr(target, name, attr_type, attr_namespace, Tag.ATTRIBUTE)
 
     @classmethod
     def build_elements(
