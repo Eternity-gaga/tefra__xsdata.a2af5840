@@ -111,7 +111,7 @@ class Restrictions(CodegenModel):
         return self.min_occurs == 0
 
     @property
-    def is_prohibited(self) -> bool:
+    def is_prohibited(self) ->bool:
         """Return whether the max occurs is zero."""
         return self.max_occurs == 0
 
