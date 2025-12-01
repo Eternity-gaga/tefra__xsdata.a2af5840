@@ -695,11 +695,6 @@ class Class(CodegenModel):
                 for tp in choice.types:
                     yield tp
 
-        for ext in self.extensions:
-            yield ext
-            yield ext.type
-            yield ext.restrictions
-
         for inner in self.inner:
             yield from inner.children()
 
