@@ -12,7 +12,7 @@ from xsdata.utils import namespaces
 EVENTS = (EventType.START, EventType.END, EventType.START_NS)
 
 
-class XmlEventHandler(XmlHandler):
+class XmlEventHandler():
     """A native xml event handler."""
 
     def parse(self, source: Any, ns_map: Dict[Optional[str], str]) -> Any:
