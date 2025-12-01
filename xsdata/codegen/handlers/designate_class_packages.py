@@ -119,18 +119,32 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     def group_by_namespace_clusters(self):
         """Group strongly connected classes together by namespaces."""
-        for group in self.strongly_connected_classes():
-            classes = self.sort_classes(group)
-            namespaces = set(map(get_target_namespace, classes))
-            if len(namespaces) > 1:
-                raise CodegenError(
-                    "Found strongly connected types from different namespaces",
-                    namespaces=namespaces,
-                )
-
-            parts = self.combine_ns_package(classes[0].target_namespace)
-            module = classes[0].name
-            self.assign(classes, ".".join(parts), module)
+        # First group by namespace
+        namespace_groups = collections.group_by(self.container, key=get_target_namespace)
+    
+        for namespace, classes in namespace_groups.items():
+            # For each namespace, create a temporary container with just those classes
+            temp_container = list(classes)
+        
+            # Find strongly connected components within this namespace group
+            edges = {obj.qname: list(set(obj.dependencies(True))) for obj in temp_container}
+            components = strongly_connected_components(edges)
+        
+            # Get package parts from namespace
+            package_parts = self.combine_ns_package(namespace)
+            base_package = ".".join(package_parts[:-1]) if package_parts else ""
+            base_module = package_parts[-1] if package_parts else ""
+        
+            # Assign each component to its own module within the namespace package
+            for component in components:
+                component_classes = [self.container.first(qname) for qname in component]
+                sorted_classes = self.sort_classes(component)
+            
+                # Use first class name as module suffix to differentiate clusters
+                module_suffix = sorted_classes[0].name.lower() if sorted_classes else ""
+                module_name = f"{base_module}_{module_suffix}" if module_suffix else base_module
+            
+                self.assign(sorted_classes, base_package, module_name)
 
     def sort_classes(self, qnames: Set[str]) -> List[Class]:
         """Sort classes by their dependencies graph.
