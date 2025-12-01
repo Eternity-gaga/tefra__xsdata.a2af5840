@@ -292,11 +292,8 @@ class DataclassGenerator(AbstractGenerator):
         match = re.search(r"(\d+):(\d+)", details)
         if match:
             line_number = int(match.group(1)) - 1
-            lines = src_code.split("\n")
             start = max(0, line_number - 4)
             end = min(len(lines), line_number + 4)
-
-            excerpt = ["\n"]
             for index in range(start, end):
                 prepend = "--->" if index == line_number else "   "
                 excerpt.append(f"{prepend}{lines[index]}")
