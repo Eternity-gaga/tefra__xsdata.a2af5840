@@ -27,9 +27,10 @@ class Downloader:
     __slots__ = ("output", "base_path", "downloaded")
 
     def __init__(self, output: Path):
+        """TODO: Implement this function"""
         self.output = output
-        self.base_path: Optional[Path] = None
-        self.downloaded: Dict = {}
+        self.base_path = None
+        self.downloaded = {}
 
     def wget(self, uri: str, location: Optional[str] = None):
         """Download handler for any uri input with circular protection."""
