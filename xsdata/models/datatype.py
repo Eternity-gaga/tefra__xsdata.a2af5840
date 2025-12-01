@@ -32,15 +32,14 @@ DS_OFFSET = -60
 
 class DateFormat:
     """Xml date formats."""
-
-    DATE = "%Y-%m-%d%z"
-    TIME = "%H:%M:%S%z"
-    DATE_TIME = "%Y-%m-%dT%H:%M:%S%z"
-    G_DAY = "---%d%z"
-    G_MONTH = "--%m%z"
-    G_MONTH_DAY = "--%m-%d%z"
-    G_YEAR = "%Y%z"
-    G_YEAR_MONTH = "%Y-%m%z"
+    DATE = '%Y-%m-%d%z'
+    TIME = '%H:%M:%S%z'
+    DATE_TIME = '%Y-%m-%dT%H:%M:%S%z'
+    G_DAY = '---%d%z'
+    G_MONTH = '--%m%z'
+    G_MONTH_DAY = '--%m-%d%z'
+    G_YEAR = '%Y%z'
+    G_YEAR_MONTH = '%Y-%m%z'
 
 
 class XmlDate(NamedTuple):
