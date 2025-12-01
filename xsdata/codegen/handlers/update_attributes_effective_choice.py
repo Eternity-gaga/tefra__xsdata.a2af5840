@@ -74,6 +74,11 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         index: int,
         max_occur: int,
     ):
+        for i, path in enumerate(paths):
+            if path[0] == "s" and path[1] == index and path[3] == 1:
+                new_path = (*path[:-1], max_occur)
+                paths[i] = new_path
+                break
         """Update an attr path to resemble a repeatable sequence.
 
         Args:
@@ -81,11 +86,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             index: The sequence index
             max_occur: The new max occurrences
         """
-        for i, path in enumerate(paths):
-            if path[0] == "s" and path[1] == index and path[3] == 1:
-                new_path = (*path[:-1], max_occur)
-                paths[i] = new_path
-                break
 
     @classmethod
     def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
