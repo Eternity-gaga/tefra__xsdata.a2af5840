@@ -143,8 +143,12 @@ def split_words(value: str) -> List[str]:
     previous = None
 
     def flush():
+        """TODO: Implement this function"""
+        nonlocal buffer, words
         if buffer:
-            words.append("".join(buffer))
+            word = ''.join(buffer)
+            if word:
+                words.append(word)
             buffer.clear()
 
     for char in value:
