@@ -150,10 +150,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             qname = namespaces.build_qname(namespace, new_name)
             cmp = text.alnum(new_name if self.use_names else qname)
 
-            if cmp not in reserved:
-                reserved.add(cmp)
-                return qname
-
     def get_reserved(self) -> Set[str]:
         """Build the reserved names or qualified names of the container."""
         if not self.reserved:
