@@ -67,56 +67,41 @@ class Filters:
     )
 
     def __init__(self, config: GeneratorConfig):
-        self.substitutions: Dict[ObjectType, Dict[str, str]] = defaultdict(dict)
-        for sub in config.substitutions.substitution:
-            self.substitutions[sub.type][sub.search] = sub.replace
+        """TODO: Implement this function"""
+        self.substitutions = defaultdict(dict)
+        for sub in config.substitutions:
+            self.substitutions[sub.object_type][sub.search] = sub.replace
 
-        self.import_patterns: Dict[str, Dict[str, Set[str]]] = defaultdict(
-            lambda: defaultdict(set)
-        )
-        self.extensions: Dict[ExtensionType, List[GeneratorExtension]] = defaultdict(
-            list
-        )
-        for ext in config.extensions.extension:
+        self.extensions = defaultdict(list)
+        for ext in config.extensions:
             self.extensions[ext.type].append(ext)
 
-            is_annotation = ext.type is ExtensionType.DECORATOR
-            patterns = self.import_patterns[ext.module_path][ext.func_name]
+        self.class_case = config.class_case.func
+        self.field_case = config.field_case.func
+        self.constant_case = config.constant_case.func
+        self.package_case = config.package_case.func
+        self.module_case = config.module_case.func
 
-            if is_annotation:
-                patterns.add(f"@{ext.func_name}")
-            else:
-                patterns.update(
-                    [
-                        f"({ext.func_name}",
-                        f" {ext.func_name})",
-                    ]
-                )
+        self.class_safe_prefix = config.class_safe_prefix
+        self.field_safe_prefix = config.field_safe_prefix
+        self.constant_safe_prefix = config.constant_safe_prefix
+        self.package_safe_prefix = config.package_safe_prefix
+        self.module_safe_prefix = config.module_safe_prefix
 
-        self.class_case: Callable = config.conventions.class_name.case
-        self.field_case: Callable = config.conventions.field_name.case
-        self.constant_case: Callable = config.conventions.constant_name.case
-        self.package_case: Callable = config.conventions.package_name.case
-        self.module_case: Callable = config.conventions.module_name.case
-        self.class_safe_prefix: str = config.conventions.class_name.safe_prefix
-        self.field_safe_prefix: str = config.conventions.field_name.safe_prefix
-        self.constant_safe_prefix: str = config.conventions.constant_name.safe_prefix
-        self.package_safe_prefix: str = config.conventions.package_name.safe_prefix
-        self.module_safe_prefix: str = config.conventions.module_name.safe_prefix
-        self.docstring_style: DocstringStyle = config.output.docstring_style
-        self.max_line_length: int = config.output.max_line_length
-        self.union_type: bool = config.output.union_type
-        self.subscriptable_types: bool = config.output.subscriptable_types
-        self.relative_imports: bool = config.output.relative_imports
-        self.postponed_annotations: bool = config.output.postponed_annotations
-        self.format = config.output.format
+        self.docstring_style = config.docstring_style
+        self.max_line_length = config.max_line_length
+        self.union_type = config.union_type
+        self.subscriptable_types = config.subscriptable_types
+        self.relative_imports = config.relative_imports
+        self.postponed_annotations = config.postponed_annotations
+        self.format = config.output
 
-        # Build things
-        for module, imports in self.build_import_patterns().items():
-            for imp, patterns in imports.items():
-                self.import_patterns[module][imp].update(patterns)
-
-        self.default_class_annotation = self.build_class_annotation(self.format)
+        self.import_patterns = self.build_import_patterns()
+        self.default_class_annotation = (
+            self.build_class_annotation(config.output)
+            if config.output.dataclass
+            else None
+        )
 
     def register(self, env: Environment):
         """Register the template filters to the jinja environment."""
