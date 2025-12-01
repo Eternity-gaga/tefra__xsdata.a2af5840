@@ -256,10 +256,6 @@ class ClassContainer(ContainerInterface):
         Args:
             items: The classes to remove
         """
-        for item in items:
-            self.data[item.qname] = [
-                c for c in self.data[item.qname] if c.ref != item.ref
-            ]
 
     def reset(self, item: Class, qname: str):
         """Update the given class qualified name.
