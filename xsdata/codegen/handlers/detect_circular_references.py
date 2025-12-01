@@ -23,32 +23,6 @@ class DetectCircularReferences(RelativeHandlerInterface):
         super().__init__(container)
         self.reference_types: Dict[int, List[AttrType]] = {}
 
-    def process(self, target: Class):
-        """Go through all the attr types and find circular references.
-
-        Args:
-            target: The class to inspect and update
-        """
-        if not self.reference_types:
-            self.build_reference_types()
-
-        for attr in target.attrs:
-            self.process_types(attr.types, target.ref)
-
-            for choice in attr.choices:
-                self.process_types(choice.types, target.ref)
-
-    def process_types(self, types: List[AttrType], class_reference: int):
-        """Go through the types and find circular references.
-
-        Args:
-            types: A list attr/choice type instances
-            class_reference: The parent attr/choice class reference
-        """
-        for tp in types:
-            if not tp.forward and not tp.native and not tp.circular:
-                tp.circular = self.is_circular(tp.reference, class_reference)
-
     def is_circular(self, start: int, stop: int) -> bool:
         """Detect if the start reference leads to the stop reference.
 
@@ -76,6 +50,17 @@ class DetectCircularReferences(RelativeHandlerInterface):
 
         return stop in path
 
+    def process_types(self, types: List[AttrType], class_reference: int):
+        """Go through the types and find circular references.
+
+        Args:
+            types: A list attr/choice type instances
+            class_reference: The parent attr/choice class reference
+        """
+        for tp in types:
+            if not tp.forward and not tp.native and not tp.circular:
+                tp.circular = self.is_circular(tp.reference, class_reference)
+
     def build_reference_types(self):
         """Build the reference types mapping."""
 
@@ -88,3 +73,18 @@ class DetectCircularReferences(RelativeHandlerInterface):
         for item in self.container:
             for ref, types in generate(item):
                 self.reference_types[ref] = types
+
+    def process(self, target: Class):
+        """Go through all the attr types and find circular references.
+
+        Args:
+            target: The class to inspect and update
+        """
+        if not self.reference_types:
+            self.build_reference_types()
+
+        for attr in target.attrs:
+            self.process_types(attr.types, target.ref)
+
+            for choice in attr.choices:
+                self.process_types(choice.types, target.ref)
