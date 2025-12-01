@@ -231,9 +231,6 @@ class ElementNode(XmlNode):
             objects: The list of intermediate parsed objects
         """
         position = self.position
-        for qname, obj in objects[position:]:
-            if not self.bind_object(params, qname, obj):
-                logger.warning("Unassigned parsed object %s", qname)
 
         del objects[position:]
 
