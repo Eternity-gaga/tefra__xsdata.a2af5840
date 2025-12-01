@@ -66,58 +66,6 @@ class Filters:
         "default_class_annotation",
     )
 
-    def __init__(self, config: GeneratorConfig):
-        self.substitutions: Dict[ObjectType, Dict[str, str]] = defaultdict(dict)
-        for sub in config.substitutions.substitution:
-            self.substitutions[sub.type][sub.search] = sub.replace
-
-        self.import_patterns: Dict[str, Dict[str, Set[str]]] = defaultdict(
-            lambda: defaultdict(set)
-        )
-        self.extensions: Dict[ExtensionType, List[GeneratorExtension]] = defaultdict(
-            list
-        )
-        for ext in config.extensions.extension:
-            self.extensions[ext.type].append(ext)
-
-            is_annotation = ext.type is ExtensionType.DECORATOR
-            patterns = self.import_patterns[ext.module_path][ext.func_name]
-
-            if is_annotation:
-                patterns.add(f"@{ext.func_name}")
-            else:
-                patterns.update(
-                    [
-                        f"({ext.func_name}",
-                        f" {ext.func_name})",
-                    ]
-                )
-
-        self.class_case: Callable = config.conventions.class_name.case
-        self.field_case: Callable = config.conventions.field_name.case
-        self.constant_case: Callable = config.conventions.constant_name.case
-        self.package_case: Callable = config.conventions.package_name.case
-        self.module_case: Callable = config.conventions.module_name.case
-        self.class_safe_prefix: str = config.conventions.class_name.safe_prefix
-        self.field_safe_prefix: str = config.conventions.field_name.safe_prefix
-        self.constant_safe_prefix: str = config.conventions.constant_name.safe_prefix
-        self.package_safe_prefix: str = config.conventions.package_name.safe_prefix
-        self.module_safe_prefix: str = config.conventions.module_name.safe_prefix
-        self.docstring_style: DocstringStyle = config.output.docstring_style
-        self.max_line_length: int = config.output.max_line_length
-        self.union_type: bool = config.output.union_type
-        self.subscriptable_types: bool = config.output.subscriptable_types
-        self.relative_imports: bool = config.output.relative_imports
-        self.postponed_annotations: bool = config.output.postponed_annotations
-        self.format = config.output.format
-
-        # Build things
-        for module, imports in self.build_import_patterns().items():
-            for imp, patterns in imports.items():
-                self.import_patterns[module][imp].update(patterns)
-
-        self.default_class_annotation = self.build_class_annotation(self.format)
-
     def register(self, env: Environment):
         """Register the template filters to the jinja environment."""
         env.globals.update(
@@ -353,45 +301,6 @@ class Filters:
 
         return self.apply_substitutions(name, ObjectType.PACKAGE)
 
-    def type_name(self, attr_type: AttrType) -> str:
-        """Field type filter.
-
-        Args:
-            attr_type: The attr type instance.
-
-        Returns:
-            The python type name or the user type final name
-        """
-        datatype = attr_type.datatype
-        if datatype:
-            return datatype.type.__name__
-
-        return self.class_name(attr_type.alias or attr_type.name)
-
-    def safe_name(
-        self,
-        name: str,
-        prefix: str,
-        name_case: Callable,
-        **kwargs: Any,
-    ) -> str:
-        """Sanitize names for safe generation."""
-        if not name:
-            return self.safe_name(prefix, prefix, name_case, **kwargs)
-
-        if re.match(r"^-\d*\.?\d+$", name):
-            return self.safe_name(f"{prefix}_minus_{name}", prefix, name_case, **kwargs)
-
-        slug = text.alnum(name)
-        if not slug or not slug[0].isalpha():
-            return self.safe_name(f"{prefix}_{name}", prefix, name_case, **kwargs)
-
-        result = name_case(name, **kwargs)
-        if text.is_reserved(result):
-            return self.safe_name(f"{name}_{prefix}", prefix, name_case, **kwargs)
-
-        return result
-
     def import_module(self, module: str, from_module: str) -> str:
         """Convert import module to relative path if config is enabled."""
         if self.relative_imports:
@@ -600,21 +509,6 @@ class Filters:
         )
         return f"(\n{value}\n{' ' * indent})"
 
-    def text_wrap(
-        self, string: str, offset: int = 0, subsequent_indent: str = "    "
-    ) -> str:
-        """Wrap text in respect to the max line length and the given offset."""
-        return "\n".join(
-            textwrap.wrap(
-                string,
-                width=self.max_line_length - offset,
-                drop_whitespace=True,
-                replace_whitespace=True,
-                break_long_words=False,
-                subsequent_indent=subsequent_indent,
-            )
-        )
-
     @classmethod
     def clean_docstring(cls, string: Optional[str], escape: bool = True) -> str:
         """Prepare string for docstring generation.
@@ -683,30 +577,6 @@ class Filters:
 
         return content
 
-    def field_default_value(self, attr: Attr, ns_map: Optional[Dict] = None) -> Any:
-        """Generate the field default value/factory for the given attribute."""
-        if attr.is_list or (attr.is_tokens and not attr.default):
-            return "tuple" if self.format.frozen else "list"
-        if attr.is_dict:
-            return "dict"
-        if attr.default is None:
-            return False if self.format.kw_only and not attr.is_optional else None
-        if not isinstance(attr.default, str):
-            return literal_value(attr.default)
-        if attr.default.startswith("@enum@"):
-            return self.field_default_enum(attr)
-
-        types = converter.sort_types(attr.native_types)
-
-        if attr.is_tokens:
-            return self.field_default_tokens(attr, types, ns_map)
-
-        return literal_value(
-            converter.deserialize(
-                attr.default, types, ns_map=ns_map, format=attr.restrictions.format
-            )
-        )
-
     def field_default_enum(self, attr: Attr) -> str:
         """Generate the default value for enum fields."""
         assert attr.default is not None
@@ -724,24 +594,6 @@ class Filters:
             return f"lambda: {self.format_metadata(members, indent=8)}"
 
         return f"{class_name}.{self.constant_name(reference, name)}"
-
-    def field_default_tokens(
-        self, attr: Attr, types: List[Type], ns_map: Optional[Dict]
-    ) -> str:
-        """Generate the default value for tokens fields."""
-        assert isinstance(attr.default, str)
-
-        fmt = attr.restrictions.format
-        factory = tuple if self.format.frozen else list
-        tokens = factory(
-            converter.deserialize(val, types, ns_map=ns_map, format=fmt)
-            for val in attr.default.split()
-        )
-
-        if attr.is_enumeration:
-            return self.format_metadata(tuple(tokens), indent=8)
-
-        return f"lambda: {self.format_metadata(tokens, indent=8)}"
 
     def field_type(self, obj: Class, attr: Attr) -> str:
         """Generate type hints for the given attr."""
@@ -895,10 +747,6 @@ class Filters:
 
         return "\n".join(collections.unique_sequence(imports))
 
-    def _get_iterable_format(self):
-        fmt = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
-        return fmt.lower() if self.subscriptable_types else fmt
-
     @classmethod
     def build_import_patterns(cls) -> Dict[str, Dict]:
         """Build import search patterns."""
@@ -925,17 +773,3 @@ class Filters:
                 "XmlTime": type_patterns("XmlTime"),
             },
         }
-
-    @classmethod
-    def build_type_patterns(cls, x: str) -> Tuple:
-        """Return all possible type occurrences in the generated code."""
-        return (
-            f": {x} =",
-            f"[{x}]",
-            f"[{x},",
-            f" {x},",
-            f" {x}]",
-            f" {x}(",
-            f" | {x}",
-            f"{x} |",
-        )
