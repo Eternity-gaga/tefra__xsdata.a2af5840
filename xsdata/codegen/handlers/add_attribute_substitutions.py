@@ -25,6 +25,10 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         self.substitutions: Optional[Dict[str, List[Attr]]] = None
 
     def process(self, target: Class):
+
+        for attr in list(target.attrs):
+            if not (attr.is_enumeration or attr.is_wildcard):
+                self.process_attribute(target, attr)
         """Process the given class attrs for substitution groups.
 
         This method will ignore attrs in the class derived from
@@ -37,10 +41,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         """
         if self.substitutions is None:
             self.create_substitutions()
-
-        for attr in list(target.attrs):
-            if not (attr.is_enumeration or attr.is_wildcard):
-                self.process_attribute(target, attr)
 
     def process_attribute(self, target: Class, attr: Attr):
         """Add substitution attrs that refer to the attr type.
