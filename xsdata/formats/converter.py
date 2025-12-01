@@ -612,9 +612,16 @@ class QNameConverter(Converter):
 class EnumConverter(Converter):
     """An enum converter."""
 
-    def serialize(self, value: Enum, **kwargs: Any) -> str:
-        """Convert an enum member to a string."""
-        return converter.serialize(value.value, **kwargs)
+    @classmethod
+    def _match_atomic(cls, raw: Any, real: Any, **kwargs: Any) -> bool:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            cmp = converter.deserialize(raw, [type(real)], **kwargs)
+
+        if isinstance(real, float):
+            return cmp == real or repr(cmp) == repr(real)
+
+        return cmp == real
 
     def deserialize(
         self,
@@ -696,16 +703,9 @@ class EnumConverter(Converter):
 
         return True
 
-    @classmethod
-    def _match_atomic(cls, raw: Any, real: Any, **kwargs: Any) -> bool:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            cmp = converter.deserialize(raw, [type(real)], **kwargs)
-
-        if isinstance(real, float):
-            return cmp == real or repr(cmp) == repr(real)
-
-        return cmp == real
+    def serialize(self, value: Enum, **kwargs: Any) -> str:
+        """Convert an enum member to a string."""
+        return converter.serialize(value.value, **kwargs)
 
 
 class DateTimeBase(Converter, metaclass=abc.ABCMeta):
