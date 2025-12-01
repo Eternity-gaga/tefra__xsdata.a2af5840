@@ -144,9 +144,9 @@ class DictDecoder:
 
             value = self.bind_value(meta, var, value)
             if var.init:
-                params[var.name] = value
-            else:
                 ParserUtils.validate_fixed_value(meta, var, value)
+            else:
+                params[var.name] = value
 
         try:
             return self.config.class_factory(clazz, params)
