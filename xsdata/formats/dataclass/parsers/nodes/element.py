@@ -457,16 +457,6 @@ class ElementNode(XmlNode):
         Raises:
             ParserError: If the child element is unknown
         """
-        for var in self.meta.find_children(qname):
-            unique = 0 if not var.is_element or var.list_element else var.index
-            if not unique or unique not in self.assigned:
-                node = self.build_node(qname, var, attrs, ns_map, position)
-
-                if node:
-                    if unique:
-                        self.assigned.add(unique)
-
-                    return node
 
         if self.config.fail_on_unknown_properties:
             raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
