@@ -344,9 +344,9 @@ class Filters:
         if not name:
             return name
 
-        def process_sub_package(pck: str) -> str:
-            pck = self.safe_name(pck, self.package_safe_prefix, self.package_case)
-            return self.apply_substitutions(pck, ObjectType.PACKAGE)
+        def process_sub_package(pck: str) ->str:
+            """Process a single part of a package name by applying case conversion and safety checks."""
+            return self.safe_name(pck, self.package_safe_prefix, self.package_case)
 
         parts = map(process_sub_package, name.split("."))
         name = ".".join(parts)
