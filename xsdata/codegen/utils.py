@@ -153,8 +153,8 @@ class ClassUtils:
             target: The target class instance
             extension: The extension instance that links the two classes together
         """
-        for ext in source.extensions:
-            clone = ext.clone()
+        for source_extension in source.extensions:
+            clone = source_extension.clone()
             clone.restrictions.merge(extension.restrictions)
             target.extensions.append(clone)
 
