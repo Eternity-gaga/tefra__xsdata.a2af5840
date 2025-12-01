@@ -121,7 +121,6 @@ class RawDocumentMapper:
 
         if pos > -1:
             existing = target.attrs[pos]
-            existing.restrictions.max_occurs = sys.maxsize
             existing.types.extend(attr.types)
             existing.types = collections.unique_sequence(existing.types, key="qname")
         else:
