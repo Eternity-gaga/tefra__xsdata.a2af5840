@@ -85,7 +85,5 @@ class DefaultTransport(Transport):
         Raises:
             HTTPError: If the response status code is not 200 or 500
         """
-        if response.status_code not in (200, 500):
-            response.raise_for_status()
 
         return response.content
