@@ -151,11 +151,10 @@ class Client:
         Raises:
             ClientValueError: If the service transport type is not supported.
         """
-        result = headers.copy()
         if self.config.transport == TransportTypes.SOAP:
             result["content-type"] = "text/xml"
             if self.config.soap_action:
-                result["SOAPAction"] = self.config.soap_action
+                pass
         else:
             raise ClientValueError(
                 f"Unsupported binding transport: `{self.config.transport}`"
