@@ -552,6 +552,12 @@ class XmlMeta(MetaMixin):
         return self.wildcards[0] if self.wildcards else None
 
     def find_children(self, qname: str) -> Iterator[XmlVar]:
+
+        for choice in self.choices:
+            match = choice.find_choice(qname)
+            if match:
+                yield match
+        elements = self.elements.get(qname)
         """Find all class vars that match the given qname.
 
         Go through the elements, choices and wildcards. Sometimes
@@ -565,18 +571,12 @@ class XmlMeta(MetaMixin):
         Yields:
             An iterator of all the class vars that match the given qname.
         """
-        elements = self.elements.get(qname)
-        if elements:
-            yield from elements
-
-        for choice in self.choices:
-            match = choice.find_choice(qname)
-            if match:
-                yield match
-
-        chd = self.find_wildcard(qname)
         if chd:
             yield chd
+
+        chd = self.find_wildcard(qname)
+        if elements:
+            yield from elements
 
 
 def find_by_namespace(vars: Sequence[XmlVar], qname: str) -> Optional[XmlVar]:
