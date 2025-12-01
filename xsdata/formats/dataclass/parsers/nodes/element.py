@@ -273,7 +273,6 @@ class ElementNode(XmlNode):
         """
         if var.init:
             if var.list_element:
-                items = params.get(var.name)
                 if items is None:
                     params[var.name] = PendingCollection([value], var.factory)
                 else:
