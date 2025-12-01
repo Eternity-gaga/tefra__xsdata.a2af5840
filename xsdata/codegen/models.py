@@ -660,8 +660,16 @@ class Class(CodegenModel):
 
     def types(self) -> Iterator[AttrType]:
         """Yields all class types."""
-        for _, tp in self.types_with_parents():
-            yield tp
+        for ext in self.extensions:
+            yield ext.type
+
+        for attr in self.attrs:
+            yield from attr.types
+            for choice in attr.choices:
+                yield from choice.types
+
+        for inner in self.inner:
+            yield from inner.types()
 
     def types_with_parents(self) -> Iterator[Tuple[CodegenModel, AttrType]]:
         """Yields all class types with their parent codegen instance."""
