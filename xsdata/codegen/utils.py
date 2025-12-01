@@ -259,7 +259,7 @@ class ClassUtils:
         yield target
 
     @classmethod
-    def reduce_classes(cls, classes: List[Class]) -> List[Class]:
+    def reduce_classes(cls, classes: List[Class]) ->List[Class]:
         """Find duplicate classes and attrs and reduce them.
 
         Args:
@@ -268,15 +268,23 @@ class ClassUtils:
         Returns:
             A list of unique classes with no duplicate attrs.
         """
-        result = []
-        for group in collections.group_by(classes, key=get_qname).values():
-            target = group[0].clone()
-            target.attrs = cls.reduce_attributes(group)
-            target.mixed = any(x.mixed for x in group)
-
-            cls.cleanup_class(target)
-            result.append(target)
-
+        result: List[Class] = []
+        grouped = collections.group_by(classes, key=lambda x: x.qname)
+    
+        for group in grouped.values():
+            if not group:
+                continue
+            
+            # Take the first class as the base
+            base = group[0]
+        
+            # Merge all attributes from duplicate classes
+            base.attrs = cls.reduce_attributes(group)
+        
+            # Clean up the merged class
+            cls.cleanup_class(base)
+            result.append(base)
+        
         return result
 
     @classmethod
