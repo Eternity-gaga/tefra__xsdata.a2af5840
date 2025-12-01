@@ -29,44 +29,53 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
     __slots__ = ("use_names", "renames", "merges", "reserved")
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
+    def get_reserved(self) -> Set[str]:
+        """Build the reserved names or qualified names of the container."""
+        if not self.reserved:
+            getter = get_name if self.use_names else get_qname
+            self.reserved = {text.alnum(getter(obj)) for obj in self.container}
 
-        self.use_names = self.should_use_names()
-        self.renames: Dict[int, str] = {}
-        self.merges: Dict[int, int] = {}
-        self.reserved: Set[str] = set()
+        return self.reserved
 
-    def run(self):
-        """Detect and resolve class name conflicts."""
-        getter = get_name if self.use_names else get_qname
-        groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
+    def add_abstract_suffix(self, target: Class):
+        """Add the abstract suffix to class name."""
+        new_qname = f"{target.qname}_abstract"
+        self.rename_class(target, new_qname)
 
-        for classes in groups.values():
-            if len(classes) < 2:
-                continue
+    def update_references(self, target: Class):
+        """Search and update the target class for renamed and merged references.
 
-            if all(x == classes[0] for x in classes):
-                self.merge_classes(classes)
-            else:
-                self.rename_classes(classes)
-
-        if self.renames or self.merges:
-            for target in self.container:
-                self.update_references(target)
-
-    def should_use_names(self) -> bool:
-        """Determine if names or qualified names should be used for detection.
-
-        Strict unique names:
-            - Single package
-            - Clustered packages
-            - All classes have the same source location.
+        Args:
+            target: The target class instance to inspect and update
         """
-        return (
-            self.container.config.output.structure_style in REQUIRE_UNIQUE_NAMES
-            or len(set(map(get_location, self.container))) == 1
-        )
+        for parent, tp in target.types_with_parents():
+            if tp.reference in self.renames:
+                tp.qname = self.renames[tp.reference]
+
+                if (
+                    isinstance(parent, Attr)
+                    and isinstance(parent.default, str)
+                    and parent.default.startswith("@enum@")
+                ):
+                    members = text.suffix(parent.default, "::")
+                    parent.default = f"@enum@{tp.qname}::{members}"
+
+            elif tp.reference in self.merges:
+                tp.reference = self.merges[tp.reference]
+
+    def add_numeric_suffix(self, target: Class):
+        """Find the next available class name.
+
+        Save the original name in the class metadata and update
+        the class qualified name and all classes that depend on
+        the target class.
+
+        Args:
+            target: The target class instance to rename
+        """
+        namespace, name = namespaces.split_qname(target.qname)
+        new_qname = self.next_qname(namespace, name)
+        self.rename_class(target, new_qname)
 
     def merge_classes(self, classes: List[Class]):
         """Remove the duplicate classes and update all references.
@@ -101,39 +110,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
                 if not target.is_element or total_elements > 1:
                     self.add_numeric_suffix(target)
 
-    def add_abstract_suffix(self, target: Class):
-        """Add the abstract suffix to class name."""
-        new_qname = f"{target.qname}_abstract"
-        self.rename_class(target, new_qname)
-
-    def add_numeric_suffix(self, target: Class):
-        """Find the next available class name.
-
-        Save the original name in the class metadata and update
-        the class qualified name and all classes that depend on
-        the target class.
-
-        Args:
-            target: The target class instance to rename
-        """
-        namespace, name = namespaces.split_qname(target.qname)
-        new_qname = self.next_qname(namespace, name)
-        self.rename_class(target, new_qname)
-
-    def rename_class(self, target: Class, new_qname: str):
-        """Update the class qualified name and update references.
-
-        Args:
-            target: The target class to update
-            new_qname: The new class qualified name
-        """
-        qname = target.qname
-        target.qname = new_qname
-        target.meta_name = namespaces.local_name(qname)
-
-        self.container.reset(target, qname)
-        self.renames[target.ref] = new_qname
-
     def next_qname(self, namespace: str, name: str) -> str:
         """Use int suffixes to get the next available qualified name.
 
@@ -154,31 +130,55 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
                 reserved.add(cmp)
                 return qname
 
-    def get_reserved(self) -> Set[str]:
-        """Build the reserved names or qualified names of the container."""
-        if not self.reserved:
-            getter = get_name if self.use_names else get_qname
-            self.reserved = {text.alnum(getter(obj)) for obj in self.container}
+    def should_use_names(self) -> bool:
+        """Determine if names or qualified names should be used for detection.
 
-        return self.reserved
+        Strict unique names:
+            - Single package
+            - Clustered packages
+            - All classes have the same source location.
+        """
+        return (
+            self.container.config.output.structure_style in REQUIRE_UNIQUE_NAMES
+            or len(set(map(get_location, self.container))) == 1
+        )
 
-    def update_references(self, target: Class):
-        """Search and update the target class for renamed and merged references.
+    def __init__(self, container: ContainerInterface):
+        super().__init__(container)
+
+        self.use_names = self.should_use_names()
+        self.renames: Dict[int, str] = {}
+        self.merges: Dict[int, int] = {}
+        self.reserved: Set[str] = set()
+
+    def rename_class(self, target: Class, new_qname: str):
+        """Update the class qualified name and update references.
 
         Args:
-            target: The target class instance to inspect and update
+            target: The target class to update
+            new_qname: The new class qualified name
         """
-        for parent, tp in target.types_with_parents():
-            if tp.reference in self.renames:
-                tp.qname = self.renames[tp.reference]
+        qname = target.qname
+        target.qname = new_qname
+        target.meta_name = namespaces.local_name(qname)
 
-                if (
-                    isinstance(parent, Attr)
-                    and isinstance(parent.default, str)
-                    and parent.default.startswith("@enum@")
-                ):
-                    members = text.suffix(parent.default, "::")
-                    parent.default = f"@enum@{tp.qname}::{members}"
+        self.container.reset(target, qname)
+        self.renames[target.ref] = new_qname
 
-            elif tp.reference in self.merges:
-                tp.reference = self.merges[tp.reference]
+    def run(self):
+        """Detect and resolve class name conflicts."""
+        getter = get_name if self.use_names else get_qname
+        groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
+
+        for classes in groups.values():
+            if len(classes) < 2:
+                continue
+
+            if all(x == classes[0] for x in classes):
+                self.merge_classes(classes)
+            else:
+                self.rename_classes(classes)
+
+        if self.renames or self.merges:
+            for target in self.container:
+                self.update_references(target)
