@@ -32,6 +32,7 @@ class Namespace(Enum):
     SOAP_ENV = ("http://schemas.xmlsoap.org/soap/envelope/", "soapenv")
 
     def __init__(self, uri: str, prefix: str):
+        """TODO: Implement this function"""
         self.uri = uri
         self.prefix = prefix
 
