@@ -24,6 +24,24 @@ class VacuumInnerClasses(HandlerInterface):
 
     __slots__ = ()
 
+    @classmethod
+    def find_attr_types(cls, target: Class, qname: str) -> Iterator[AttrType]:
+        """Find attr and choice types by the qualified name.
+
+        Args:
+            target: The target class instance
+            qname: The qualified name
+        """
+        for attr in target.attrs:
+            for attr_type in attr.types:
+                if attr_type.forward and attr_type.qname == qname:
+                    yield attr_type
+
+            for choice in attr.choices:
+                for choice_type in choice.types:
+                    if choice_type.forward and choice_type.qname == qname:
+                        yield choice_type
+
     def process(self, target: Class):
         """Process entrypoint for classes.
 
@@ -36,6 +54,23 @@ class VacuumInnerClasses(HandlerInterface):
                 self.remove_inner(target, inner)
             elif inner.qname == target.qname:
                 self.rename_inner(target, inner)
+
+    @classmethod
+    def rename_inner(cls, target: Class, inner: Class):
+        """Rename the inner class and update the target class attrs.
+
+        The inner class will get the `Inner suffix`.
+
+        Args:
+            target: The target class instance
+            inner: The nested class instance
+        """
+        namespace = inner.target_namespace
+        old_qname = inner.qname
+        inner.qname = build_qname(namespace, f"{inner.name}_Inner")
+
+        for attr_type in cls.find_attr_types(target, old_qname):
+            attr_type.qname = inner.qname
 
     @classmethod
     def remove_inner(cls, target: Class, inner: Class):
@@ -60,38 +95,3 @@ class VacuumInnerClasses(HandlerInterface):
                 attr_type.native = True
                 attr_type.qname = str(DataType.ANY_SIMPLE_TYPE)
                 attr_type.reference = 0
-
-    @classmethod
-    def rename_inner(cls, target: Class, inner: Class):
-        """Rename the inner class and update the target class attrs.
-
-        The inner class will get the `Inner suffix`.
-
-        Args:
-            target: The target class instance
-            inner: The nested class instance
-        """
-        namespace = inner.target_namespace
-        old_qname = inner.qname
-        inner.qname = build_qname(namespace, f"{inner.name}_Inner")
-
-        for attr_type in cls.find_attr_types(target, old_qname):
-            attr_type.qname = inner.qname
-
-    @classmethod
-    def find_attr_types(cls, target: Class, qname: str) -> Iterator[AttrType]:
-        """Find attr and choice types by the qualified name.
-
-        Args:
-            target: The target class instance
-            qname: The qualified name
-        """
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    yield attr_type
-
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    if choice_type.forward and choice_type.qname == qname:
-                        yield choice_type

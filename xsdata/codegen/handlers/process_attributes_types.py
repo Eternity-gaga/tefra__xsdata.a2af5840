@@ -129,12 +129,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         Returns:
             The source class or None if no match is found
         """
-        conditions = (
-            lambda obj: obj.tag == tag,
-            lambda obj: tag == Tag.ELEMENT and obj.tag == Tag.COMPLEX_TYPE,
-            lambda obj: not obj.is_complex_type,
-            lambda x: True,
-        )
 
         for condition in conditions:
             result = self.container.find(attr_type.qname, condition=condition)
