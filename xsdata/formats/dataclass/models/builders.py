@@ -268,16 +268,16 @@ class XmlMetaBuilder:
 
     @classmethod
     def find_declared_class(cls, clazz: Type, name: str) -> Type:
-        """Find the user class that matches the name.
-
-        Todo: Honestly I have no idea why we needed this.
-        """
         for base in clazz.__mro__:
             ann = base.__dict__.get("__annotations__")
             if ann and name in ann:
                 return base
 
         raise XmlContextError(f"Failed to detect the declared class for field {name}")
+        """Find the user class that matches the name.
+
+        Todo: Honestly I have no idea why we needed this.
+        """
 
     @classmethod
     def is_inner_class(cls, clazz: Type) -> bool:

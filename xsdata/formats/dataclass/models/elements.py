@@ -326,9 +326,6 @@ class XmlVar(MetaMixin):
             if (element.any_type or element.clazz) or element.tokens != is_tokens:
                 continue
 
-            if tp in element.types:
-                return element
-
             if is_tokens and all(converter.test(val, element.types) for val in value):
                 return element
 
