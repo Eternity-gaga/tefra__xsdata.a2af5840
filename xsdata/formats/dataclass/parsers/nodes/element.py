@@ -311,7 +311,6 @@ class ElementNode(XmlNode):
                 items.append(value)
         elif var.name in params:
             previous = params[var.name]
-            factory = self.context.class_type.any_element
 
             if not isinstance(previous, factory) or previous.qname:
                 params[var.name] = factory(children=[previous])
