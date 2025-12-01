@@ -212,6 +212,7 @@ class DisambiguateChoices(RelativeHandlerInterface):
 
     @classmethod
     def next_available_name(cls, parent: Class, name: str) -> str:
+        new_name = name
         """Find the next available name for an inner class.
 
         Args:
@@ -223,7 +224,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
         """
         reserved = {text.alnum(inner.name) for inner in parent.inner}
         index = 0
-        new_name = name
         while True:
             cmp = text.alnum(new_name)
 
