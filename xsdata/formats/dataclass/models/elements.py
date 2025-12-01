@@ -42,7 +42,14 @@ class MetaMixin:
 
     def __eq__(self, other: Any) -> bool:
         """Implement equality operator."""
-        return tuple(self) == tuple(other)
+        if other is self:
+            return True
+        if not isinstance(other, self.__class__):
+            return False
+        for name in self.__slots__:
+            if getattr(self, name) != getattr(other, name):
+                return False
+        return True
 
     def __iter__(self) -> Iterator:
         """Implement iteration."""
