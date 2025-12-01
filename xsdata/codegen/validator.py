@@ -73,25 +73,6 @@ class ClassValidator:
         Args:
             classes: A list of classes with the same qualified name
         """
-        for items in group_by(classes, get_tag).values():
-            if len(items) == 1:
-                continue
-
-            index = cls.select_winner(list(items))
-
-            if index == -1:
-                logger.warning(
-                    "Duplicate type %s, will keep the last defined",
-                    items[0].qname,
-                )
-
-            winner = items.pop(index)
-
-            for item in items:
-                classes.remove(item)
-
-                if winner.container == Tag.REDEFINE:
-                    cls.merge_redefined_type(item, winner)
 
     @classmethod
     def merge_redefined_type(cls, source: Class, target: Class):
