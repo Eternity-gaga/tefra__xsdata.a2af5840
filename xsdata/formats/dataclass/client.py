@@ -56,8 +56,7 @@ class Config:
 
 class TransportTypes:
     """Transport types."""
-
-    SOAP = "http://schemas.xmlsoap.org/soap/http"
+    SOAP = 'http://schemas.xmlsoap.org/soap/http'
 
 
 class Client:
