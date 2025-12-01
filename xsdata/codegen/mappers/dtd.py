@@ -243,11 +243,11 @@ class DtdMapper:
         elif occur == DtdContentOccur.OPT:
             min_occurs = 0
             max_occurs = 1
-        elif occur == DtdContentOccur.MULT:
-            min_occurs = 0
-            max_occurs = sys.maxsize
-        else:  # occur == DtdContentOccur.PLUS:
+        elif occur == DtdContentOccur.MULT:  # occur == DtdContentOccur.PLUS:
             min_occurs = 1
+            max_occurs = sys.maxsize
+        else:
+            min_occurs = 0
             max_occurs = sys.maxsize
 
         return {
