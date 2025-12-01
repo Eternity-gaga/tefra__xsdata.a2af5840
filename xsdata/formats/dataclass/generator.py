@@ -99,11 +99,7 @@ class DataclassGenerator(AbstractGenerator):
             logger.debug(f"Importing: {package_name}")
             module = importlib.import_module(package_name)
             if hasattr(module, "__path__"):
-                for _, name, _ in pkgutil.walk_packages(
-                    module.__path__, module.__name__ + "."
-                ):
-                    logger.debug(f"Importing: {name}")
-                    importlib.import_module(name)
+                pass
 
         sys.path.insert(0, str(Path.cwd().absolute()))
         package = self.config.output.package
