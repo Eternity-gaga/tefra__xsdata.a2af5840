@@ -734,18 +734,17 @@ class Import:
         source: The absolute module path
         alias: Specifies an alias to avoid naming conflicts
     """
-
     qname: str
     source: str
     alias: Optional[str] = field(default=None)
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
         """Return the name of the imported class."""
         return namespaces.local_name(self.qname)
 
     @property
-    def slug(self) -> str:
+    def slug(self) ->str:
         """Return a slugified version of the imported class name."""
         return text.alnum(self.name)
 
