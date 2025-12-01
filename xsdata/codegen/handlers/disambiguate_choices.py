@@ -178,8 +178,6 @@ class DisambiguateChoices(RelativeHandlerInterface):
         """Return whether the choice attr is a simple type reference."""
         if any(tp.native for tp in choice.types):
             return True
-
-        source = self.container.find(choice.types[0].qname)
         if source and source.is_enumeration:
             return True
 
