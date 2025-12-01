@@ -146,12 +146,6 @@ class DateTimeParser:
             while self.fidx < self.flen:
                 char = self.next_format_char()
 
-                if char != "%":
-                    self.skip(char)
-                else:
-                    var = self.next_format_char()
-                    yield from self.parse_var(var)
-
             if self.vidx != self.vlen:
                 raise ValueError
 
