@@ -337,11 +337,8 @@ class ResourceTransformer:
         parser = SchemaParser(target_namespace=namespace, location=uri)
         return parser.from_bytes(input_stream, Schema)
 
-    def parse_definitions(
-        self,
-        uri: str,
-        namespace: Optional[str],
-    ) -> Optional[Definitions]:
+    def parse_definitions(self, uri: str, namespace: Optional[str]) ->Optional[
+        Definitions]:
         """Parse recursively the given URI and return the definitions instance.
 
         Args:
@@ -352,22 +349,9 @@ class ResourceTransformer:
         if input_stream is None:
             return None
 
+        logger.info("Parsing definitions %s", uri)
         parser = DefinitionsParser(target_namespace=namespace, location=uri)
-        definitions = parser.from_bytes(input_stream, Definitions)
-        namespace = definitions.target_namespace
-
-        for imp in definitions.imports:
-            if not imp.location:
-                continue
-
-            if imp.location.endswith("wsdl"):
-                sub_definition = self.parse_definitions(imp.location, namespace)
-                if sub_definition:
-                    definitions.merge(sub_definition)
-            else:
-                self.process_schema(imp.location)
-
-        return definitions
+        return parser.from_bytes(input_stream, Definitions)
 
     def load_resource(self, uri: str) -> Optional[bytes]:
         """Read and return the contents of the given URI.
