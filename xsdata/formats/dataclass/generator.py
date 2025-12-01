@@ -297,9 +297,6 @@ class DataclassGenerator(AbstractGenerator):
             end = min(len(lines), line_number + 4)
 
             excerpt = ["\n"]
-            for index in range(start, end):
-                prepend = "--->" if index == line_number else "   "
-                excerpt.append(f"{prepend}{lines[index]}")
 
             return "\n".join(excerpt)
 
