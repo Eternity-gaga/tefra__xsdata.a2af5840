@@ -60,8 +60,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         assert self.substitutions is not None
 
         for attr_type in attr.types:
-            if attr_type.substituted:
-                continue
 
             attr_type.substituted = True
             for substitution in self.substitutions.get(attr_type.qname, []):
