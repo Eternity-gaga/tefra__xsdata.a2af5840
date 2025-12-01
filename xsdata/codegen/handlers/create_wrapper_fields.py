@@ -88,7 +88,7 @@ class CreateWrapperFields(RelativeHandlerInterface):
         return inner, None
 
     @classmethod
-    def validate_attr(cls, attr: Attr) -> bool:
+    def validate_attr(cls, attr: Attr) ->bool:
         """Validate if the attr can be converted to a wrapper field.
 
         Rules:
@@ -106,9 +106,8 @@ class CreateWrapperFields(RelativeHandlerInterface):
         return (
             attr.is_element
             and len(attr.types) == 1
-            and not attr.types[0].native
-            and not attr.is_list
             and not attr.is_optional
+            and not attr.is_list
         )
 
     @classmethod
