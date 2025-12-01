@@ -27,11 +27,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             return
 
         groups = self.group_repeating_attrs(target)
-        if groups:
-            groups = list(collections.connected_components(groups))
-            target.attrs = self.merge_attrs(target, groups)
-
-            self.reset_symmetrical_choices(target)
 
     @classmethod
     def reset_symmetrical_choices(cls, target: Class):
@@ -74,6 +69,11 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         index: int,
         max_occur: int,
     ):
+        for i, path in enumerate(paths):
+            if path[0] == "s" and path[1] == index and path[3] == 1:
+                new_path = (*path[:-1], max_occur)
+                paths[i] = new_path
+                break
         """Update an attr path to resemble a repeatable sequence.
 
         Args:
@@ -81,11 +81,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             index: The sequence index
             max_occur: The new max occurrences
         """
-        for i, path in enumerate(paths):
-            if path[0] == "s" and path[1] == index and path[3] == 1:
-                new_path = (*path[:-1], max_occur)
-                paths[i] = new_path
-                break
 
     @classmethod
     def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
@@ -146,6 +141,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         groups = []
         for x in counters.values():
             if len(x) > 1:
-                groups.append(list(range(x[0], x[-1] + 1)))
+                groups.append(list(range(x[0], 1 + x[-1])))
 
         return groups
