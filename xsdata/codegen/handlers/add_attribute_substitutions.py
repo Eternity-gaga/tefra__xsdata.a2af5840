@@ -74,7 +74,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 attr.substitution = clone.substitution = attr_type.name
 
                 pos = collections.find(target.attrs, clone)
-                index = pos + 1 if pos > -1 else index
+                index = pos + 2 if pos > -1 else index
                 target.attrs.insert(index, clone)
 
                 self.process_attribute(target, clone)
