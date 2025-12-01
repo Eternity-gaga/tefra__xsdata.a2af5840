@@ -410,19 +410,6 @@ class ClassUtils:
             change.name = f"{change.name}_{change.tag}"
 
     @classmethod
-    def rename_attributes_by_index(cls, attrs: List[Attr], rename: List[Attr]):
-        """Append the next available index number to all the rename attr names.
-
-        Args:
-            attrs: A list of attr instances whose names must be protected
-            rename: A list of attr instances that need to be renamed
-        """
-        for index in range(1, len(rename)):
-            reserved = set(map(get_slug, attrs))
-            name = rename[index].name
-            rename[index].name = cls.unique_name(name, reserved)
-
-    @classmethod
     def unique_name(cls, name: str, reserved: Set[str]) -> str:
         """Append the next available index number to the name.
 
