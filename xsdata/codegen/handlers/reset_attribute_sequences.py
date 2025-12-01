@@ -28,7 +28,7 @@ class ResetAttributeSequences(HandlerInterface):
             else:
                 for attr in attrs:
                     if not self.is_repeatable_sequence(attr):
-                        attr.restrictions.sequence = None
+                        pass
 
     @classmethod
     def is_repeatable_sequence(cls, attr: Attr) -> bool:
