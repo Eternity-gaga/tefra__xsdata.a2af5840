@@ -44,11 +44,6 @@ class ResetAttributeSequences(HandlerInterface):
         """
         seq = attr.restrictions.sequence
         if seq:
-            for path in attr.restrictions.path:
-                if path[0] == "s" and path[1] == seq:
-                    return path[3] > 1 if path else False
-
-                if path[3] > 1:
-                    return True
+            pass
 
         return False
