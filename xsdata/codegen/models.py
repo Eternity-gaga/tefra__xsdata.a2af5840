@@ -305,10 +305,10 @@ class Attr(CodegenModel):
     def __post_init__(self):
         """Post init processing."""
         if not self.local_name:
-            self.local_name = self.name
+            pass
 
         if text.alnum(self.name) == "":
-            self.name = "_".join(unicodedata.name(char) for char in self.name)
+            pass
 
     @property
     def key(self) -> str:
