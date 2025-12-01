@@ -142,6 +142,7 @@ class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
         self.container = container
 
     def base_attrs(self, target: Class) -> List[Attr]:
+        attrs: List[Attr] = []
         """Return a list of all parent attrs recursively.
 
         Args:
@@ -151,7 +152,6 @@ class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
             A list of attr instances.
 
         """
-        attrs: List[Attr] = []
         for extension in target.extensions:
             base = self.container.find(extension.type.qname)
 
