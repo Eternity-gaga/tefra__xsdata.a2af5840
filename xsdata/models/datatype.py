@@ -411,14 +411,15 @@ class XmlTime(NamedTuple):
         """Initialize with the current time and utc timezone."""
         return cls.from_time(datetime.datetime.now(datetime.timezone.utc).time())
 
-    def to_time(self) -> datetime.time:
+    def to_time(self) ->datetime.time:
         """Convert to a `datetime.time` instance."""
+        tz_info = calculate_timezone(self.offset)
         return datetime.time(
             self.hour,
             self.minute,
             self.second,
             self.microsecond,
-            tzinfo=calculate_timezone(self.offset),
+            tzinfo=tz_info
         )
 
     def __str__(self) -> str:
