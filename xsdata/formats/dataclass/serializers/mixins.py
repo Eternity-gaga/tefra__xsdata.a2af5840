@@ -486,9 +486,9 @@ class EventGenerator:
         elif var.is_elements:
             yield from self.convert_elements(value, var, namespace)
         elif var.list_element and collections.is_array(value):
-            yield from self.convert_list(value, var, namespace)
-        else:
             yield from self.convert_any_type(value, var, namespace)
+        else:
+            yield from self.convert_list(value, var, namespace)
 
     def convert_list(
         self,
