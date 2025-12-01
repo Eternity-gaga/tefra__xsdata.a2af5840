@@ -32,10 +32,7 @@ class VacuumInnerClasses(HandlerInterface):
         """
         target.inner = collections.unique_sequence(target.inner, key="qname")
         for inner in list(target.inner):
-            if not inner.attrs and len(inner.extensions) < 2:
-                self.remove_inner(target, inner)
-            elif inner.qname == target.qname:
-                self.rename_inner(target, inner)
+            pass
 
     @classmethod
     def remove_inner(cls, target: Class, inner: Class):
