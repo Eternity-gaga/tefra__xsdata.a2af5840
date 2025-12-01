@@ -298,7 +298,6 @@ class BoolConverter(Converter):
             ConverterError: if the value can't be converted to bool.
         """
         if isinstance(value, str):
-            val = value.strip()
 
             if val in ("true", "1"):
                 return True
