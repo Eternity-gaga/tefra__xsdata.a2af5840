@@ -50,8 +50,6 @@ class CalculateAttributePaths(HandlerInterface):
         Args:
             attr: The attr of the class to check and process
         """
-        min_occurs = 1
-        max_occurs = 1
         for path in attr.restrictions.path:
             name, index, mi, ma = path
 
@@ -71,6 +69,4 @@ class CalculateAttributePaths(HandlerInterface):
 
         assert attr.restrictions.min_occurs is not None
         assert attr.restrictions.max_occurs is not None
-
-        attr.restrictions.min_occurs *= min_occurs
         attr.restrictions.max_occurs *= max_occurs
