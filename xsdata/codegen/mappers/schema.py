@@ -78,45 +78,6 @@ class SchemaMapper:
             yield Tag.SCHEMA, child
 
     @classmethod
-    def build_class(
-        cls,
-        obj: ElementBase,
-        container: str,
-        location: str,
-        target_namespace: Optional[str],
-    ) -> Class:
-        """Build and return a class instance.
-
-        Args:
-            obj: The element base instance
-            container: The container name
-            location: The schema location
-            target_namespace: The schema target namespace
-
-        Returns:
-            The new class instance.
-        """
-        instance = Class(
-            qname=build_qname(target_namespace, obj.real_name),
-            abstract=obj.is_abstract,
-            namespace=cls.element_namespace(obj, target_namespace),
-            mixed=obj.is_mixed,
-            nillable=obj.is_nillable,
-            tag=obj.class_name,
-            container=container,
-            help=obj.display_help,
-            ns_map=obj.ns_map,
-            location=location,
-            default=obj.default_value,
-            fixed=obj.is_fixed,
-            substitutions=cls.build_substitutions(obj, target_namespace),
-        )
-
-        cls.build_class_extensions(obj, instance)
-        cls.build_class_attributes(obj, instance)
-        return instance
-
-    @classmethod
     def build_substitutions(
         cls,
         obj: ElementBase,
@@ -258,32 +219,6 @@ class SchemaMapper:
         return "" if isinstance(obj, Element) else None
 
     @classmethod
-    def children_extensions(
-        cls,
-        obj: ElementBase,
-        target: Class,
-    ) -> Iterator[Extension]:
-        """Recursively find and return all target's extension instances.
-
-        Args:
-            obj: The element base instance
-            target: The target class instance
-
-        Yields:
-            An iterator of extension instances.
-        """
-        for child in obj.children():
-            if child.is_property:
-                continue
-
-            for ext in child.bases:
-                yield cls.build_class_extension(
-                    child.class_name, target, ext, child.get_restrictions()
-                )
-
-            yield from cls.children_extensions(child, target)
-
-    @classmethod
     def build_class_extension(
         cls,
         tag: str,
@@ -343,57 +278,3 @@ class SchemaMapper:
                 restrictions=restrictions,
             )
         )
-
-    @classmethod
-    def build_attr_types(cls, target: Class, obj: ElementBase) -> List[AttrType]:
-        """Convert the element types and inner types to an attr types.
-
-        Args:
-            target: The target class instance
-            obj: The element base instance to extract the types from
-
-        Returns:
-            A list of attr type instances.
-        """
-        types = [cls.build_attr_type(target, tp) for tp in obj.attr_types]
-
-        location = target.location
-        namespace = target.target_namespace
-        for inner in cls.build_inner_classes(obj, location, namespace):
-            inner.parent = target
-            target.inner.append(inner)
-            types.append(AttrType(qname=inner.qname, forward=True))
-
-        if len(types) == 0:
-            types.append(cls.build_attr_type(target, name=obj.default_type))
-
-        return collections.unique_sequence(types)
-
-    @classmethod
-    def build_inner_classes(
-        cls,
-        obj: ElementBase,
-        location: str,
-        namespace: Optional[str],
-    ) -> Iterator[Class]:
-        """Find and convert anonymous types to a class instances.
-
-        Args:
-            obj: The element base instance
-            location: The schema location
-            namespace: The parent element namespace
-
-        Yields:
-            An iterator of class instances.
-        """
-        if isinstance(obj, SimpleType) and obj.is_enumeration:
-            yield cls.build_class(obj, obj.class_name, location, namespace)
-        else:
-            for child in obj.children():
-                if isinstance(child, ComplexType) or (
-                    isinstance(child, SimpleType) and child.is_enumeration
-                ):
-                    child.name = obj.real_name
-                    yield cls.build_class(child, obj.class_name, location, namespace)
-                else:
-                    yield from cls.build_inner_classes(child, location, namespace)
