@@ -71,51 +71,6 @@ class SchemaParser(UserXmlParser):
         self.indices.append(self.index)
         super().start(clazz, queue, objects, qname, attrs, ns_map)
 
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> Any:
-        """Parse the last xml node and bind any intermediate objects.
-
-        Override to set the xsd model index and ns map.
-
-        Args:
-            queue: The XmlNode queue list
-            objects: The list of all intermediate parsed objects
-            qname: The element qualified name
-            text: The element text content
-            tail: The element tail content
-
-        Returns:
-            Whether the binding process was successful.
-        """
-        item = queue[-1]
-        super().end(queue, objects, qname, text, tail)
-
-        obj = objects[-1][1]
-        self.set_index(obj, self.indices.pop())
-        self.set_namespace_map(obj, getattr(item, "ns_map", None))
-
-        return obj
-
-    def start_schema(self, attrs: Dict[str, str]):
-        """Start schema element entrypoint.
-
-        Store the element/attribute default forms and the
-        default attributes, for later processing.
-
-        Args:
-            attrs: The element attributes
-
-        """
-        self.element_form = attrs.get("elementFormDefault")
-        self.attribute_form = attrs.get("attributeFormDefault")
-        self.default_attributes = attrs.get("defaultAttributes")
-
     def end_schema(self, obj: T):
         """End schema element entrypoint.
 
@@ -173,25 +128,6 @@ class SchemaParser(UserXmlParser):
 
         if self.default_open_content.applies_to_empty or self.has_elements(obj):
             obj.open_content = self.default_open_content
-
-    def end_default_open_content(self, obj: T):
-        """End default open content element entrypoint.
-
-        If the open content element mode is suffix, adjust
-        the index to trick later processors into putting attrs
-        derived from this open content last in the generated classes.
-
-        Store the obj for later processing.
-
-        Args:
-            obj: The xsd default open content instance
-        .
-        """
-        if isinstance(obj, xsd.DefaultOpenContent):
-            if obj.any and obj.mode == Mode.SUFFIX:
-                obj.any.index = sys.maxsize
-
-            self.default_open_content = obj
 
     def end_element(self, obj: T):
         """End element entrypoint.
@@ -340,25 +276,6 @@ class SchemaParser(UserXmlParser):
             return local_path
 
         return self.resolve_path(location)
-
-    @classmethod
-    def has_elements(cls, obj: ElementBase) -> bool:
-        """Helper function to check if instance has children.
-
-        Valid children: xs:element, xs:any, xs:group.
-
-        Args:
-            obj: The element base instance
-
-        Returns:
-            The bool result.
-
-        """
-        accepted_types = (xsd.Element, xsd.Any, xsd.Group)
-        return any(
-            isinstance(child, accepted_types) or cls.has_elements(child)
-            for child in obj.children()
-        )
 
     @classmethod
     def set_namespace_map(cls, obj: Any, ns_map: Optional[Dict]):
