@@ -47,9 +47,3 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
 
         if not source:
             raise CodegenError("Unknown group reference", tag=attr.tag, qname=qname)
-
-        if source is target:
-            ClassUtils.remove_attribute(target, attr)
-        else:
-            is_circular_ref = source.status == Status.UNGROUPING
-            ClassUtils.copy_group_attributes(source, target, attr, is_circular_ref)
