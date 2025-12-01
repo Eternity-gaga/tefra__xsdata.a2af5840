@@ -254,11 +254,6 @@ class XmlContext:
         """
         if clazz not in self.cache:
             meta = self.build(clazz, parent_ns)
-            for var in meta.get_all_vars():
-                types = var.element_types if var.elements else var.types
-                for tp in types:
-                    if self.class_type.is_model(tp):
-                        self.build_recursive(tp, meta.namespace)
 
     def local_names_match(self, names: Set[str], clazz: Type) -> bool:
         """Check if the given field names match the given class type.
