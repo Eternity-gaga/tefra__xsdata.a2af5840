@@ -7,7 +7,7 @@ from xsdata.utils import collections
 from xsdata.utils.namespaces import build_qname
 
 
-class VacuumInnerClasses(HandlerInterface):
+class VacuumInnerClasses():
     """Cleanup nested classes.
 
     Search and vacuum inner classes with no attributes or a single extension or
