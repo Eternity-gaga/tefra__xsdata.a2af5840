@@ -741,9 +741,6 @@ class EventGenerator:
         """
         yield XmlWriterEvent.START, var.qname
 
-        if var.nillable:
-            yield XmlWriterEvent.ATTR, QNames.XSI_NIL, "true"
-
         if value is not None and value != "" and var.any_type:
             datatype = DataType.from_value(value)
             if datatype != DataType.STRING:
