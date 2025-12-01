@@ -196,7 +196,6 @@ class ClassContainer(ContainerInterface):
         Args:
             step: The step reference number
         """
-        self.step = step
         for obj in self:
             if obj.status < step:
                 self.process_class(obj, step)
