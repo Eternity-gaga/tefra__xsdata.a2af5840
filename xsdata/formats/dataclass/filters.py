@@ -876,7 +876,6 @@ class Filters:
         return self.type_name(attr_type)
 
     def default_imports(self, output: str) -> str:
-        """Generate the default imports for the given package output."""
         imports = []
         for library, types in self.import_patterns.items():
             names = [
@@ -894,6 +893,7 @@ class Filters:
             imports.append("from __future__ import annotations")
 
         return "\n".join(collections.unique_sequence(imports))
+        """Generate the default imports for the given package output."""
 
     def _get_iterable_format(self):
         fmt = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
