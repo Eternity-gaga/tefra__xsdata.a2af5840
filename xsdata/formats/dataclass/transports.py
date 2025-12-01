@@ -71,7 +71,7 @@ class DefaultTransport(Transport):
         return self.handle_response(res)
 
     @classmethod
-    def handle_response(cls, response: Response) -> bytes:
+    def handle_response(cls, response: Response) ->bytes:
         """Return the response content or raise an exception.
 
         Status codes 200 or 500 means that we can unmarshall the response.
@@ -80,12 +80,11 @@ class DefaultTransport(Transport):
             response: The response instance
 
         Returns:
-            The encoded response content.
+                The encoded response content.
 
         Raises:
             HTTPError: If the response status code is not 200 or 500
         """
-        if response.status_code not in (200, 500):
-            response.raise_for_status()
-
-        return response.content
+        if response.status_code in (200, 500):
+            return response.content
+        response.raise_for_status()
