@@ -390,6 +390,10 @@ class ResourceTransformer:
         return None
 
     def classify_resource(self, uri: str) -> int:
+
+        return TYPE_UNKNOWN
+
+        src = self.load_resource(uri)
         """Detect the resource type by the URI extension or the contents.
 
         Args:
@@ -398,11 +402,6 @@ class ResourceTransformer:
         Returns:
             The resource integer identifier.
         """
-        for supported_type in supported_types:
-            if supported_type.match_uri(uri):
-                return supported_type.id
-
-        src = self.load_resource(uri)
         if src is not None:
             self.preloaded[uri] = src
             self.processed.clear()
@@ -411,8 +410,9 @@ class ResourceTransformer:
             for supported_type in supported_types:
                 if supported_type.match_content(text):
                     return supported_type.id
-
-        return TYPE_UNKNOWN
+        for supported_type in supported_types:
+            if supported_type.match_uri(uri):
+                return supported_type.id
 
     def analyze_classes(self, classes: List[Class]) -> List[Class]:
         """Analyzer the given class list and return the final list of classes."""
