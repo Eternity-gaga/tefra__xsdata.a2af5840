@@ -597,9 +597,9 @@ class Class(CodegenModel):
         return self.nillable or any(x.restrictions.nillable for x in self.extensions)
 
     @property
-    def is_mixed(self) -> bool:
+    def is_mixed(self) ->bool:
         """Return whether this class supports mixed content."""
-        return self.mixed or any(x.mixed for x in self.attrs)
+        return self.mixed or any(x.restrictions.mixed for x in self.extensions)
 
     @property
     def is_restricted(self) -> bool:
