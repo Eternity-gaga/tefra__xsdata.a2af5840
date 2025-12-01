@@ -359,7 +359,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         else:
             tag = Tag.ANY
             name = "@any_element"
-            namespace = NamespaceType.ANY_NS
 
         attr = cls.get_or_create_attribute(target, name, tag)
         attr.types.append(extension.type.clone())
