@@ -18,13 +18,9 @@ class StandardNode(XmlNode):
 
     __slots__ = "datatype", "ns_map", "nillable", "derived_factory"
 
-    def __init__(
-        self,
-        datatype: DataType,
-        ns_map: Dict,
-        nillable: bool,
-        derived_factory: Optional[Type],
-    ):
+    def __init__(self, datatype: DataType, ns_map: Dict, nillable: bool,
+        derived_factory: Optional[Type]):
+        """TODO: Implement this function"""
         self.datatype = datatype
         self.ns_map = ns_map
         self.nillable = nillable
