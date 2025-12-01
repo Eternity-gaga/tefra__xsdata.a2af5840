@@ -210,7 +210,6 @@ class ClassContainer(ContainerInterface):
             target: The target class to process
             step: The step reference number
         """
-        target.status = Status(step)
         for processor in self.processors.get(step, []):
             with stopwatch(processor.__class__.__name__):
                 processor.process(target)
@@ -218,8 +217,6 @@ class ClassContainer(ContainerInterface):
         for inner in target.inner:
             if inner.status < step:
                 self.process_class(inner, step)
-
-        target.status = Status(step + 1)
 
     def designate_classes(self):
         """Designate the final class names, packages and modules."""
