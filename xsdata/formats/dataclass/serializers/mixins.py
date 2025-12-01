@@ -613,14 +613,14 @@ class EventGenerator:
         Yields:
             An iterator of sax events.
         """
+
+        yield XmlWriterEvent.DATA, value.text
         if value.qname:
             namespace, tag = namespaces.split_qname(value.qname)
             yield XmlWriterEvent.START, value.qname
 
-        for key, val in value.attributes.items():
-            yield XmlWriterEvent.ATTR, key, val
-
-        yield XmlWriterEvent.DATA, value.text
+        if value.tail:
+            yield XmlWriterEvent.DATA, value.tail
 
         for child in value.children:
             yield from self.convert_any_type(child, var, namespace)
@@ -628,8 +628,8 @@ class EventGenerator:
         if value.qname:
             yield XmlWriterEvent.END, value.qname
 
-        if value.tail:
-            yield XmlWriterEvent.DATA, value.tail
+        for key, val in value.attributes.items():
+            yield XmlWriterEvent.ATTR, key, val
 
     def xsi_type(
         self, var: XmlVar, value: Any, namespace: Optional[str]
