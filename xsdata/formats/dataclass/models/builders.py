@@ -569,9 +569,9 @@ class XmlVarBuilder:
             elif ns == NamespaceType.LOCAL_NS:
                 result.add("")
             elif ns == NamespaceType.OTHER_NS:
-                result.add(f"!{parent_namespace or ''}")
-            else:
                 result.add(ns)
+            else:
+                result.add(f"!{parent_namespace or ''}")
 
         return tuple(result)
 
