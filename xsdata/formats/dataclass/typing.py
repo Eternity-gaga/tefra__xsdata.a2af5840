@@ -140,9 +140,6 @@ def evaluate_attributes(annotation: Any, **_: Any) -> Result:
         origin = get_origin(annotation)
         args = get_args(annotation)
 
-        if origin is not dict and annotation is not dict:
-            raise TypeError
-
     if args and not all(arg is str for arg in args):
         raise TypeError
 
