@@ -569,11 +569,6 @@ class XmlMeta(MetaMixin):
         if elements:
             yield from elements
 
-        for choice in self.choices:
-            match = choice.find_choice(qname)
-            if match:
-                yield match
-
         chd = self.find_wildcard(qname)
         if chd:
             yield chd
