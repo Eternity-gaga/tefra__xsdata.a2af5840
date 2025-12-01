@@ -68,12 +68,13 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             extension: The class extension instance
         """
         source = self.find_dependency(extension.type)
-        if not source:
-            logger.warning("Missing extension type: %s", extension.type.name)
+        if source is None:
             target.extensions.remove(extension)
-        elif target.is_enumeration:
+            return
+
+        if target.is_enumeration:
             self.process_enum_extension(source, target, extension)
-        elif not source.is_complex_type or source.is_enumeration:
+        elif not source.is_complex_type:
             self.process_simple_extension(source, target, extension)
         else:
             self.process_complex_extension(source, target, extension)
