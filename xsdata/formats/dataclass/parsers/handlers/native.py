@@ -157,14 +157,21 @@ def get_base_url(base_url: Optional[str], source: Any) -> Optional[str]:
     return source if isinstance(source, str) else None
 
 
-def xinclude_loader(
-    href: str,
-    parse: str,
-    encoding: Optional[str] = None,
-    base_url: Optional[str] = None,
-) -> Any:
+def xinclude_loader(href: str, parse: str, encoding: Optional[str]=None,
+    base_url: Optional[str]=None) ->Any:
     """Custom loader for xinclude parsing.
 
     The base_url argument was added in python >= 3.9.
     """
-    return xinclude.default_loader(urljoin(base_url or "", href), parse, encoding)
+    if base_url is not None:
+        href = urljoin(base_url, href)
+    
+    if parse == "xml":
+        if encoding is not None:
+            return etree.parse(href, parser=etree.XMLParser(encoding=encoding))
+        return etree.parse(href)
+    elif parse == "text":
+        with open(href, "r", encoding=encoding) as f:
+            return f.read()
+    else:
+        raise ValueError(f"Invalid parse type: {parse}")
