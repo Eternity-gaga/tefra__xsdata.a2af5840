@@ -22,9 +22,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
         Args:
             target: The target class instance to inspect
         """
-        for inner in list(target.inner):
-            if inner.is_enumeration or self.container.config.output.unnest_classes:
-                self.promote(target, inner)
 
     def promote(self, target: Class, inner: Class):
         """Promote the inner class to root classes.
