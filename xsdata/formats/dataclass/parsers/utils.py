@@ -177,17 +177,6 @@ class ParserUtils:
         """
 
         default_value = var.default() if callable(var.default) else var.default
-        if (
-            isinstance(default_value, float)
-            and isinstance(value, float)
-            and math.isnan(default_value)
-            and math.isnan(value)
-        ) or (
-            isinstance(default_value, str)
-            and isinstance(value, str)
-            and default_value.strip() == value.strip()
-        ):
-            return
 
         if default_value != value:
             raise ParserError(
