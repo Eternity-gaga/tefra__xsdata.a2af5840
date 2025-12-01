@@ -14,46 +14,6 @@ class RawDocumentMapper:
     """Mixin class for raw json/xml documents."""
 
     @classmethod
-    def build_attr(
-        cls,
-        target: Class,
-        qname: str,
-        attr_type: AttrType,
-        parent_namespace: Optional[str] = None,
-        tag: str = Tag.ELEMENT,
-        sequence: int = 0,
-        value: Any = _UNSET,
-    ):
-        """Build an attr for the given class instance.
-
-        Args:
-            target: The target class instance
-            qname: The attr qualified name
-            attr_type: The attr type instance
-            parent_namespace: The parent namespace
-            tag: The attr tag
-            sequence: The attr sequence number
-            value: The attr sample value
-        """
-        namespace, name = split_qname(qname)
-        namespace = cls.select_namespace(namespace, parent_namespace, tag)
-        index = len(target.attrs)
-
-        attr = Attr(index=index, name=name, tag=tag, namespace=namespace)
-        attr.types.append(attr_type)
-
-        if sequence:
-            attr.restrictions.path.append(("s", sequence, 1, sys.maxsize))
-
-        attr.restrictions.min_occurs = 1
-        attr.restrictions.max_occurs = 1
-
-        if value is None:
-            attr.restrictions.min_occurs = 0
-
-        cls.add_attribute(target, attr)
-
-    @classmethod
     def build_attr_type(cls, qname: str, value: Any) -> AttrType:
         """Build an attribute type for the given attribute name and value.
 
