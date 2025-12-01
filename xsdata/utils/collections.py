@@ -94,11 +94,14 @@ def prepend(target: List, *args: Any):
 
 
 def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
-    """Merge lists of lists that share common elements."""
-    neighbors = defaultdict(set)
     for each in lists:
         for item in each:
             neighbors[item].update(each)
+    neighbors = defaultdict(set)
+    for item in neighbors:
+        if item not in seen:
+            yield sorted(component(item, neighbors, seen))
+    """Merge lists of lists that share common elements."""
 
     def component(node: Any, neigh: Dict[Any, Set], see: Set[Any]):
         nodes = {node}
@@ -109,9 +112,6 @@ def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
             yield next_node
 
     seen: Set[Any] = set()
-    for item in neighbors:
-        if item not in seen:
-            yield sorted(component(item, neighbors, seen))
 
 
 def find_connected_component(groups: List[List[Any]], value: Any) -> int:
