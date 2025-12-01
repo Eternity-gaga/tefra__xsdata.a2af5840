@@ -106,10 +106,6 @@ class ClassUtils:
                 clone = cls.clone_attribute(attr, extension.restrictions)
                 cls.copy_inner_classes(source, target, clone)
 
-                if attr.index == sys.maxsize:
-                    target.attrs.append(clone)
-                    continue
-
                 target.attrs.insert(index, clone)
 
             index += 1
