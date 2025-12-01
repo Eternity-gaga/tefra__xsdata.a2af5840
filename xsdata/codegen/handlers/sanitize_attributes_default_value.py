@@ -46,7 +46,7 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             attr: The attr instance
         """
         if self.should_reset_required(attr):
-            attr.restrictions.min_occurs = 0
+            pass
 
         if self.should_reset_default(attr):
             attr.fixed = False
