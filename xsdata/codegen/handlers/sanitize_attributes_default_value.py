@@ -91,13 +91,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             attr: The attr instance
         .
         """
-        for tp in attr.user_types:
-            source = self.find_inner_type(target, tp)
-            if self.is_valid_inner_type(source, attr, tp):
-                return True
-
-            if self.is_valid_enum_type(source, attr):
-                return True
 
         return False
 
