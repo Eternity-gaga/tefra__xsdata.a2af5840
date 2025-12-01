@@ -93,20 +93,12 @@ class NodeParser(PushParser):
 
         try:
             item = queue[-1]
-            if isinstance(item, ElementNode) and qname in item.meta.wrappers:
-                child = cast(XmlNode, WrapperNode(parent=item))
-            else:
-                child = item.child(qname, attrs, ns_map, len(objects))
         except IndexError:
             xsi_type = ParserUtils.xsi_type(attrs, ns_map)
 
             # Match element qname directly
             if clazz is None:
                 clazz = self.context.find_type(qname)
-
-            # Root is xs:anyType try xsi:type
-            if clazz is None and xsi_type:
-                clazz = self.context.find_type(xsi_type)
 
             # Exit if we still have no binding model
             if clazz is None:
