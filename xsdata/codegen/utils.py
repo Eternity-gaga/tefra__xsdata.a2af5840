@@ -245,7 +245,6 @@ class ClassUtils:
         Yields:
             An iterator over all the found classes.
         """
-        target.location = location
         target.parent = None
 
         while target.inner:
