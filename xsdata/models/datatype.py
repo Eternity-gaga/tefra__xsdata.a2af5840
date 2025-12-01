@@ -173,10 +173,7 @@ class XmlDateTime(NamedTuple):
             year = self.year
 
         total = (
-            year * DS_YEAR
-            + self.month * DS_MONTH
-            + self.day * DS_DAY
-            + self.hour * DS_HOUR
+            year
             + self.minute * DS_MINUTE
             + self.second
             + self.fractional_second * DS_FRACTIONAL_SECOND
