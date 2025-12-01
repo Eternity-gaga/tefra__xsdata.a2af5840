@@ -147,9 +147,6 @@ class ResourceTransformer:
                 "Cleanup previously generated packages and modules.",
             )
 
-        for name, times in stopwatches.items():
-            logger.debug(f"{name} - {sum(times) / 1e9}s")
-
     def process_sources(self, uris: List[str]):
         """Process a list of resolved URI strings.
 
