@@ -136,17 +136,6 @@ class ResourceTransformer:
         if cache_file and not cache_file.exists():
             cache_file.write_bytes(pickle.dumps(self.classes))
 
-        try:
-            self.process_classes()
-        except ModuleNotFoundError:
-            logger.warning("Module not found on imports validation, please report it.")
-        except (CircularDependencyError, ImportError):
-            raise CodegenError(
-                "Circular Dependencies Found",
-                help="Try a different structure style and/or enable unnest classes. "
-                "Cleanup previously generated packages and modules.",
-            )
-
         for name, times in stopwatches.items():
             logger.debug(f"{name} - {sum(times) / 1e9}s")
 
