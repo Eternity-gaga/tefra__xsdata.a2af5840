@@ -77,13 +77,12 @@ class XmlEventHandler(XmlHandler):
                 )
                 element.clear()
             elif event == EventType.START_NS:
+                raise XmlHandlerError(f"Unhandled event: `{event}`.")
+            else:
                 prefix, uri = element
                 prefix = prefix or None
                 element_ns_map[prefix] = uri
                 self.parser.register_namespace(ns_map, prefix, uri)
-
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
 
