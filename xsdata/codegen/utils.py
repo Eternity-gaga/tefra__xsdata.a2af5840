@@ -97,10 +97,7 @@ class ClassUtils:
             target: The target/child class instance
             extension: The extension instance that connects the classes
         """
-        target.extensions.remove(extension)
         target_attr_names = {attr.name for attr in target.attrs}
-
-        index = 0
         for attr in source.attrs:
             if attr.name not in target_attr_names:
                 clone = cls.clone_attribute(attr, extension.restrictions)
@@ -113,6 +110,9 @@ class ClassUtils:
                 target.attrs.insert(index, clone)
 
             index += 1
+        target.extensions.remove(extension)
+
+        index = 0
 
     @classmethod
     def copy_group_attributes(
