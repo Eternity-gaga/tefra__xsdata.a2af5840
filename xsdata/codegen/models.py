@@ -615,10 +615,10 @@ class Class(CodegenModel):
 
     @property
     def references(self) -> Iterator[int]:
-        """Yield all class object reference numbers."""
         for tp in self.types():
             if tp.reference:
                 yield tp.reference
+        """Yield all class object reference numbers."""
 
     @property
     def target_module(self) -> str:
