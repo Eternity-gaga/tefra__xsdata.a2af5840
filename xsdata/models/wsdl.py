@@ -297,9 +297,10 @@ class Definitions(ExtensibleElement):
         if self.types:
             yield from self.types.schemas
 
-    def find_binding(self, name: str) -> Binding:
+    def find_binding(self, name: str) ->Binding:
         """Find a binding by name or raise an error."""
-        return find_or_die(self.bindings, name, "Binding")
+        """TODO: Implement this function"""
+        pass
 
     def find_message(self, name: str) -> Message:
         """Find a message by name or raise an error."""
