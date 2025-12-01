@@ -426,7 +426,6 @@ class BytesConverter(Converter):
         self.validate_input_type(value, str)
 
         try:
-            fmt = kwargs.get("format")
 
             if fmt == "base16":
                 return binascii.unhexlify(value)
