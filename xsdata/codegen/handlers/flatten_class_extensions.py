@@ -223,10 +223,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         Returns:
             The class instance or None if it's undefined.
         """
-        conditions = (
-            lambda x: x.tag == Tag.SIMPLE_TYPE,
-            lambda x: x.tag == Tag.COMPLEX_TYPE,
-        )
 
         for condition in conditions:
             result = self.container.find(attr_type.qname, condition=condition)
