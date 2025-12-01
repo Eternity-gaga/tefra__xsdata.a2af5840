@@ -20,156 +20,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
     __slots__ = "dependencies"
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-        self.dependencies: Dict = {}
-
-    def process(self, target: Class):
-        """Process the given class attrs and their types.
-
-        Cascades class restrictions to class attrs.
-
-        Args:
-            target: The target class instance
-        """
-        for attr in list(target.attrs):
-            self.process_types(target, attr)
-            self.cascade_properties(target, attr)
-
-    def process_types(self, target: Class, attr: Attr):
-        """Process every attr type and filter out duplicates.
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-        """
-        if self.container.config.output.ignore_patterns:
-            attr.restrictions.pattern = None
-
-        for attr_type in list(attr.types):
-            self.process_type(target, attr, attr_type)
-
-        attr.types = ClassUtils.filter_types(attr.types)
-
-    @classmethod
-    def cascade_properties(cls, target: Class, attr: Attr):
-        """Cascade class properties to the attr if it's a text node.
-
-        Properties:
-            - Default value
-            - Fixed flag
-            - Nillable flag
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-        """
-        if attr.xml_type is None:
-            if target.default is not None and attr.default is None:
-                attr.default = target.default
-                attr.fixed = target.fixed
-
-            if target.nillable:
-                attr.restrictions.nillable = True
-
-    def process_type(self, target: Class, attr: Attr, attr_type: AttrType):
-        """Process attr type.
-
-        Cases:
-            - Attr type is a native xsd type
-            - Attr type is a forward reference (inner class)
-            - Attr type is a complex user defined type
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-            attr_type: The attr type instance
-        """
-        if attr_type.native:
-            self.process_native_type(attr, attr_type)
-        elif attr_type.forward:
-            self.process_inner_type(target, attr, attr_type)
-        else:
-            self.process_dependency_type(target, attr, attr_type)
-
-    @classmethod
-    def process_native_type(cls, attr: Attr, attr_type: AttrType):
-        """Process native xsd types.
-
-        Cascade the datatype restrictions to the attr and also
-        resets the type to a simple xsd:string if there is a pattern
-        restriction.
-
-        Args:
-            attr: The attr instance
-            attr_type: The attr type instance
-        """
-        datatype = attr_type.datatype
-
-        assert datatype is not None
-
-        cls.update_restrictions(attr, datatype)
-
-        if attr.restrictions.pattern:
-            cls.reset_attribute_type(attr_type)
-
-    def find_dependency(self, attr_type: AttrType, tag: str) -> Optional[Class]:
-        """Find the source type from the attr type and tag.
-
-        Avoid conflicts by selecting any matching type by qname and preferably:
-            1. Match the candidate object tag
-            2. Match element again complexType
-            3. Match non element and complexType
-            4. Anything
-
-        Args:
-            attr_type: The attr type instance
-            tag: The xml tag name, e.g. Element, Attribute, ComplexType
-
-        Returns:
-            The source class or None if no match is found
-        """
-        conditions = (
-            lambda obj: obj.tag == tag,
-            lambda obj: tag == Tag.ELEMENT and obj.tag == Tag.COMPLEX_TYPE,
-            lambda obj: not obj.is_complex_type,
-            lambda x: True,
-        )
-
-        for condition in conditions:
-            result = self.container.find(attr_type.qname, condition=condition)
-            if result:
-                return result
-
-        return None
-
-    def process_inner_type(self, target: Class, attr: Attr, attr_type: AttrType):
-        """Process an attr type that depends on a simple inner type.
-
-        Skip If the source class is not simple type, or it's a circular reference.
-
-        Args:
-            target: The target class instance
-            attr: The attr instance
-            attr_type: The attr type instance
-        """
-        if attr_type.circular:
-            attr_type.reference = target.ref
-            return
-
-        inner = self.container.find_inner(target, attr_type.qname)
-
-        # If the inner class behaves as a simple type flatten it.
-        if (
-            len(inner.attrs) == 1
-            and not inner.attrs[0].xml_type
-            and not inner.extensions
-        ):
-            self.copy_attribute_properties(inner, target, attr, attr_type)
-            target.inner.remove(inner)
-        else:
-            attr_type.reference = inner.ref
-
     def process_dependency_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """Process an attr type that depends on any global type.
 
@@ -257,6 +107,54 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         attr.default = attr.default or source_attr.default
 
     @classmethod
+    def process_native_type(cls, attr: Attr, attr_type: AttrType):
+        """Process native xsd types.
+
+        Cascade the datatype restrictions to the attr and also
+        resets the type to a simple xsd:string if there is a pattern
+        restriction.
+
+        Args:
+            attr: The attr instance
+            attr_type: The attr type instance
+        """
+        datatype = attr_type.datatype
+
+        assert datatype is not None
+
+        cls.update_restrictions(attr, datatype)
+
+        if attr.restrictions.pattern:
+            cls.reset_attribute_type(attr_type)
+
+    def process(self, target: Class):
+        """Process the given class attrs and their types.
+
+        Cascades class restrictions to class attrs.
+
+        Args:
+            target: The target class instance
+        """
+        for attr in list(target.attrs):
+            self.process_types(target, attr)
+            self.cascade_properties(target, attr)
+
+    def process_types(self, target: Class, attr: Attr):
+        """Process every attr type and filter out duplicates.
+
+        Args:
+            target: The target class instance
+            attr: The attr instance
+        """
+        if self.container.config.output.ignore_patterns:
+            attr.restrictions.pattern = None
+
+        for attr_type in list(attr.types):
+            self.process_type(target, attr, attr_type)
+
+        attr.types = ClassUtils.filter_types(attr.types)
+
+    @classmethod
     def reset_attribute_type(cls, attr_type: AttrType, use_str: bool = True):
         """Reset the attribute type to string or any simple type.
 
@@ -271,6 +169,40 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         attr_type.native = True
         attr_type.circular = False
         attr_type.forward = False
+
+    def __init__(self, container: ContainerInterface):
+        super().__init__(container)
+        self.dependencies: Dict = {}
+
+    def find_dependency(self, attr_type: AttrType, tag: str) -> Optional[Class]:
+        """Find the source type from the attr type and tag.
+
+        Avoid conflicts by selecting any matching type by qname and preferably:
+            1. Match the candidate object tag
+            2. Match element again complexType
+            3. Match non element and complexType
+            4. Anything
+
+        Args:
+            attr_type: The attr type instance
+            tag: The xml tag name, e.g. Element, Attribute, ComplexType
+
+        Returns:
+            The source class or None if no match is found
+        """
+        conditions = (
+            lambda obj: obj.tag == tag,
+            lambda obj: tag == Tag.ELEMENT and obj.tag == Tag.COMPLEX_TYPE,
+            lambda obj: not obj.is_complex_type,
+            lambda x: True,
+        )
+
+        for condition in conditions:
+            result = self.container.find(attr_type.qname, condition=condition)
+            if result:
+                return result
+
+        return None
 
     @classmethod
     def update_restrictions(cls, attr: Attr, datatype: DataType):
@@ -288,6 +220,74 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         if datatype in (DataType.NMTOKENS, DataType.IDREFS):
             attr.restrictions.tokens = True
+
+    def process_type(self, target: Class, attr: Attr, attr_type: AttrType):
+        """Process attr type.
+
+        Cases:
+            - Attr type is a native xsd type
+            - Attr type is a forward reference (inner class)
+            - Attr type is a complex user defined type
+
+        Args:
+            target: The target class instance
+            attr: The attr instance
+            attr_type: The attr type instance
+        """
+        if attr_type.native:
+            self.process_native_type(attr, attr_type)
+        elif attr_type.forward:
+            self.process_inner_type(target, attr, attr_type)
+        else:
+            self.process_dependency_type(target, attr, attr_type)
+
+    def process_inner_type(self, target: Class, attr: Attr, attr_type: AttrType):
+        """Process an attr type that depends on a simple inner type.
+
+        Skip If the source class is not simple type, or it's a circular reference.
+
+        Args:
+            target: The target class instance
+            attr: The attr instance
+            attr_type: The attr type instance
+        """
+        if attr_type.circular:
+            attr_type.reference = target.ref
+            return
+
+        inner = self.container.find_inner(target, attr_type.qname)
+
+        # If the inner class behaves as a simple type flatten it.
+        if (
+            len(inner.attrs) == 1
+            and not inner.attrs[0].xml_type
+            and not inner.extensions
+        ):
+            self.copy_attribute_properties(inner, target, attr, attr_type)
+            target.inner.remove(inner)
+        else:
+            attr_type.reference = inner.ref
+
+    @classmethod
+    def cascade_properties(cls, target: Class, attr: Attr):
+        """Cascade class properties to the attr if it's a text node.
+
+        Properties:
+            - Default value
+            - Fixed flag
+            - Nillable flag
+
+        Args:
+            target: The target class instance
+            attr: The attr instance
+        """
+        if attr.xml_type is None:
+            if target.default is not None and attr.default is None:
+                attr.default = target.default
+                attr.fixed = target.fixed
+
+            if target.nillable:
+                attr.restrictions.nillable = True
 
     @classmethod
     def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
