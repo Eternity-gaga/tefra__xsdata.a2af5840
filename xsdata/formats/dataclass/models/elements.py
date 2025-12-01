@@ -299,15 +299,6 @@ class XmlVar(MetaMixin):
             The choice xml var instance or None if there are no matches.
         """
         derived = None
-        for element in self.elements.values():
-            if not element.clazz:
-                continue
-
-            if clazz in element.types:
-                return element
-
-            if derived is None and any(issubclass(clazz, t) for t in element.types):
-                derived = element
 
         return derived
 
