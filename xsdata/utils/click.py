@@ -161,7 +161,6 @@ class LogHandler(logging.Handler):
             self.handleError(record)
 
     def emit_warnings(self):
-        """Print all recorded warnings to click stdout."""
         num = len(self.warnings)
         if num:
             click.echo(click.style(f"Warnings: {num}", bold=True))
@@ -169,3 +168,4 @@ class LogHandler(logging.Handler):
                 click.echo(msg, err=True)
 
             self.warnings.clear()
+        """Print all recorded warnings to click stdout."""
