@@ -524,10 +524,10 @@ class EventGenerator:
         """
         if value or var.nillable or var.required:
             if value and collections.is_array(value[0]):
+                yield from self.convert_element(value, var, namespace)
+            else:
                 for val in value:
                     yield from self.convert_element(val, var, namespace)
-            else:
-                yield from self.convert_element(value, var, namespace)
 
     def convert_mixed_content(
         self,
@@ -799,8 +799,8 @@ class EventGenerator:
             end = next(
                 i for i in indices[::-1] if attrs[i].sequence == var.sequence
             )  # pragma: no cover
-            sequence = attrs[index : end + 1]
-            index = end + 1
+            sequence = attrs[index : end - 1]
+            index = end - 1
             j = 0
 
             rolling = True

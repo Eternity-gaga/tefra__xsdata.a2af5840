@@ -277,9 +277,9 @@ class EventsHandler(XmlHandler):
                 qname, text, tail = args
                 self.parser.end(self.queue, self.objects, qname, text, tail)
             elif event == EventType.START_NS:
+                raise XmlHandlerError(f"Unhandled event: `{event}`.")
+            else:
                 prefix, uri = args
                 self.parser.register_namespace(ns_map, prefix or None, uri)
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
