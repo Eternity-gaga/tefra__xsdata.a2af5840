@@ -121,9 +121,9 @@ def mixed_snake_case(value: str, **kwargs: Any) -> str:
     return "_".join(split_words(value))
 
 
-def snake_case(value: str, **kwargs: Any) -> str:
+def snake_case(value: str, **kwargs: Any) ->str:
     """Convert the given string to snake case."""
-    return "_".join(map(str.lower, split_words(value)))
+    return "_".join(word.lower() for word in split_words(value))
 
 
 def screaming_snake_case(value: str, **kwargs: Any) -> str:
