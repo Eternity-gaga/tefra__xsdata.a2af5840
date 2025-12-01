@@ -226,29 +226,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         )
 
     @classmethod
-    def should_reset_required(cls, attr: Attr) -> bool:
-        """Return whether the min_occurs needs to be reset.
-
-        Condition:
-            - Attr not derived from xs:attribute
-            - It has no default value
-            - It's derived from xs:anyType
-            - It has max_occurs==1
-
-        Args:
-            attr: The attr instance
-
-        Returns:
-            The bool result.
-        """
-        return (
-            not attr.is_attribute
-            and attr.default is None
-            and object in attr.native_types
-            and not attr.is_list
-        )
-
-    @classmethod
     def should_reset_default(cls, attr: Attr) -> bool:
         """Return whether the default value needs to be reset.
 
