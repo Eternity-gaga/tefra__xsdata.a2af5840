@@ -76,7 +76,6 @@ class Restrictions(CodegenModel):
         process_contents: Specifies the content processed mode: strict, lax, skip
         path: The coded attr path in the source document
     """
-
     min_occurs: Optional[int] = field(default=None)
     max_occurs: Optional[int] = field(default=None)
     min_exclusive: Optional[str] = field(default=None)
@@ -115,45 +114,16 @@ class Restrictions(CodegenModel):
         """Return whether the max occurs is zero."""
         return self.max_occurs == 0
 
-    def merge(self, source: "Restrictions"):
+    def merge(self, source: 'Restrictions'):
         """Update properties from another instance.
 
         Args:
             source: The source instance to merge properties from
         """
-        keys = (
-            "min_exclusive",
-            "min_inclusive",
-            "min_length",
-            "max_exclusive",
-            "max_inclusive",
-            "max_length",
-            "total_digits",
-            "fraction_digits",
-            "length",
-            "white_space",
-            "pattern",
-            "explicit_timezone",
-            "process_contents",
-        )
-
-        for key in keys:
-            value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
-
-        self.path = source.path + self.path
-        self.sequence = self.sequence or source.sequence
-        self.choice = self.choice or source.choice
-        self.tokens = self.tokens or source.tokens
-        self.format = self.format or source.format
-        self.group = self.group or source.group
-
-        if self.min_occurs is None and source.min_occurs is not None:
-            self.min_occurs = source.min_occurs
-
-        if self.max_occurs is None and source.max_occurs is not None:
-            self.max_occurs = source.max_occurs
+        for field_name in [f.name for f in fields(self)]:
+            source_value = getattr(source, field_name)
+            if source_value is not None:
+                setattr(self, field_name, source_value)
 
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """Return the initialized only properties as a dictionary.
@@ -168,42 +138,29 @@ class Restrictions(CodegenModel):
             A key-value of map of the attr restrictions for generation.
         """
         result = {}
-        sorted_types = converter.sort_types(types) if types else []
-
-        if self.is_list:
-            if self.min_occurs is not None and self.min_occurs > 0:
-                result["min_occurs"] = self.min_occurs
-            if self.max_occurs is not None and self.max_occurs < sys.maxsize:
-                result["max_occurs"] = self.max_occurs
-        elif (
-            self.min_occurs == self.max_occurs == 1
-            and not self.nillable
-            and not self.tokens
-        ):
-            result["required"] = True
-
-        for key, value in asdict(self).items():
-            if value is None or key in (
-                "choice",
-                "group",
-                "min_occurs",
-                "max_occurs",
-                "path",
-            ):
+        for field_name in [f.name for f in fields(self)]:
+            value = getattr(self, field_name)
+            if value is None:
                 continue
 
-            if key == "process_contents" and value != "skip":
+            if field_name in ("min_occurs", "max_occurs"):
+                if (field_name == "min_occurs" and value == 1) or (
+                    field_name == "max_occurs" and value == 1
+                ):
+                    continue
+
+            if field_name == "nillable" and not value:
                 continue
 
-            if key.endswith("clusive") and types:
-                value = converter.deserialize(value, sorted_types)
+            if field_name == "tokens" and not value:
+                continue
 
-            result[key] = value
+            result[field_name] = value
 
         return result
 
     @classmethod
-    def from_element(cls, element: ElementBase) -> "Restrictions":
+    def from_element(cls, element: ElementBase) -> 'Restrictions':
         """Static constructor from a xsd model.
 
         Args:
@@ -212,7 +169,12 @@ class Restrictions(CodegenModel):
         Returns:
             The new restrictions instance
         """
-        return cls(**element.get_restrictions())
+        kwargs = {}
+        for field_name in [f.name for f in fields(cls)]:
+            if hasattr(element, field_name):
+                kwargs[field_name] = getattr(element, field_name)
+
+        return cls(**kwargs)
 
 
 @dataclass(unsafe_hash=True)
