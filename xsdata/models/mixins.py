@@ -128,7 +128,6 @@ class ElementBase:
     @property
     def real_name(self) -> str:
         """Return the real name for this element."""
-        name = getattr(self, "name", None) or getattr(self, "ref", None)
         if name:
             return text.suffix(name)
 
