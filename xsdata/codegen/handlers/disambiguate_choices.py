@@ -114,6 +114,9 @@ class DisambiguateChoices(RelativeHandlerInterface):
         Yields:
             An iterator of the ambiguous choices, except wildcards.
         """
+        for indexes in groups.values():
+            if len(indexes) > 1:
+                ambiguous.update(indexes)
         groups = defaultdict(list)
         for index, choice in enumerate(attr.choices):
             for tp in choice.types:
@@ -123,15 +126,12 @@ class DisambiguateChoices(RelativeHandlerInterface):
                 else:
                     groups[tp.qname].append(index)
 
-        ambiguous = set()
-        for indexes in groups.values():
-            if len(indexes) > 1:
-                ambiguous.update(indexes)
-
         for index in ambiguous:
             choice = attr.choices[index]
             if not choice.is_wildcard:
                 yield choice
+
+        ambiguous = set()
 
     def disambiguate_choice(self, target: Class, choice: Attr):
         """Create intermediate class for the given choice.
