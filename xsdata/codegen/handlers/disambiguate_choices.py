@@ -58,9 +58,12 @@ class DisambiguateChoices(RelativeHandlerInterface):
             attr: An attr instance that contains choices
         """
         self.merge_wildcard_choices(attr)
-
+    
         for choice in self.find_ambiguous_choices(attr):
             self.disambiguate_choice(target, choice)
+    
+        if not attr.is_mixed:
+            attr.types = []
 
     @classmethod
     def merge_wildcard_choices(cls, attr: Attr):
