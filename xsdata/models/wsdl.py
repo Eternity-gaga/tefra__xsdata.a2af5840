@@ -221,10 +221,11 @@ class Binding(ExtensibleElement):
 
     def unique_operations(self) -> Iterator[BindingOperation]:
         """Yields all unique operation instances."""
-        grouped_operations = collections.group_by(self.operations, key=get_name)
-
-        for operations in grouped_operations.values():
-            yield operations[-1]
+        seen = set()
+        for operation in self.operations:
+            if operation.name not in seen:
+                seen.add(operation.name)
+                yield operation
 
 
 @dataclass
