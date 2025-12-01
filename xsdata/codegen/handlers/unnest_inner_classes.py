@@ -47,6 +47,9 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def clone_class(cls, inner: Class, name: str) -> Class:
+        clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
+
+        return clone
         """Clone and prepare inner class for promotion.
 
         Clone the inner class, mark it as promoted and pref
@@ -60,17 +63,14 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             The new class instance
         """
         clone = inner.clone()
-        clone.parent = None
         clone.local_type = True
-        clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
+        clone.parent = None
 
         for attr in clone.attrs:
             for tp in attr.types:
                 if tp.circular and tp.qname == inner.qname:
                     tp.qname = clone.qname
                     tp.reference = clone.ref
-
-        return clone
 
     @classmethod
     def update_types(cls, attr: Attr, search: str, source: Class):
