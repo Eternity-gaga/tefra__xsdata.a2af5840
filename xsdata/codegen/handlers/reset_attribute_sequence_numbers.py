@@ -24,15 +24,10 @@ class ResetAttributeSequenceNumbers(RelativeHandlerInterface):
             target: The target class instance
         """
         groups = defaultdict(list)
-        for attr in target.attrs:
-            if attr.restrictions.sequence:
-                groups[attr.restrictions.sequence].append(attr)
 
         if groups:
             next_sequence_number = self.find_next_sequence_number(target)
             for attrs in groups.values():
-                for attr in attrs:
-                    attr.restrictions.sequence = next_sequence_number
 
                 next_sequence_number += 1
 
