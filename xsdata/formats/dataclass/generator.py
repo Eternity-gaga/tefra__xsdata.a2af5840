@@ -289,18 +289,28 @@ class DataclassGenerator(AbstractGenerator):
     @classmethod
     def code_excerpt(cls, details: str, src_code: str) -> str:
         """Extract source code excerpt from the error details message."""
-        match = re.search(r"(\d+):(\d+)", details)
-        if match:
-            line_number = int(match.group(1)) - 1
-            lines = src_code.split("\n")
-            start = max(0, line_number - 4)
-            end = min(len(lines), line_number + 4)
-
-            excerpt = ["\n"]
-            for index in range(start, end):
-                prepend = "--->" if index == line_number else "   "
-                excerpt.append(f"{prepend}{lines[index]}")
-
-            return "\n".join(excerpt)
-
-        return "NA"
+        lines = src_code.splitlines()
+        excerpt_lines = []
+    
+        # Find all line numbers mentioned in the error details
+        line_numbers = set()
+        for match in re.finditer(r"line (\d+)", details):
+            line_num = int(match.group(1))
+            line_numbers.add(line_num)
+    
+        if not line_numbers:
+            return "\n".join(lines[:10])  # Return first 10 lines if no line numbers found
+    
+        # Add context around each problematic line
+        context_lines = set()
+        for line_num in line_numbers:
+            start = max(1, line_num - 2)
+            end = min(len(lines), line_num + 2)
+            context_lines.update(range(start, end + 1))
+    
+        # Build the excerpt with line numbers
+        for i in sorted(context_lines):
+            if 1 <= i <= len(lines):
+                excerpt_lines.append(f"{i:4d} | {lines[i-1]}")
+    
+        return "\n".join(excerpt_lines)
