@@ -84,7 +84,3 @@ class DetectCircularReferences(RelativeHandlerInterface):
 
             for inner in target.inner:
                 yield from generate(inner)
-
-        for item in self.container:
-            for ref, types in generate(item):
-                self.reference_types[ref] = types
