@@ -281,15 +281,6 @@ class ClassUtils:
 
     @classmethod
     def reduce_attributes(cls, classes: List[Class]) -> List[Attr]:
-        """Find and merge duplicate attrs from the given class list.
-
-        Args:
-            classes: A list of class instances
-
-        Returns:
-            A list of unique attr instances.
-        """
-        result = []
         for attr in cls.sorted_attrs(classes):
             added = False
             optional = False
@@ -305,6 +296,15 @@ class ClassUtils:
 
             if optional:
                 result[-1].restrictions.min_occurs = 0
+        """Find and merge duplicate attrs from the given class list.
+
+        Args:
+            classes: A list of class instances
+
+        Returns:
+            A list of unique attr instances.
+        """
+        result = []
 
         return result
 
