@@ -81,32 +81,6 @@ class XmlWriter(abc.ABC):
         "pending_prefixes",
     )
 
-    def __init__(
-        self,
-        config: SerializerConfig,
-        output: TextIO,
-        ns_map: Dict,
-    ):
-        self.config = config
-        self.output = output
-        self.ns_map = ns_map
-
-        self.in_tail = False
-        self.tail: Optional[str] = None
-        self.attrs: Dict = {}
-        self.ns_context: List[Dict] = []
-        self.pending_tag: Optional[Tuple] = None
-        self.pending_prefixes: List[List] = []
-        self.handler = self.build_handler()
-
-    @abc.abstractmethod
-    def build_handler(self) -> ContentHandler:
-        """Build the content handler instance.
-
-        Returns:
-            A content handler instance.
-        """
-
     def write(self, events: EventIterator):
         """Feed the sax content handler with events.
 
@@ -149,6 +123,22 @@ class XmlWriter(abc.ABC):
 
         self.handler.endDocument()
 
+    @classmethod
+    def is_xsi_type(cls, qname: str, value: Any) -> bool:
+        """Return whether the value is a xsi:type.
+
+        Args:
+            qname: The attribute qualified name
+            value: The attribute value
+
+        Returns:
+            The bool result.
+        """
+        if isinstance(value, str) and value.startswith("{"):
+            return qname == QNames.XSI_TYPE or DataType.from_qname(value) is not None
+
+        return False
+
     def start_document(self):
         """Start document notification receiver.
 
@@ -158,48 +148,6 @@ class XmlWriter(abc.ABC):
         if self.config.xml_declaration:
             self.output.write(f'<?xml version="{self.config.xml_version}"')
             self.output.write(f' encoding="{self.config.encoding}"?>\n')
-
-    def start_tag(self, qname: str):
-        """Start tag notification receiver.
-
-        The receiver will flush the start of any pending element, create
-        new namespaces context and queue the current tag for generation.
-
-        Args:
-            qname: The qualified name of the starting element
-        """
-        self.flush_start(False)
-
-        self.ns_context.append(self.ns_map.copy())
-        self.ns_map = self.ns_context[-1]
-
-        self.pending_tag = split_qname(qname)
-        self.add_namespace(self.pending_tag[0])
-
-    def add_attribute(self, qname: str, value: Any, root: bool = False):
-        """Add attribute notification receiver.
-
-        The receiver will convert the key to a namespace, name tuple and
-        convert the value to string. Internally the converter will also
-        generate any missing namespace prefixes.
-
-        Args:
-            qname: The qualified name of the attribute
-            value: The value of the attribute
-            root: Specifies if attribute is for the root element
-
-        Raises:
-            XmlWriterError: If it's not a root element attribute
-                and not no element is pending to start.
-        """
-        if not self.pending_tag and not root:
-            raise XmlWriterError("Empty pending tag.")
-
-        if self.is_xsi_type(qname, value):
-            value = QName(value)
-
-        name_tuple = split_qname(qname)
-        self.attrs[name_tuple] = self.encode_data(value)
 
     def add_namespace(self, uri: Optional[str]):
         """Add the given uri to the current namespace context.
@@ -211,6 +159,11 @@ class XmlWriter(abc.ABC):
         """
         if uri and not prefix_exists(uri, self.ns_map):
             generate_prefix(uri, self.ns_map)
+
+    def reset_default_namespace(self):
+        """Reset the default namespace if the pending element is not qualified."""
+        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
+            self.ns_map[None] = ""
 
     def set_data(self, data: Any):
         """Set data notification receiver.
@@ -235,31 +188,6 @@ class XmlWriter(abc.ABC):
                 self.tail = value
 
         self.in_tail = True
-
-    def end_tag(self, qname: str):
-        """End tag notification receiver.
-
-        The receiver will flush if pending the start of the element, end
-        the element, its tail content and its namespaces prefix mapping
-        and current context.
-
-        Args:
-            qname: The qualified name of the element
-        """
-        self.flush_start(True)
-        self.handler.endElementNS(split_qname(qname), "")
-
-        if self.tail:
-            self.handler.characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
-        if self.ns_context:
-            self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.handler.endPrefixMapping(prefix)
 
     def flush_start(self, is_nil: bool = True):
         """Flush start notification receiver.
@@ -290,6 +218,56 @@ class XmlWriter(abc.ABC):
         self.in_tail = False
         self.pending_tag = None
 
+    def add_attribute(self, qname: str, value: Any, root: bool = False):
+        """Add attribute notification receiver.
+
+        The receiver will convert the key to a namespace, name tuple and
+        convert the value to string. Internally the converter will also
+        generate any missing namespace prefixes.
+
+        Args:
+            qname: The qualified name of the attribute
+            value: The value of the attribute
+            root: Specifies if attribute is for the root element
+
+        Raises:
+            XmlWriterError: If it's not a root element attribute
+                and not no element is pending to start.
+        """
+        if not self.pending_tag and not root:
+            raise XmlWriterError("Empty pending tag.")
+
+        if self.is_xsi_type(qname, value):
+            value = QName(value)
+
+        name_tuple = split_qname(qname)
+        self.attrs[name_tuple] = self.encode_data(value)
+
+    @abc.abstractmethod
+    def build_handler(self) -> ContentHandler:
+        """Build the content handler instance.
+
+        Returns:
+            A content handler instance.
+        """
+
+    def encode_data(self, data: Any) -> Optional[str]:
+        """Encode data for xml rendering.
+
+        Args:
+            data: The content to encode/serialize
+
+        Returns:
+            The xml encoded data
+        """
+        if data is None or isinstance(data, str):
+            return data
+
+        if isinstance(data, list) and not data:
+            return None
+
+        return converter.serialize(data, ns_map=self.ns_map)
+
     def start_namespaces(self):
         """Send the current namespace prefix-URI map to the content handler.
 
@@ -309,43 +287,65 @@ class XmlWriter(abc.ABC):
                 prefixes.append(prefix)
                 self.handler.startPrefixMapping(prefix, uri)
 
-    def reset_default_namespace(self):
-        """Reset the default namespace if the pending element is not qualified."""
-        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
+    def start_tag(self, qname: str):
+        """Start tag notification receiver.
 
-    @classmethod
-    def is_xsi_type(cls, qname: str, value: Any) -> bool:
-        """Return whether the value is a xsi:type.
+        The receiver will flush the start of any pending element, create
+        new namespaces context and queue the current tag for generation.
 
         Args:
-            qname: The attribute qualified name
-            value: The attribute value
-
-        Returns:
-            The bool result.
+            qname: The qualified name of the starting element
         """
-        if isinstance(value, str) and value.startswith("{"):
-            return qname == QNames.XSI_TYPE or DataType.from_qname(value) is not None
+        self.flush_start(False)
 
-        return False
+        self.ns_context.append(self.ns_map.copy())
+        self.ns_map = self.ns_context[-1]
 
-    def encode_data(self, data: Any) -> Optional[str]:
-        """Encode data for xml rendering.
+        self.pending_tag = split_qname(qname)
+        self.add_namespace(self.pending_tag[0])
+
+    def __init__(
+        self,
+        config: SerializerConfig,
+        output: TextIO,
+        ns_map: Dict,
+    ):
+        self.config = config
+        self.output = output
+        self.ns_map = ns_map
+
+        self.in_tail = False
+        self.tail: Optional[str] = None
+        self.attrs: Dict = {}
+        self.ns_context: List[Dict] = []
+        self.pending_tag: Optional[Tuple] = None
+        self.pending_prefixes: List[List] = []
+        self.handler = self.build_handler()
+
+    def end_tag(self, qname: str):
+        """End tag notification receiver.
+
+        The receiver will flush if pending the start of the element, end
+        the element, its tail content and its namespaces prefix mapping
+        and current context.
 
         Args:
-            data: The content to encode/serialize
-
-        Returns:
-            The xml encoded data
+            qname: The qualified name of the element
         """
-        if data is None or isinstance(data, str):
-            return data
+        self.flush_start(True)
+        self.handler.endElementNS(split_qname(qname), "")
 
-        if isinstance(data, list) and not data:
-            return None
+        if self.tail:
+            self.handler.characters(self.tail)
 
-        return converter.serialize(data, ns_map=self.ns_map)
+        self.tail = None
+        self.in_tail = False
+        self.ns_context.pop()
+        if self.ns_context:
+            self.ns_map = self.ns_context[-1]
+
+        for prefix in self.pending_prefixes.pop():
+            self.handler.endPrefixMapping(prefix)
 
 
 @dataclass
