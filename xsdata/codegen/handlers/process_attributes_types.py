@@ -110,9 +110,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         cls.update_restrictions(attr, datatype)
 
-        if attr.restrictions.pattern:
-            cls.reset_attribute_type(attr_type)
-
     def find_dependency(self, attr_type: AttrType, tag: str) -> Optional[Class]:
         """Find the source type from the attr type and tag.
 
