@@ -553,9 +553,6 @@ class XmlDuration(UserString):
         if not isinstance(value, str):
             raise ValueError("Value must be string")
 
-        if len(value) < 3 or value.endswith("T"):
-            raise ValueError(f"Invalid format '{value}'")
-
         match = xml_duration_re.match(value)
         if not match:
             raise ValueError(f"Invalid format '{value}'")
