@@ -257,13 +257,6 @@ class Filters:
         if attr.fixed or attr.is_prohibited:
             kwargs["init"] = False
 
-        if default_value is not False and not attr.is_prohibited:
-            key = self.FACTORY_KEY if attr.is_factory else self.DEFAULT_KEY
-            kwargs[key] = default_value
-
-        if metadata:
-            kwargs["metadata"] = metadata
-
         return f"field({self.format_arguments(kwargs, 4)})"
 
     def field_name(self, name: str, class_name: str) -> str:
