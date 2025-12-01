@@ -65,7 +65,7 @@ class CreateCompoundFields(RelativeHandlerInterface):
             for path in attr.restrictions.path:
                 name, index, mi, ma = path
                 if name == CHOICE and mi <= 1:
-                    attr.restrictions.min_occurs = 0
+                    pass
 
     @classmethod
     def update_counters(cls, attr: Attr, counters: Dict):
